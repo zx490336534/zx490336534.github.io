@@ -38,6 +38,11 @@ HEADING = re.compile(r"^h[1-6]$")
 # Read and written against the named public posts, in addition to the five existing long-form cards.
 # Distinct from a test claim: what can be checked is a link to the author's own published demonstration.
 NOTES = {
+    "wechat-8c84f5ed0590a0": (
+        "DeepSeek Harness 的多人需求共创，把需求正文与讨论记录分开：Git 保存正文版本，评论、依据和确认归到对应版本。正文修改后，要重新核对受影响的确认；AI 能提出建议，但不代替产品或研发确认。",
+        "适合做开发前的需求澄清，不等于实时多人共编，也不自带组织身份管理。对外开放时，接入方仍须配置认证与访问边界。",
+        ("它怎样把原始想法变成可开发的需求文档", "多人协作有清楚的版本边界", "DSH 插件让 AI 和人的权限容易分开"),
+    ),
     "codex-obsidian-wiki": (
         "先保留原始笔记，再用 Codex 更新 Wiki 的主题结论；新证据出现时修订原条目，而不是继续堆一份同主题总结。",
         "适用于内容会持续演进、而且之后需要回查来路的个人知识库。任务调度的成功状态不能代替对写入结果的检查。",
@@ -67,6 +72,14 @@ NOTES = {
         "HTTP 状态相同不代表回放一致；一条记录要能定位到不同的字段，并读出基线与候选各是什么。",
         "适用于获授权、可脱敏的回归样本。报告工具根据是看一次运行、看当天明细，还是跨天查询来选。",
         ("先让一条差异能看懂", "三种报告各自适合什么情况"),
+    ),
+}
+
+
+DEMO = {
+    "wechat-8c84f5ed0590a0": (
+        "/tools/spec-collab/", "打开需求共审互动示例",
+        "把虚构报表导出结果的保留时间从 24 小时改成 48 小时，观察为什么需要重新确认。示例用于理解版本规则，不是完整插件的部署演示。",
     ),
 }
 
@@ -157,10 +170,14 @@ def card(post):
         # Fall back to the live headings if an editor changes the cited original.
         if all(label in anchors for label in expected):
             links = "".join(f'<li>{body_link(anchors[label], label)}</li>' for label in expected)
+            action = ""
+            if key in DEMO:
+                path, label, detail = map(escape, DEMO[key])
+                action = f'<p><a href="{path}">{label} →</a>：{detail}</p>'
             return ('<aside class="reading-guide" data-reading-kind="editorial" aria-labelledby="reading-guide-title">'
                     + heading + f'<p><strong>结论：</strong>{escape(takeaway)}</p>'
                     f'<p><strong>适用范围：</strong>{escape(scope)}</p>'
-                    f'<nav aria-label="本文可核对的原文段落"><ul>{links}</ul></nav></aside>')
+                    f'<nav aria-label="本文可核对的原文段落"><ul>{links}</ul></nav>{action}</aside>')
 
     if SENSITIVE_TOPIC.search(post.display_title) or HARD_RISK.search(post.search_text):
         topic = post.topic.name if post.topic else "技术笔记"

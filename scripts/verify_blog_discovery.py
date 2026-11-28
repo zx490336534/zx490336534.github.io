@@ -12,7 +12,7 @@ from urllib.parse import unquote, urlsplit
 import xml.etree.ElementTree as ET
 
 from bs4 import BeautifulSoup
-from blog_discovery import EVIDENCE, WATCH, caption_cues, watch_path
+from blog_discovery import EVIDENCE, WATCH, SITEMAP_PATH, VIDEO_SITEMAP_PATH, caption_cues, watch_path
 from blog_geo import HARD_RISK, SENSITIVE_LINE, SENSITIVE_TOPIC, compact, fragments, safe
 from blog_portfolio import dimensions
 
@@ -70,12 +70,23 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline", help="Git revision used to verify article body and video preservation")
     args = parser.parse_args()
-    sitemap = ET.parse(ROOT / "sitemap.xml")
+    sitemap = ET.parse(target(SITEMAP_PATH))
+    videos = ET.parse(target(VIDEO_SITEMAP_PATH))
+    web_urls = sitemap.findall("map:url", NS)
+    video_urls = videos.findall("map:url", NS)
+    assert all(len(entry) == 1 and entry[0].tag == f"{{{NS['map']}}}loc" for entry in web_urls)
+    assert len(video_urls) == len(WATCH)
+    assert {entry.findtext("map:loc", namespaces=NS) for entry in video_urls} == {
+        SITE + watch_path(slug) for slug in WATCH
+    }
     paths = [urlsplit(loc.text).path for loc in sitemap.findall("map:url/map:loc", NS)]
     assert len(paths) == len(set(paths)) and not any(path.startswith("/teaching-") for path in paths)
     assert all(loc.text == SITE + p for loc, p in zip(sitemap.findall("map:url/map:loc", NS), paths))
     robots = (ROOT / "robots.txt").read_text()
-    assert f"Sitemap: {SITE}/sitemap.xml" in robots and "Disallow: /" not in robots
+    assert {line for line in robots.splitlines() if line.startswith("Sitemap:")} == {
+        f"Sitemap: {SITE}{SITEMAP_PATH}", f"Sitemap: {SITE}{VIDEO_SITEMAP_PATH}"
+    }
+    assert "Disallow: /" not in robots
     articles = list((ROOT / "article").glob("*.html"))
     assert set("/article/" + article.name for article in articles) <= set(paths)
     for path in paths:
@@ -83,6 +94,14 @@ def main():
         markup = page(path)
         canonicals = markup.select('link[rel=canonical]')
         assert len(canonicals) == 1 and canonicals[0]["href"] == SITE + path, path
+        assert not markup.select_one('meta[name="robots"][content*="noindex"]'), path
+
+    harness = "/article/wechat-8c84f5ed0590a0.html"
+    demo = "/tools/spec-collab/"
+    harness_lead = page(harness).select_one('.reading-guide[data-reading-kind="editorial"]')
+    assert len(harness_lead.select('nav a[href^="#"]')) == 3
+    assert harness_lead.select_one(f'a[href="{demo}"]')
+    assert page(demo).select_one(f'header nav a[href="{harness}"]')
 
     published_categories = {}
     catalog = json.loads((ROOT / "scripts/topic_catalog.json").read_text())
@@ -197,7 +216,7 @@ def main():
         cap = markup.select_one("video track")["src"]
         data = json.loads(markup.select_one('script[type="application/ld+json"]').string)["@graph"][0]
         assert data["@type"] == "VideoObject" and data["contentUrl"] == source_url
-        sitemap_entry = next(entry for entry in sitemap.findall("map:url", NS) if entry.findtext("map:loc", namespaces=NS) == SITE + watch_path(slug))
+        sitemap_entry = next(entry for entry in video_urls if entry.findtext("map:loc", namespaces=NS) == SITE + watch_path(slug))
         assert sitemap_entry.findtext("video:video/video:publication_date", namespaces=NS) == data["uploadDate"]
         assert sitemap_entry.findtext("video:video/video:content_loc", namespaces=NS) == source_url
         cues = [text for _, text in caption_cues(target(cap))]

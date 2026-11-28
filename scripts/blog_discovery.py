@@ -252,29 +252,48 @@ def sitemap_topics(catalog):
     return {topic.url for topic in chosen.values()}
 
 
+SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
+VIDEO_SITEMAP_NS = "http://www.google.com/schemas/sitemap-video/1.1"
+SITEMAP_PATH = "/sitemap.xml"
+VIDEO_SITEMAP_PATH = "/sitemap-videos.xml"
+
+
+def sitemap_xml(root):
+    ET.indent(root)
+    return '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(root, encoding="unicode") + "\n"
+
+
 def sitemap(posts, series, site, catalog):
     paths = {
         "/", "/archives/", "/series/", "/categories/", "/about/", "/lab/", "/videos/", TOOL_PATH, "/tools/spec-collab/",
         *(p.path for p in posts), *(s.url for s in series), *(watch_path(slug) for slug in WATCH),
         *sitemap_topics(catalog),
     }
-    video_ns = "http://www.google.com/schemas/sitemap-video/1.1"
-    ET.register_namespace("video", video_ns)
-    root = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
-    watch_entries = {watch_path(Path(p.path).stem): p for p in posts if Path(p.path).stem in WATCH}
-    # Do not substitute deploy timestamps for editorial lastmod.
+    root = ET.Element("urlset", xmlns=SITEMAP_NS)
+    # Deploy dates do not represent editorial lastmod dates.
     for path in sorted(paths):
         url = ET.SubElement(root, "url")
         ET.SubElement(url, "loc").text = site + path
-        if post := watch_entries.get(path):
-            media = post.video
-            published, description, _ = WATCH[Path(post.path).stem]
-            node = ET.SubElement(url, f"{{{video_ns}}}video")
-            for key, value in [
-                ("thumbnail_loc", site + media["poster"]), ("title", post.display_title + "｜视频讲解"),
-                ("description", description), ("content_loc", media["src"]),
-                ("duration", str(media["duration"])), ("publication_date", published),
-            ]:
-                ET.SubElement(node, f"{{{video_ns}}}{key}").text = value
-    ET.indent(root)
-    return '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(root, encoding="unicode") + "\n"
+    return sitemap_xml(root)
+
+
+def video_sitemap(posts, site):
+    """Separate video metadata so the web and video submissions can be diagnosed independently."""
+    ET.register_namespace("video", VIDEO_SITEMAP_NS)
+    root = ET.Element("urlset", xmlns=SITEMAP_NS)
+    watched = {Path(post.path).stem: post for post in posts if Path(post.path).stem in WATCH}
+    if set(watched) != set(WATCH):
+        raise ValueError("独立视频观看页与视频站点地图不一致")
+    for slug, post in sorted(watched.items()):
+        media = post.video
+        published, description, _ = WATCH[slug]
+        url = ET.SubElement(root, "url")
+        ET.SubElement(url, "loc").text = site + watch_path(slug)
+        node = ET.SubElement(url, f"{{{VIDEO_SITEMAP_NS}}}video")
+        for key, value in [
+            ("thumbnail_loc", site + media["poster"]), ("title", post.display_title + "｜视频讲解"),
+            ("description", description), ("content_loc", media["src"]),
+            ("duration", str(media["duration"])), ("publication_date", published),
+        ]:
+            ET.SubElement(node, f"{{{VIDEO_SITEMAP_NS}}}{key}").text = value
+    return sitemap_xml(root)

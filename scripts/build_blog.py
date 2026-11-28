@@ -962,7 +962,8 @@ def main():
     for playlist in playlists:
         content, description, markup = video_series.player(playlist, SITE)
         write(playlist.path, shell(playlist.title + "｜视频系列", playlist.path, content, description, markup))
-    write("/sitemap.xml", discovery.sitemap(posts, series, SITE, catalog))
+    write(discovery.SITEMAP_PATH, discovery.sitemap(posts, series, SITE, catalog))
+    write(discovery.VIDEO_SITEMAP_PATH, discovery.video_sitemap(posts, SITE))
     lab = (
         '<section class="listing resource-library"><header class="page-heading">'
         '<div><h1>工具与课程</h1><p>打开在线工具，或按学习地图循序阅读。</p></div>'
