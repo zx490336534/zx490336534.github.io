@@ -263,11 +263,11 @@ def sitemap_xml(root):
     return '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(root, encoding="unicode") + "\n"
 
 
-def sitemap(posts, series, site, catalog):
+def sitemap(posts, series, site, catalog, course_paths):
     paths = {
         "/", "/archives/", "/series/", "/categories/", "/about/", "/lab/", "/videos/", TOOL_PATH, "/tools/spec-collab/",
         *(p.path for p in posts), *(s.url for s in series), *(watch_path(slug) for slug in WATCH),
-        *sitemap_topics(catalog),
+        *sitemap_topics(catalog), *course_paths,
     }
     root = ET.Element("urlset", xmlns=SITEMAP_NS)
     # Deploy dates do not represent editorial lastmod dates.

@@ -24,7 +24,7 @@ import blog_portfolio as portfolio
 import blog_read_next as read_next
 import blog_video_series as video_series
 from blog_code import repair_python_spaces
-from build_public_courses import build_courses
+from build_public_courses import build_courses, public_course_paths
 
 from blog_series import article_navigation, cards as series_cards, catalog_page, chapter_title, load_series, position_link, series_page
 from blog_topics import Topic, browser_page, links as taxonomy_links, read_catalog, topic_trail
@@ -962,7 +962,7 @@ def main():
     for playlist in playlists:
         content, description, markup = video_series.player(playlist, SITE)
         write(playlist.path, shell(playlist.title + "｜视频系列", playlist.path, content, description, markup))
-    write(discovery.SITEMAP_PATH, discovery.sitemap(posts, series, SITE, catalog))
+    write(discovery.SITEMAP_PATH, discovery.sitemap(posts, series, SITE, catalog, public_course_paths()))
     write(discovery.VIDEO_SITEMAP_PATH, discovery.video_sitemap(posts, SITE))
     lab = (
         '<section class="listing resource-library"><header class="page-heading">'

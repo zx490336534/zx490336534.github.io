@@ -54,6 +54,39 @@ for slug, label, intro, audience, core in CORE_COURSES:
     DURATION[slug] = {record[0]: record[2] + core_deep.get(record[0], 14) for record in lessons}
 
 
+# Public, rewritten lessons only. Never discover old course paths from disk.
+def public_course_paths():
+    return {
+        f"/{slug}/lessons/{name}"
+        for slug, _, _, _, lessons in COURSES
+        for name in ("index.html", *(f"{lesson[0]}.html" for lesson in lessons))
+    }
+
+
+# The old cross-repository lesson's interface-contract topic was rewritten
+# with synthetic examples. Keep old bookmarks working without republishing it.
+COURSE_REDIRECTS = {
+    "/teaching-kuai/lessons/0013-cross-repo-architecture.html":
+        "/teaching-kuai/lessons/contract.html",
+}
+
+
+def course_redirect(destination):
+    assert destination in public_course_paths()
+    href = escape(destination, quote=True)
+    return f"""<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="refresh" content="0; url={href}">
+  <title>课程已迁移 · 测试游记</title>
+</head>
+<body><main><h1>这节课已迁移</h1><p><a href="{href}">继续阅读新版课程：跨语言调用，把契约当边界</a></p></main></body>
+</html>
+"""
+
+
 def page(shell, slug, title, description, path, body, current):
     course_path = f"/{slug}/lessons/{path}"
     extra_head = ('<link rel="stylesheet" href="/css/public-courses.css?v=extended-path-1">\n  '
@@ -198,3 +231,6 @@ def build_courses(shell):
         (directory / "index.html").write_text(course_map(shell, slug, label, intro, audience, lessons), encoding="utf-8")
         for i, lesson in enumerate(lessons):
             (directory / lesson_href(lesson)).write_text(lesson_page(shell, slug, label, lessons, i), encoding="utf-8")
+
+    for source, destination in COURSE_REDIRECTS.items():
+        (ROOT / source.lstrip("/")).write_text(course_redirect(destination), encoding="utf-8")

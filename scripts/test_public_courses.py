@@ -7,7 +7,7 @@ import unittest
 from urllib.parse import unquote, urlsplit
 
 from bs4 import BeautifulSoup
-from build_public_courses import COURSES, DEEP, LABS, STAGES, TERMS
+from build_public_courses import COURSE_REDIRECTS, COURSES, DEEP, LABS, STAGES, TERMS
 
 ROOT = Path(__file__).resolve().parents[1]
 FORBIDDEN = re.compile(r"""(?ix)
@@ -27,7 +27,10 @@ class PublicCoursesTest(unittest.TestCase):
             with self.subTest(course=slug):
                 expected = {"lessons/index.html", *(f"lessons/{item[0]}.html" for item in lessons)}
                 files = {p.relative_to(ROOT / slug).as_posix() for p in (ROOT / slug).rglob("*") if p.is_file()}
-                self.assertEqual(files, expected | {f"examples/{LABS[slug][0]}"}, "Course roots should contain only the public export")
+                redirects = {path.removeprefix(f"/{slug}/") for path in COURSE_REDIRECTS if path.startswith(f"/{slug}/")}
+                self.assertEqual(files, expected | redirects | {f"examples/{LABS[slug][0]}"}, "Course roots should contain only the public export and explicit redirects")
+                for path in redirects:
+                    self.assertIsNone(FORBIDDEN.search((ROOT / slug / path).read_text(encoding="utf-8")), path)
                 self.assertEqual(set(TERMS[slug]), {lesson[0] for lesson in lessons})
                 self.assertEqual(set(DEEP[slug]), {lesson[0] for lesson in lessons})
                 sequence = [item[0] + ".html" for item in lessons]

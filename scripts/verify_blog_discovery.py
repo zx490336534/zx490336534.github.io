@@ -15,6 +15,7 @@ from bs4 import BeautifulSoup
 from blog_discovery import EVIDENCE, WATCH, SITEMAP_PATH, VIDEO_SITEMAP_PATH, caption_cues, watch_path
 from blog_geo import HARD_RISK, SENSITIVE_LINE, SENSITIVE_TOPIC, compact, fragments, safe
 from blog_portfolio import dimensions
+from build_public_courses import COURSE_REDIRECTS, public_course_paths
 
 SITE = "https://www.zhongxin.website"
 ROOT = Path(__file__).resolve().parents[1]
@@ -80,7 +81,14 @@ def main():
         SITE + watch_path(slug) for slug in WATCH
     }
     paths = [urlsplit(loc.text).path for loc in sitemap.findall("map:url/map:loc", NS)]
-    assert len(paths) == len(set(paths)) and not any(path.startswith("/teaching-") for path in paths)
+    assert len(paths) == len(set(paths))
+    assert {path for path in paths if path.startswith("/teaching-")} == public_course_paths()
+    assert not set(COURSE_REDIRECTS).intersection(paths)
+    assert (ROOT / "favicon.ico").read_bytes().startswith(b"\x00\x00\x01\x00")
+    for old, new in COURSE_REDIRECTS.items():
+        redirect = page(old)
+        assert redirect.select_one('meta[http-equiv="refresh"]')["content"] == f"0; url={new}"
+        assert redirect.select_one("main a")["href"] == new
     assert all(loc.text == SITE + p for loc, p in zip(sitemap.findall("map:url/map:loc", NS), paths))
     robots = (ROOT / "robots.txt").read_text()
     assert {line for line in robots.splitlines() if line.startswith("Sitemap:")} == {
