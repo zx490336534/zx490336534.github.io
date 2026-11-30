@@ -4,7 +4,7 @@ from html import escape
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 
-from blog_discovery import json_ld
+from blog_discovery import AUTHOR_ALIASES, AUTHOR_PATH, author_metadata, json_ld
 
 
 
@@ -94,10 +94,10 @@ PROFILE_SHARE_ALT = "一份需求文档连接三张测试用例卡片"
 
 
 def profile_metadata(site, root):
-    path = site + "/about/"
+    path = site + AUTHOR_PATH
     profile_json = json_ld({"@type": "ProfilePage", "url": path, "inLanguage": "zh-CN",
-                    "description": PROFILE_SUMMARY, "mainEntity": {"@type": "Person",
-                    "@id": path + "#tingbai", "name": "听白", "url": path,
+                    "description": PROFILE_SUMMARY, "mainEntity": {**author_metadata(site),
+                    "alternateName": list(AUTHOR_ALIASES),
                     "sameAs": "https://github.com/zx490336534"}})
     meta = {"og:type": "website"}
     if (root / PROFILE_SHARE_IMAGE.lstrip("/")).is_file():

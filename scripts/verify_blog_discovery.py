@@ -12,7 +12,10 @@ from urllib.parse import unquote, urlsplit
 import xml.etree.ElementTree as ET
 
 from bs4 import BeautifulSoup
-from blog_discovery import EVIDENCE, WATCH, SITEMAP_PATH, VIDEO_SITEMAP_PATH, caption_cues, watch_path
+from blog_discovery import (
+    AUTHOR_ALIASES, AUTHOR_NAME, AUTHOR_PATH, EVIDENCE, SERIES_PATH,
+    SITEMAP_PATH, VIDEO_SITEMAP_PATH, WATCH, caption_cues, watch_path,
+)
 from blog_geo import HARD_RISK, SENSITIVE_LINE, SENSITIVE_TOPIC, compact, fragments, safe
 from blog_portfolio import dimensions
 from build_public_courses import COURSE_REDIRECTS, public_course_paths
@@ -83,6 +86,8 @@ def main():
     paths = [urlsplit(loc.text).path for loc in sitemap.findall("map:url/map:loc", NS)]
     assert len(paths) == len(set(paths))
     assert {path for path in paths if path.startswith("/teaching-")} == public_course_paths()
+    playlist_paths = {link["href"] for link in page("/videos/").select(".vc-card > a")}
+    assert playlist_paths and {path for path in paths if path.startswith("/videos/series/")} == playlist_paths
     assert not set(COURSE_REDIRECTS).intersection(paths)
     assert (ROOT / "favicon.ico").read_bytes().startswith(b"\x00\x00\x01\x00")
     for old, new in COURSE_REDIRECTS.items():
@@ -147,7 +152,19 @@ def main():
         data = json.loads(markup.select_one('script[type="application/ld+json"]').string)["@graph"]
         assert [v["@type"] for v in data] == ["BlogPosting", "BreadcrumbList"], path
         headline = markup.select_one("h1.post-title").get_text(strip=True)
-        assert data[0]["headline"] == headline and data[0]["author"]["name"] == markup.select_one(".post-author").get_text(strip=True)
+        posting = data[0]
+        byline = markup.select_one(".post-author")
+        author = posting["author"]
+        assert posting["headline"] == headline and author["name"] == byline.get_text(strip=True), path
+        assert posting["isPartOf"]["@id"] == SITE + "/#website", path
+        if author["name"] in (AUTHOR_NAME, *AUTHOR_ALIASES):
+            assert author["url"] == SITE + AUTHOR_PATH and author["@id"] == SITE + AUTHOR_PATH + "#tingbai", path
+            assert byline.select_one('a[rel="author"]')["href"] == AUTHOR_PATH, path
+        else:
+            assert "@id" not in author and "url" not in author and not byline.a, path
+        if "image" in posting:
+            assert markup.select_one('meta[name="robots"]')["content"] == "max-image-preview:large", path
+            assert target(urlsplit(posting["image"]).path).is_file(), path
         assert data[0].get("articleSection") == [a.get_text(strip=True) for a in markup.select(".article-path a")][1:], path
         card = markup.select_one(".article-main > .editorial-evidence")
         assert bool(card) == (article.stem in EVIDENCE), path
@@ -157,6 +174,12 @@ def main():
         assert bool(guide) != bool(card), path
         guide_counts[guide["data-reading-kind"] if guide else "original-editorial"] += 1
         original_body = markup.select_one(".post-body")
+        if card:
+            links = card.select('dd a[href^="#"]')
+            for link, anchor in zip(links, EVIDENCE[article.stem][4], strict=True):
+                heading = original_body.find(id=anchor)
+                assert heading and unquote(link["href"][1:]) == anchor, (path, anchor)
+                assert compact(heading.get_text(" ", strip=True)) == link.get_text(strip=True), (path, anchor)
         next_reads = markup.select_one(".article-main > .read-next")
         if next_reads:
             assert not SENSITIVE_TOPIC.search(headline) and not SENSITIVE_LINE.search(headline), path
@@ -236,9 +259,15 @@ def main():
 
     home = page("/")
     assert len(home.select("h1")) == 1 and all(word in home.title.string for word in ("测试游记", "AI Agent", "自动化"))
-    assert home.select_one('.publication-intro a[href="/series/agent-development/"]')
-    assert home.select_one('.publication-intro a[href="/about/"]')
-    assert len(page("/series/agent-development/").select("#case-reads ~ ul li")) == 5
+    assert home.select_one(f'.publication-intro a[href="{SERIES_PATH}"]')
+    assert home.select_one(f'.publication-intro a[href="{AUTHOR_PATH}"]')
+    website = json.loads(home.select_one('script[type="application/ld+json"]').string)["@graph"][0]
+    assert website["@type"] == "WebSite" and website["@id"] == SITE + "/#website"
+    series = page(SERIES_PATH)
+    case_guide = series.select_one('section[aria-labelledby="case-reads"]')
+    assert case_guide.find_previous_sibling(class_="series-start")
+    assert case_guide.find_next_sibling(class_="series-stage")
+    assert {a["href"] for a in case_guide.select("ul a")} == {f"/article/{slug}.html#evidence-title" for slug in EVIDENCE}
     tool = page("/tools/test-cases/")
     assert tool.select_one(".tool-guide h1") and tool.select_one("#root") and tool.select_one("#site-analytics")
     assert len(tool.select('meta[name="description"]')) == 1
@@ -251,6 +280,9 @@ def main():
         assert [a["href"] for a in footer.select("a[href]")] == [must_email, "https://github.com/zx490336534"], address
     assert page("/about/").select_one(f'.profile-contact a[href="{must_email}"]')
     profile = page("/about/")
+    person = json.loads(profile.select_one('script[type="application/ld+json"]').string)["@graph"][0]["mainEntity"]
+    assert person["@id"] == website["publisher"]["@id"] == SITE + AUTHOR_PATH + "#tingbai"
+    assert person["name"] == AUTHOR_NAME and person["alternateName"] == list(AUTHOR_ALIASES)
     cards = profile.select("#selected-work .work-card")
     assert len(cards) == 3 and len(profile.select("h1")) == 1
     assert "AI 应用开发" in profile.select_one(".page-heading p").get_text(strip=True)

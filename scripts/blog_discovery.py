@@ -4,6 +4,7 @@ from html import escape, unescape
 import json
 from pathlib import Path
 import re
+from urllib.parse import quote
 import xml.etree.ElementTree as ET
 
 HOME_TITLE = "测试游记｜AI Agent 评测、测试开发与自动化实践"
@@ -11,6 +12,10 @@ HOME_SUMMARY = "听白的技术博客。用可复现案例讲解 AI Agent 评测
 TOOL_PATH = "/tools/test-cases/"
 TOOL_TITLE = "AI 测试用例生成器与脑图编辑器 · 测试游记"
 TOOL_SUMMARY = "把产品需求整理成测试点和测试用例，用脑图查看、编辑和导出。单文件版支持离线编辑及导出；AI 生成功能需要兼容的模型网关。"
+AUTHOR_NAME = "听白"
+AUTHOR_ALIASES = ("zx钟", "钟鑫")
+AUTHOR_PATH = "/about/"
+SERIES_PATH = "/series/agent-development/"
 
 # A short decision aid alongside the original article, never inside .post-body.
 EVIDENCE = {
@@ -18,26 +23,31 @@ EVIDENCE = {
         "Agent 状态回归该断言什么？", "断言排队状态与产物字段的约束，不能只检查回复里有没有「排队」。",
         "被测应用有可重复准备的排队状态，且响应结构是明确的业务契约。",
         "固定的四条样本里，一条通过、三条反例失败、零运行错误；换成本地模拟接口后，同一断言又区分出一条通过与一条失败。前者检验断言，后者还检验调用路径，两者都不是线上模型表现。",
+        ("先写任务状态的约定", "Promptfoo-实际在执行哪些东西"),
     ),
     "llm-judge-empty-output": (
         "评测报告里，空输出要不要单列？", "把终态无产物、有产物时的质量判断和同题候选排序分开统计。",
         "模型裁判被用来辅助发布门禁或候选排序，且样本中同时有明确空输出与有效产物。",
         "构造例中，四条有产物样本只有两条与人工一致；加入四条双方都判失败的空输出，总体变为 6/8（75%），有产物组仍为 2/4（50%）。另一组构造数据中，汇总相关约 0.92，同题选对却为 0/3。",
+        ("空样本怎样改变一个正确的数字", "汇总相关性高-也可能总选错同题结果"),
     ),
     "agent-ui-testing": (
         "UI 提示保存成功，可以作为测试通过条件吗？", "把模型定位或操作与业务断言分开，以落地数据回读作为保存的结果证据。",
         "可以稳定回读本次产物；若保存异步，需先确认任务终态，再按当次标识回读，避免缓存或同名数据误判。",
         "原文对照两个本地模拟版本：两者都返回 HTTP 200、都提示保存成功，但刷新后只有写入版能找到卡片。仅验状态码或提示，会漏掉跳过写入的故障。",
+        ("一个错误实现-也能让-保存成功-通过",),
     ),
     "temporal-agent-recovery": (
         "流程恢复后，怎么确认下游没有重复写入？", "分开验证流程能继续和下游写入幂等，不能从恢复成功推导出只写一次。",
         "保存 Activity 可能重试，且同一次业务操作能复用稳定的操作键。",
         "本地注入保存之后报错：假模型被调用一次，保存步骤两次，SQLite 最终一条产物记录；完成历史的重放没有再执行 Activity。这不是对真实进程退出或超时接管的验证。",
+        ("为什么我会先测一次提交后报错",),
     ),
     "kitaru-agent-replay-regression": (
         "最后一句说已转人工，能证明 Agent 没尝试退款吗？", "用完整工具事件校验「没有尝试退款」且「成功升级人工」，不只看最后一句回复。",
         "对照使用同一批脱敏或构造样本、同一条断言与离线工具记录；命不中记录时记为不可比较。",
         "构造反例中，『只转人工』通过，『退款尝试失败后再转人工』与『什么也没做』均失败。单独保留正常可直接退款样本，以免全部转人工也过关。",
+        ("找一组能区分好坏的样本",),
     ),
 }
 
@@ -69,6 +79,20 @@ def watch_path(slug):
     return f"/videos/watch/{slug}/"
 
 
+def author_metadata(site, name=AUTHOR_NAME):
+    author = {"@type": "Person", "name": name}
+    if name in (AUTHOR_NAME, *AUTHOR_ALIASES):
+        author.update({"@id": site + AUTHOR_PATH + "#tingbai", "url": site + AUTHOR_PATH})
+    return author
+
+
+def home_metadata(site, name):
+    return json_ld({
+        "@type": "WebSite", "@id": site + "/#website", "name": name, "url": site + "/",
+        "inLanguage": "zh-CN", "publisher": author_metadata(site),
+    })
+
+
 def article_metadata(post, site):
     article = {
         "@type": "BlogPosting",
@@ -77,7 +101,8 @@ def article_metadata(post, site):
         "inLanguage": "zh-CN",
         "url": site + post.path,
         "mainEntityOfPage": {"@type": "WebPage", "@id": site + post.path},
-        "author": {"@type": "Person", "name": post.author},
+        "author": author_metadata(site, post.author),
+        "isPartOf": {"@id": site + "/#website"},
     }
     if post.published:
         try:
@@ -86,8 +111,6 @@ def article_metadata(post, site):
             pass
         else:
             article["datePublished"] = post.published
-    if post.author == "听白":
-        article["author"]["url"] = site + "/about/"
     if post.display_cover:
         article["image"] = site + post.display_cover
     crumbs = [("分类", "/categories/")]
@@ -115,7 +138,8 @@ def home_intro():
 
 
 def series_evidence():
-    links = "".join(f'<li><a href="/article/{slug}.html">{escape(record[0])}</a></li>' for slug, record in EVIDENCE.items())
+    links = "".join(f'<li><a href="/article/{slug}.html#evidence-title">{escape(record[0])}</a></li>'
+                    for slug, record in EVIDENCE.items())
     return ('<section class="editorial-evidence" aria-labelledby="case-reads"><h2 id="case-reads">从五个可验证的案例开始</h2>'
             f'<ul>{links}</ul><p><a href="{TOOL_PATH}">打开测试用例生成器与脑图编辑器 →</a> · <a href="/about/#selected-work">查看代表作品和验证方式 →</a></p></section>')
 
@@ -124,11 +148,14 @@ def evidence_card(post):
     slug = Path(post.path).stem
     if not (item := EVIDENCE.get(slug)):
         return ""
-    title, conclusion, scope, proof = map(escape, item)
+    title, conclusion, scope, proof = map(escape, item[:4])
+    labels = dict(post.toc)
+    links = " · ".join(f'<a href="#{quote(anchor, safe="")}">{escape(labels[anchor])}</a>'
+                       for anchor in item[4])
     return (f'<aside class="editorial-evidence" aria-labelledby="evidence-title"><h2 id="evidence-title">{title}</h2>'
             f'<dl><dt>结论</dt><dd>{conclusion}</dd><dt>适用条件</dt><dd>{scope}</dd>'
-            f'<dt>可复核的证据</dt><dd>{proof}</dd></dl>'
-            '<p><a href="/series/agent-development/#case-reads">继续看 Agent 评测案例 →</a></p></aside>')
+            f'<dt>可复核的证据</dt><dd>{proof}<br>{links}</dd></dl>'
+            f'<p><a href="{SERIES_PATH}#case-reads">继续看 Agent 评测案例 →</a></p></aside>')
 
 
 def tool_metadata(site):
@@ -263,11 +290,11 @@ def sitemap_xml(root):
     return '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(root, encoding="unicode") + "\n"
 
 
-def sitemap(posts, series, site, catalog, course_paths):
+def sitemap(posts, series, site, catalog, course_paths, playlists):
     paths = {
         "/", "/archives/", "/series/", "/categories/", "/about/", "/lab/", "/videos/", TOOL_PATH, "/tools/spec-collab/",
         *(p.path for p in posts), *(s.url for s in series), *(watch_path(slug) for slug in WATCH),
-        *sitemap_topics(catalog), *course_paths,
+        *sitemap_topics(catalog), *course_paths, *(playlist.path for playlist in playlists),
     }
     root = ET.Element("urlset", xmlns=SITEMAP_NS)
     # Deploy dates do not represent editorial lastmod dates.

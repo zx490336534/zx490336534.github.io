@@ -115,7 +115,7 @@ def catalog_page(collection, thumbnail):
 </section>'''
 
 
-def series_page(series, thumbnail, collection=()):
+def series_page(series, thumbnail, collection=(), *, case_guide=""):
     first = series.chapters[0]
     resources = ""
     if series.resource:
@@ -166,7 +166,7 @@ def series_page(series, thumbnail, collection=()):
       {resources} {video_link}
     </div>
   </div>
-  {jump}
+  {case_guide}{jump}
   {"".join(stages)}
   <section class="series-stage"><h2>相关系列</h2>{related_html}<p><a href="{series_idx}">查看同主题的全部系列 →</a></p></section>
 </section>'''

@@ -567,7 +567,7 @@ def home(posts, catalog, series):
     <header class="section-title"><h2 id="tools-title">工具与课程</h2><a href="/lab/">前往工具页 ↗</a></header>
     {resource_cards()}
   </section>'''
-    return shell(NAME, "/", content, discovery.HOME_SUMMARY, discovery.json_ld({"@type": "WebSite", "name": NAME, "url": SITE + "/"}))
+    return shell(NAME, "/", content, discovery.HOME_SUMMARY, discovery.home_metadata(SITE, NAME))
 
 
 def reading_time(post):
@@ -650,7 +650,9 @@ def article(post, older, newer, series_position=None, follow_up=None):
     source = portfolio.source_panel(post)
     if post.source and 'class="source-link"' not in source:
         source += f'<p class="source"><a class="source-link" href="{html(post.source)}">查看原文 ↗</a></p>'
-    author = (f'<a href="/about/" rel="author">{html(post.author)}</a>' if post.author == "听白" else html(post.author))
+    author = html(post.author)
+    if post.author in (discovery.AUTHOR_NAME, *discovery.AUTHOR_ALIASES):
+        author = f'<a href="{discovery.AUTHOR_PATH}" rel="author">{author}</a>'
     if series_position:
         related = article_navigation(series_position)
     else:
@@ -675,6 +677,7 @@ def article(post, older, newer, series_position=None, follow_up=None):
     cover_meta = f'<meta name="blog-cover" content="{html(post.cover)}">' if post.cover else ""
     cover_image = ""
     if post.display_cover:
+        cover_meta += '\n<meta name="robots" content="max-image-preview:large">'
         cover_meta += f'\n<meta property="og:image" content="{html(SITE + post.display_cover)}">'
         cover_attrs = portfolio.cover_attributes(post.display_cover, ROOT, "(max-width: 760px) clamp(4.8rem, 24vw, 8rem), min(30vw, 22rem)")
         cover_image = (
@@ -941,9 +944,8 @@ def main():
     write("/series/", shell("系列阅读", "/series/", catalog_page(series, lambda post: thumbnail(post, "series")),
                            "按测试开发、AI 工程、研发工具和学习笔记浏览测试游记的系列教程，选择适合自己的阅读顺序。"))
     for record in series:
-        series_content = series_page(record, thumbnail, series)
-        if record.url == "/series/agent-development/":
-            series_content += discovery.series_evidence()
+        case_guide = discovery.series_evidence() if record.url == discovery.SERIES_PATH else ""
+        series_content = series_page(record, thumbnail, series, case_guide=case_guide)
         summary, markup = portfolio.series_metadata(record, SITE)
         write(record.url, shell(record.title, record.url, series_content, summary, markup))
     follow_ups = read_next.build(posts, positions)
@@ -962,7 +964,7 @@ def main():
     for playlist in playlists:
         content, description, markup = video_series.player(playlist, SITE)
         write(playlist.path, shell(playlist.title + "｜视频系列", playlist.path, content, description, markup))
-    write(discovery.SITEMAP_PATH, discovery.sitemap(posts, series, SITE, catalog, public_course_paths()))
+    write(discovery.SITEMAP_PATH, discovery.sitemap(posts, series, SITE, catalog, public_course_paths(), playlists))
     write(discovery.VIDEO_SITEMAP_PATH, discovery.video_sitemap(posts, SITE))
     lab = (
         '<section class="listing resource-library"><header class="page-heading">'
