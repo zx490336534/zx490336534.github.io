@@ -20,6 +20,10 @@ jobs:
           ref: ${{ github.sha }}
           persist-credentials: false
           sparse-checkout: video-release-stage
+      - name: Install media validator
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg
       - name: Validate media without release token
         run: python3 video-release-stage/publish.py
       - name: Publish a verified batch
