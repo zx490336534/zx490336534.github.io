@@ -216,15 +216,33 @@ def caption_cues(path):
     return cues
 
 
-def video_watch(post, root, site):
+def video_source_url(media, site):
+    src = media["src"]
+    return site + src if src.startswith("/") else src
+
+
+def verified_watch(post):
     slug = Path(post.path).stem
-    published, description, chapters = WATCH[slug]
     media = post.video
     if not media or media.get("voice") != "zh-CN-XiaoxiaoNeural":
         raise ValueError(f"观看页缺少已发布的晓晓版：{post.path}")
-    prefix = f"https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-20261125/{slug}-xiaoxiao.mp4"
-    if media["src"] != prefix:
-        raise ValueError(f"观看页的上传时间只适用于已核对的 Release 资产：{post.path}")
+    if override := media.get("watch"):
+        published = override["upload_date"]
+        datetime.fromisoformat(published.replace("Z", "+00:00"))
+        chapters = override["chapters"]
+        if not chapters or chapters[0][0] != 0:
+            raise ValueError(f"观看页首章必须从零开始：{post.path}")
+        return published, override["description"], chapters
+    old = f"https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-20261125/{slug}-xiaoxiao.mp4"
+    if media["src"] != old:
+        raise ValueError(f"新版观看页缺少上传日期和章节：{post.path}")
+    return WATCH[slug]
+
+
+def video_watch(post, root, site):
+    slug = Path(post.path).stem
+    published, description, chapters = verified_watch(post)
+    media = post.video
     path = watch_path(slug)
     transcript = [[] for _ in chapters]
     for offset, text in caption_cues(root / media["captions"].lstrip("/")):
@@ -251,7 +269,7 @@ def video_watch(post, root, site):
         "thumbnailUrl": [site + media["poster"]],
         "uploadDate": published,
         "duration": f'PT{media["duration"]}S',
-        "contentUrl": media["src"],
+        "contentUrl": video_source_url(media, site),
         "inLanguage": "zh-CN",
         "url": site + path,
         "hasPart": clips,
@@ -332,13 +350,13 @@ def video_sitemap(posts, site):
         raise ValueError("独立视频观看页与视频站点地图不一致")
     for slug, post in sorted(watched.items()):
         media = post.video
-        published, description, _ = WATCH[slug]
+        published, description, _ = verified_watch(post)
         url = ET.SubElement(root, "url")
         ET.SubElement(url, "loc").text = site + watch_path(slug)
         node = ET.SubElement(url, f"{{{VIDEO_SITEMAP_NS}}}video")
         for key, value in [
             ("thumbnail_loc", site + media["poster"]), ("title", post.display_title + "｜视频讲解"),
-            ("description", description), ("content_loc", media["src"]),
+            ("description", description), ("content_loc", video_source_url(media, site)),
             ("duration", str(media["duration"])), ("publication_date", published),
         ]:
             ET.SubElement(node, f"{{{VIDEO_SITEMAP_NS}}}{key}").text = value

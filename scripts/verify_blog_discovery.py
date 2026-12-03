@@ -244,12 +244,13 @@ def main():
     for slug in WATCH:
         markup = page(watch_path(slug))
         source_url = markup.select_one("video source")["src"]
+        absolute_source = SITE + source_url if source_url.startswith("/") else source_url
         cap = markup.select_one("video track")["src"]
         data = json.loads(markup.select_one('script[type="application/ld+json"]').string)["@graph"][0]
-        assert data["@type"] == "VideoObject" and data["contentUrl"] == source_url
+        assert data["@type"] == "VideoObject" and data["contentUrl"] == absolute_source
         sitemap_entry = next(entry for entry in video_urls if entry.findtext("map:loc", namespaces=NS) == SITE + watch_path(slug))
         assert sitemap_entry.findtext("video:video/video:publication_date", namespaces=NS) == data["uploadDate"]
-        assert sitemap_entry.findtext("video:video/video:content_loc", namespaces=NS) == source_url
+        assert sitemap_entry.findtext("video:video/video:content_loc", namespaces=NS) == absolute_source
         cues = [text for _, text in caption_cues(target(cap))]
         assert [p.get_text(strip=True) for p in markup.select(".watch-transcript section p")] == cues, slug
         art = page(f"/article/{slug}.html")
