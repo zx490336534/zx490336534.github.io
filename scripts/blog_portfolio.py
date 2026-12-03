@@ -158,9 +158,9 @@ def source_panel(post):
             '<h2 id="article-sources-title">来源与参考</h2><ul>' + links + '</ul></aside>')
 
 
-def series_metadata(series, site):
+def series_metadata(series, site, *, summary=None):
     path = series.url
-    summary = f"{series.description} {len(series.chapters)} 篇，适合{series.audience}。"
+    summary = summary if summary is not None else f"{series.description} {len(series.chapters)} 篇，适合{series.audience}。"
     data = json_ld(
         {"@type": "CollectionPage", "name": series.title, "description": summary,
          "url": site + path, "inLanguage": "zh-CN"},

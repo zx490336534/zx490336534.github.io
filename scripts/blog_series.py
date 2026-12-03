@@ -115,7 +115,7 @@ def catalog_page(collection, thumbnail):
 </section>'''
 
 
-def series_page(series, thumbnail, collection=(), *, case_guide=""):
+def series_page(series, thumbnail, collection=(), *, case_guide="", intro=None):
     first = series.chapters[0]
     resources = ""
     if series.resource:
@@ -157,7 +157,7 @@ def series_page(series, thumbnail, collection=(), *, case_guide=""):
     <a href="/series/">系列阅读</a> <span aria-hidden="true">/</span>
     <a href="{series_idx}">{escape(CATALOG_SECTIONS[series.section])}</a> <span aria-hidden="true">/</span>
     <span aria-current="page">{escape(series.title)}</span></nav>
-  <header class="page-heading"><div><h1>{escape(series.title)}</h1><p>{escape(series.description)}</p></div>
+  <header class="page-heading"><div><h1>{escape(series.title)}</h1><p>{escape(series.description if intro is None else intro)}</p></div>
     <span class="series-size">{len(series.chapters)} 篇</span></header>
   <div class="series-start">
     <p><strong>适合</strong> {escape(series.audience)}</p>

@@ -137,11 +137,30 @@ def home_intro():
     </section>"""
 
 
+AGENT_EVAL_SERIES_TITLE = "Agent 评测与回归测试实战：用例、断言、回放"
+AGENT_EVAL_SERIES_SUMMARY = "Agent 评测怎么做？从一条失败案例建立回归样本，分别校验回复、工具调用和最终业务结果。附 Promptfoo、Kitaru、UI 回归和失败恢复案例。"
+AGENT_EVAL_SERIES_INTRO = "从工具调用和会话持久化学起，再用可复跑的案例练习 Agent 评测、业务断言和回归测试。"
+
+
 def series_evidence():
-    links = "".join(f'<li><a href="/article/{slug}.html#evidence-title">{escape(record[0])}</a></li>'
-                    for slug, record in EVIDENCE.items())
-    return ('<section class="editorial-evidence" aria-labelledby="case-reads"><h2 id="case-reads">从五个可验证的案例开始</h2>'
-            f'<ul>{links}</ul><p><a href="{TOOL_PATH}">打开测试用例生成器与脑图编辑器 →</a> · <a href="/about/#selected-work">查看代表作品和验证方式 →</a></p></section>')
+    return """<section class="editorial-evidence" aria-labelledby="case-reads">
+    <h2 id="case-reads">Agent 评测怎么做？先跑通一条回归用例</h2>
+    <p>先选一个真实遇到过、又能稳定复跑的失败，再写下「用户想做什么、系统最后应该是什么状态、用什么证据判断」。例如任务还在排队，就应该返回 <code>pending</code>，也不能给出不存在的产物编号。即使回复写得很自然，这两项有一项不满足，也应判失败。</p>
+    <ol>
+      <li><strong>固定输入和初始状态。</strong> 保存请求、关键上下文和一份能复跑的测试数据，区分模型、提示词或工具版本。</li>
+      <li><strong>给关键结果写断言。</strong> 分开验证回复有没有误导、必要工具有没有成功、最终状态有没有写入。业务允许不同的调用路径时，不要求每一步顺序相同。</li>
+      <li><strong>先用反例验证断言，再比较版本。</strong> 先确认规则确实能抓住已知错误，再用同一批用例比较改动前后；把业务失败、空输出和环境错误分开报告。</li>
+    </ol>
+    <h3>按你遇到的问题选案例</h3>
+    <ul>
+      <li><a href="/article/promptfoo-agent-regression.html#evidence-title">用 Promptfoo 测「排队中却说已完成」</a>：固定样本先验证断言，再把同一条规则接到本地模拟接口。</li>
+      <li><a href="/article/kitaru-agent-replay-regression.html#evidence-title">用 Kitaru 回放「声称只转人工，实际尝试退款」</a>：对照工具轨迹，检查面向用户的回复有没有掩盖不该发生的动作。</li>
+      <li><a href="/article/llm-judge-empty-output.html#evidence-title">用正反样本核对 AI 裁判的评分</a>：把空输出单列，避免把运行失败混进评分一致率。</li>
+      <li><a href="/article/agent-ui-testing.html#evidence-title">测试 UI「保存成功」后的真实状态</a>：不只看提示，刷新页面后还要核验结果是否保留。</li>
+      <li><a href="/article/temporal-agent-recovery.html#evidence-title">测试 Agent 中断恢复后有没有重复写入</a>：回放和重试都可能发生，最后用业务结果核对有没有重复执行。</li>
+    </ul>
+    <p><a href="/tools/test-cases/">打开测试用例生成器与脑图编辑器 →</a> · <a href="/about/#selected-work">查看代表作品和验证方式 →</a></p>
+  </section>"""
 
 
 def evidence_card(post):

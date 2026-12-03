@@ -944,10 +944,17 @@ def main():
     write("/series/", shell("系列阅读", "/series/", catalog_page(series, lambda post: thumbnail(post, "series")),
                            "按测试开发、AI 工程、研发工具和学习笔记浏览测试游记的系列教程，选择适合自己的阅读顺序。"))
     for record in series:
-        case_guide = discovery.series_evidence() if record.url == discovery.SERIES_PATH else ""
-        series_content = series_page(record, thumbnail, series, case_guide=case_guide)
-        summary, markup = portfolio.series_metadata(record, SITE)
-        write(record.url, shell(record.title, record.url, series_content, summary, markup))
+        is_eval_hub = record.url == discovery.SERIES_PATH
+        case_guide = discovery.series_evidence() if is_eval_hub else ""
+        series_content = series_page(
+            record, thumbnail, series, case_guide=case_guide,
+            intro=discovery.AGENT_EVAL_SERIES_INTRO if is_eval_hub else None,
+        )
+        summary, markup = portfolio.series_metadata(
+            record, SITE, summary=discovery.AGENT_EVAL_SERIES_SUMMARY if is_eval_hub else None,
+        )
+        title = discovery.AGENT_EVAL_SERIES_TITLE if is_eval_hub else record.title
+        write(record.url, shell(title, record.url, series_content, summary, markup))
     follow_ups = read_next.build(posts, positions)
     for i, post in enumerate(posts):
         older = posts[i + 1] if i + 1 < len(posts) else None
