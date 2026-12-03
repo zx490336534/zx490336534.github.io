@@ -71,10 +71,13 @@ def validate(stage):
         require(len(streams) == 2 and len(video) == len(audio) == 1,
                 f'{name}: need exactly one video and one audio track')
         v, a = video[0], audio[0]
-        require((v['codec_name'], v['width'], v['height'], v.get('pix_fmt')) ==
-                ('h264', 1920, 1080, 'yuv420p') and not v.get('disposition', {}).get('attached_pic')
+        # ffprobe reports full-range 8-bit 4:2:0 AVC as yuvj420p.
+        pix = v.get('pix_fmt')
+        valid_pix = pix == 'yuv420p' or (pix == 'yuvj420p' and v.get('color_range') == 'pc')
+        require((v['codec_name'], v['width'], v['height']) == ('h264', 1920, 1080)
+                and valid_pix and not v.get('disposition', {}).get('attached_pic')
                 and not any(float(s.get("rotation", 0)) % 360 for s in v.get("side_data_list", [])),
-                f"{name}: need unrotated 1920x1080 H.264 yuv420p")
+                f"{name}: need unrotated 1920x1080 H.264 8-bit 4:2:0")
         require(a['codec_name'] == 'aac' and 'mp4' in fmt['format_name'].split(','),
                 f'{name}: need an AAC MP4')
         for track in (fmt, v, a):
