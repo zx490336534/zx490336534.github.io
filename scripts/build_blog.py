@@ -686,6 +686,10 @@ def article(post, older, newer, series_position=None, follow_up=None):
     stem = Path(post.path).stem
     watch_link = (f'<p class="watch-link"><a href="{discovery.watch_path(stem)}">打开独立观看页和文字稿 →</a></p>'
                   if stem in discovery.WATCH else "")
+    # Keep the public demo outside the source article body and before the video.
+    tool_link = ('<p class="watch-link"><a href="/tools/test-cases/">打开测试用例脑图工作台 →</a></p>'
+                 if post.path == "/article/wechat-f7a449cd36e9a5.html" else "")
+
     topic_title = f' data-topic-title="{html(post.title)}"' if post.numbered_title else ""
     content = f'''
   <article class="article">
@@ -705,7 +709,7 @@ def article(post, older, newer, series_position=None, follow_up=None):
       {outline}
       <div class="article-main">
         {discovery.evidence_card(post) or geo.card(post)}
-        <div class="post-body" id="article-text">{post.body}</div>{article_video(post)}{watch_link}
+        <div class="post-body" id="article-text">{post.body}</div>{tool_link}{article_video(post)}{watch_link}
         {source}
         <div class="post-tags" aria-label="文章标签">{tags}</div>
         <div class="legacy-tags" hidden>{original_tags}</div>
