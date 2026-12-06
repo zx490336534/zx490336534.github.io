@@ -11,7 +11,8 @@ from blog_discovery import AUTHOR_ALIASES, AUTHOR_PATH, author_metadata, json_ld
 PROFILE_FOCUS = "AI 应用开发、Agent 评测与研发效能"
 PROFILE_SUMMARY = "听白的公开作品：TypeScript 测试用例脑图工具、Promptfoo Agent 回归案例，以及 Temporal Agent 恢复设计。可直接查看源码、演示和验证依据。"
 TOOL_REPO = "https://github.com/zx490336534/next-ai-test-cases"
-CODEX_RELEASE = TOOL_REPO + "/releases/tag/v0.3.0"
+CODEX_RELEASE = TOOL_REPO + "/releases/latest"
+CODEX_INSTALL = TOOL_REPO + "#%E5%AE%89%E8%A3%85"
 CODEX_EVIDENCE_TEST = TOOL_REPO + "/blob/v0.3.0/tests/codex-plugin.test.ts#L55"
 SELECTED_WORK = (
     ("ai-test-cases", "开源应用", "AI 测试用例脑图",
@@ -78,8 +79,9 @@ def work_cards(root):
         if slug == "ai-test-cases":
             body += ('<p><strong>本地 Codex 插件：</strong>从看板选中要测的用例，记录执行结果和依据。'
                      '之后即使用例被编辑，仍可查到当时执行的版本。'
-                     f' <a href="{CODEX_RELEASE}">查看 GitHub 发布版 v0.3.0</a> · '
-                     f'<a href="{CODEX_EVIDENCE_TEST}">看版本留存测试</a></p>')
+                     f' <a href="{CODEX_RELEASE}">下载最新安装包</a> · '
+                     f'<a href="{CODEX_INSTALL}">看本地安装说明</a> · '
+                     f'<a href="{CODEX_EVIDENCE_TEST}">看版本留存测试（v0.3.0）</a></p>')
         layout = ' work-card-featured' if feature else ''
         contents = f'<div class="work-card-copy">{body}</div>{feature}' if feature else body
         cards.append(f'<article class="work-card{layout}" id="{slug}" aria-labelledby="{slug}-title">'
