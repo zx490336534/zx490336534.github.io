@@ -690,7 +690,7 @@ def article(post, older, newer, series_position=None, follow_up=None):
     tool_link = ('<p class="watch-link"><a href="/tools/test-cases/">打开测试用例脑图工作台 →</a></p>'
                  if post.path == "/article/wechat-f7a449cd36e9a5.html" else "")
 
-    correction = ('''<aside class="editorial-evidence" aria-labelledby="jenkins-exit-status-correction">
+    correction = ('''<aside class="source-panel" aria-labelledby="jenkins-exit-status-correction">
           <h2 id="jenkins-exit-status-correction">勘误：生成报告，不要把失败改成成功</h2>
           <p>下文旧示例中的 <code>exit 0</code> 会让 Jenkins 的这一步返回成功，可能掩盖测试失败。请保留测试命令的退出状态，不要用 <code>exit 0</code> 覆盖，也不要忽略 <code>sh(returnStatus: true, …)</code> 返回的非零状态。</p>
           <p>在 Declarative Pipeline 中，可把生成 Allure 报告、归档截图等操作放在 <code>post { always { … } }</code> 中。这样测试失败时，只要产物已生成，流水线仍会尝试收集证据，而测试步骤仍标记为失败。参见 <a href="https://www.jenkins.io/doc/book/pipeline/syntax/#post">Jenkins 官方文档：post</a>。</p>
@@ -714,8 +714,8 @@ def article(post, older, newer, series_position=None, follow_up=None):
     <div class="wrap article-layout{' with-outline' if outline else ''}">
       {outline}
       <div class="article-main">
-        {discovery.evidence_card(post) or geo.card(post)}
-        {correction}<div class="post-body" id="article-text">{post.body}</div>{tool_link}{article_video(post)}{watch_link}
+        {correction}{discovery.evidence_card(post) or geo.card(post)}
+        <div class="post-body" id="article-text">{post.body}</div>{tool_link}{article_video(post)}{watch_link}
         {source}
         <div class="post-tags" aria-label="文章标签">{tags}</div>
         <div class="legacy-tags" hidden>{original_tags}</div>
