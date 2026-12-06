@@ -74,8 +74,20 @@
     };
     complete.hidden = false;
     update();
+    const refreshProgress = () => { data = read(); update(); };
+    window.addEventListener('pageshow', refreshProgress);
+    window.addEventListener('storage', event => {
+      if (event.key === storageKey || event.key === null) refreshProgress();
+    });
     complete.addEventListener('click', () => {
-      data.done = data.done.includes(current) ? data.done.filter(x => x !== current) : [...data.done, current];
+      // Apply the button's displayed action to only this lesson, using the latest
+      // stored state so another tab's completed lessons and last visit survive.
+      const remove = data.done.includes(current);
+      const latest = read();
+      const done = new Set(latest.done);
+      if (remove) done.delete(current);
+      else done.add(current);
+      data = { ...latest, done: [...done] };
       const saved = save(data);
       update();
       document.querySelector('#complete-status').textContent = saved ? '本设备进度已更新。' : '浏览器不允许保存，刷新后不会保留。';

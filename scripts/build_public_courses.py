@@ -90,7 +90,7 @@ def course_redirect(destination):
 def page(shell, slug, title, description, path, body, current):
     course_path = f"/{slug}/lessons/{path}"
     extra_head = ('<link rel="stylesheet" href="/css/public-courses.css?v=extended-path-1">\n  '
-                  '<script src="/js/public-courses.js?v=extended-path-1" defer></script>')
+                  '<script src="/js/public-courses.js?v=progress-tabs-1" defer></script>')
     content = (f'<div class="public-course" data-course="{slug}" data-current="{current}">'
                f'{body}</div>')
     return shell(title, course_path, content, description, extra_head)

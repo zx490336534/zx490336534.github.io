@@ -5,7 +5,8 @@ async function main() {
   const base = new URL(process.argv[2]);
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
-    const page = await browser.newPage({ viewport: { width: 375, height: 844 }, isMobile: true, hasTouch: true });
+    const context = await browser.newContext({ viewport: { width: 375, height: 844 }, isMobile: true, hasTouch: true });
+    const page = await context.newPage();
     await page.route('**/*', route => new URL(route.request().url()).origin === base.origin
       ? route.continue() : route.abort());
     await page.addInitScript(() => {
@@ -99,6 +100,37 @@ async function main() {
       await page.reload();
       assert.equal(await page.locator(`[data-lesson="${oldKeys[0]}"] .lesson-state`).innerText(), '已学');
       assert.equal(await page.locator('#resume').getAttribute('href'), oldKeys[1] + '.html');
+
+      // An older lesson tab must not overwrite progress from a more recent tab.
+      const key = 'public-course-v1-teaching-' + course;
+      await page.evaluate(key => localStorage.removeItem(key), key);
+      await goto(links[0]);
+      const peer = await page.context().newPage();
+      const mirror = await page.context().newPage();
+      for (const tab of [peer, mirror]) {
+        await tab.route('**/*', route => new URL(route.request().url()).origin === base.origin
+          ? route.continue() : route.abort());
+      }
+      try {
+        await peer.goto(links[1]);
+        const second = await peer.locator('.public-course').getAttribute('data-current');
+        await peer.locator('#complete-lesson').click();
+        await page.locator('#complete-lesson').tap();
+        const saved = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), key);
+        assert.deepEqual(saved, { done: [second, intro], last: second });
+        await goto(prefix + 'index.html');
+        assert.ok((await page.locator('#progress-text').innerText()).endsWith('2 / ' + links.length));
+        await page.reload();
+        assert.ok((await page.locator('#progress-text').innerText()).endsWith('2 / ' + links.length));
+        await mirror.goto(links[1]);
+        assert.equal(await mirror.locator('#complete-lesson').getAttribute('aria-pressed'), 'true');
+        await peer.locator('#complete-lesson').click();
+        await mirror.waitForFunction(() => document.querySelector('#complete-lesson')?.getAttribute('aria-pressed') === 'false');
+        await page.waitForFunction(total => document.querySelector('#progress-text')?.textContent.endsWith('1 / ' + total), links.length);
+      } finally {
+        await peer.close();
+        await mirror.close();
+      }
     }
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.locator('#site-appearance').selectOption('light');
