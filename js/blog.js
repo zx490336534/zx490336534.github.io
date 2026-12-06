@@ -145,6 +145,17 @@ function score(post, query, words) {
   return words.every(word => post.heading.includes(word) || post.content.includes(word)) ? 1 : 0;
 }
 
+function rankedMatches(posts, query, words) {
+  return posts.map(post => ({post, rank:score(post, query, words)}))
+    .filter(match => match.rank)
+    .sort((a, b) => b.rank - a.rank);
+}
+
+function separateHanAndAscii(query) {
+  return query.replace(/([a-z0-9])(?=\p{Script=Han})/gu, '$1 ')
+    .replace(/(\p{Script=Han})(?=[a-z0-9])/gu, '$1 ');
+}
+
 function snippet(post, words, rank) {
   if (rank > 1) return post.summary ?? '';
   const text = post.text.toLocaleLowerCase();
@@ -181,10 +192,16 @@ async function showResults() {
   }
   if (current !== version) return;
 
-  const words = query.split(/\s+/);
-  const matches = posts.map(post => ({post, rank:score(post, query, words)}))
-    .filter(match => match.rank)
-    .sort((a, b) => b.rank - a.rank);
+  let words = query.split(/\s+/);
+  let matches = rankedMatches(posts, query, words);
+  if (!matches.length) {
+    // Retry unspaced mixed-script terms without reranking existing matches.
+    const separated = separateHanAndAscii(query);
+    if (separated !== query) {
+      words = separated.split(/\s+/);
+      matches = rankedMatches(posts, separated, words);
+    }
+  }
   moreResults.onclick = () => appendResultPage(matches, words);
   appendResultPage(matches, words);
 }
