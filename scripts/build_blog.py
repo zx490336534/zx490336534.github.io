@@ -419,6 +419,21 @@ def excerpt(description, limit):
     return html(text[:limit])
 
 
+def public_search_text(post):
+    # Publish an outline, not a second copy of imported examples and code.
+    # These headings are enough for topical lookups; examples stay on the article.
+    headings = []
+    for _, title in post.toc:
+        label = compact(title)
+        if not label or len(label) > 110:
+            continue
+        if re.search(r'https?://|\b(?:\d{1,3}\.){3}\d{1,3}\b|[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?<![a-z0-9])[a-z0-9_-]{24,}(?![a-z0-9])|\d{7,}|[=<>{}\\]|(?:口令|密码|令牌|密钥|账号|账户|手机号|身份证|凭据|password|passwd|secret|(?:api|access)[ _-]?key|bearer|token)\s*[:：]', label, re.I):
+            continue
+        if label not in headings:
+            headings.append(label)
+    return " · ".join(headings)
+
+
 def thumbnail(post, context="row"):
     if not post.display_cover:
         return ""
@@ -915,8 +930,9 @@ def indexes(posts, catalog):
     archive(posts)
     category_indexes(posts, catalog)
     tag_indexes(posts)
+    outlines = {post.path: public_search_text(post) for post in posts}
     search = [{"path": post.path, "title": post.display_title, "date": post.day,
-               "text": post.search_text, "summary": unescape(excerpt(post.description, 180)),
+               "text": outlines[post.path], "summary": outlines[post.path][:180] or post.display_title,
                "cover": post.display_cover, "topics": list(dict.fromkeys(
                    [topic.name for topic in post.topic.trail()] + [name for name, _ in post.editorial_tags or post.tags]
                ))} for post in posts]
@@ -924,7 +940,7 @@ def indexes(posts, catalog):
     search_xml = ET.Element("search")
     for post in posts:
         entry = ET.SubElement(search_xml, "entry")
-        for name, value in [("title", post.display_title), ("link", post.path.lstrip("/")), ("url", post.path.lstrip("/")), ("content", post.body)]:
+        for name, value in [("title", post.display_title), ("link", post.path.lstrip("/")), ("url", post.path.lstrip("/")), ("content", outlines[post.path])]:
             ET.SubElement(entry, name).text = value
         categories = [(topic.name, topic.url) for topic in post.topic.trail()]
         for collection, tag in [(categories, "category"), (post.editorial_tags or post.tags, "tag")]:
