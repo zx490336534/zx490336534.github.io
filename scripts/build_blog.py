@@ -171,6 +171,17 @@ def prepare_body(body, title):
     return headings
 
 
+
+# Reviewed summaries for posts whose old excerpts were truncated or link-heavy.
+ARTICLE_DESCRIPTIONS = {
+    "wechat-66d4145e032f8d": "用 Claude Code 的 skill-creator 从需求编写 SKILL.md，设计测试用例检查实际输出，再根据评估结果调整触发描述。",
+    "wechat-bb128e42936bb4": "一种 MCP 工具动态路由设计：先用语义检索发现相关工具，再按需读取参数定义、发起调用，避免把所有工具一次性塞进模型上下文。",
+    "a0016df5": "用示例区分 JSON 对象、数组、字符串、数字、布尔值和 null，了解如何检查引号与转义，并用 JSON Schema 验证字段类型和必填项。",
+    "2f8cb43e": "在 Jenkins 中配置 JDK、Maven 和 Allure，拉取项目代码、运行 Java 自动化测试，并发布 Allure 测试报告。",
+    "wechat-cb4d246838b3d7": "以柠檬班 AITS 的公开演示为例，推测 AI 测试平台如何组织知识库、生成和人工复核用例，以及串联接口与 UI 自动化。",
+}
+
+
 def read_post(path):
     page = BeautifulSoup(path.read_text(), "lxml")
     body = page.select_one(".post-body")
@@ -196,7 +207,7 @@ def read_post(path):
     return Post(
         "/" + path.relative_to(ROOT).as_posix(), title, published["datetime"],
         body.decode_contents().strip(),
-        summary or body_text[:150],
+        ARTICLE_DESCRIPTIONS.get(path.stem, summary or body_text[:150]),
         [(a.get_text(strip=True), normalized_path(a["href"])) for a in page.select(".post-category a[href]")],
         [(a.get_text(strip=True).removeprefix("#").strip(), normalized_path(a["href"])) for a in (tag_metadata.select("a[href]") if tag_metadata else [])],
         source["href"] if source else "", cover["content"] if cover else "", toc,
@@ -703,6 +714,11 @@ def article(post, older, newer, series_position=None, follow_up=None):
           <p><code>{"quantity":2,"note":"备注：\\"已确认\\"","coupon":null}</code></p>
           <p><code>null</code> 不是数字 <code>0</code>，也不等于字段没传。<code>{"coupon":null}</code> 有 <code>coupon</code> 这个键，<code>{}</code> 没有。若 Schema 把 <code>coupon</code> 设为必填并允许 <code>null</code>，前者通过，后者失败。</p>
           <p>顶层数组或 <code>null</code> 本身也可以是合法 JSON；如果接口对顶层规定 <code>"type":"object"</code>，它们能通过语法解析，但过不了接口校验。参考 <a href="https://www.rfc-editor.org/rfc/rfc8259#section-2">RFC 8259</a> 和 <a href="https://json-schema.org/understanding-json-schema/reference/object#required">JSON Schema 的必填字段说明</a>。</p>
+        </aside>'''
+    if post.path == "/article/wechat-cb4d246838b3d7.html":
+        correction = '''<aside class="source-panel" aria-labelledby="aits-official-reference">
+          <h2 id="aits-official-reference">官方资料与本文分析范围</h2>
+          <p><a href="https://www.lemonban.com/curriculum/">柠檬班官方课程大纲</a>把 AITS 列为综合实战项目，并与 AIES 智能体测评平台分开列出。下文对向量知识库、人工复核及执行链路的介绍，是基于公开演示的实现推测，不代表厂商公布的内部架构。</p>
         </aside>'''
     topic_title = f' data-topic-title="{html(post.title)}"' if post.numbered_title else ""
     content = f'''
