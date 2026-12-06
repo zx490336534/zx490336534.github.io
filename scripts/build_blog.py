@@ -696,6 +696,14 @@ def article(post, older, newer, series_position=None, follow_up=None):
           <p>在 Declarative Pipeline 中，可把生成 Allure 报告、归档截图等操作放在 <code>post { always { … } }</code> 中。这样测试失败时，只要产物已生成，流水线仍会尝试收集证据，而测试步骤仍标记为失败。参见 <a href="https://www.jenkins.io/doc/book/pipeline/syntax/#post">Jenkins 官方文档：post</a>。</p>
         </aside>'''
                   if post.path == "/article/wechat-e0b694fb8f1340.html" else "")
+    if post.path == "/article/a0016df5.html":
+        correction = '''<aside class="source-panel" aria-labelledby="json-syntax-correction">
+          <h2 id="json-syntax-correction">勘误：JSON 能解析，不代表符合接口约定</h2>
+          <p>下文旧示例有几处把弯引号当作 JSON 分隔符。对象的键和字符串值应使用英文半角双引号 <code>"</code>；字符串内容里的英文双引号，要写成 <code>\\"</code>。下面是一行可以直接解析的 JSON：</p>
+          <p><code>{"quantity":2,"note":"备注：\\"已确认\\"","coupon":null}</code></p>
+          <p><code>null</code> 不是数字 <code>0</code>，也不等于字段没传。<code>{"coupon":null}</code> 有 <code>coupon</code> 这个键，<code>{}</code> 没有。若 Schema 把 <code>coupon</code> 设为必填并允许 <code>null</code>，前者通过，后者失败。</p>
+          <p>顶层数组或 <code>null</code> 本身也可以是合法 JSON；如果接口对顶层规定 <code>"type":"object"</code>，它们能通过语法解析，但过不了接口校验。参考 <a href="https://www.rfc-editor.org/rfc/rfc8259#section-2">RFC 8259</a> 和 <a href="https://json-schema.org/understanding-json-schema/reference/object#required">JSON Schema 的必填字段说明</a>。</p>
+        </aside>'''
     topic_title = f' data-topic-title="{html(post.title)}"' if post.numbered_title else ""
     content = f'''
   <article class="article">
