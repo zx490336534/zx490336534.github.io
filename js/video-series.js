@@ -27,13 +27,19 @@
       const query = normalize(input.value.trim());
       const active = Boolean(query);
       const words = query.split(/\s+/u);
+      // Accept mixed Chinese/ASCII terms with or without a space at the boundary.
+      const separated = query.replace(/([a-z0-9])(?=\p{Script=Han})/gu, '$1 ')
+        .replace(/(\p{Script=Han})(?=[a-z0-9])/gu, '$1 ');
+      const separatedWords = separated === query ? null : separated.split(/\s+/u);
       if (active && !searching) openBeforeSearch = index.open;
       if (active) index.open = true;
       if (!active && searching) index.open = openBeforeSearch;
       for (const node of [cards, featured, menu, standalone]) node.hidden = active;
       let count = 0;
       for (const item of rows) {
-        item.row.hidden = active && !words.every(token => item.text.includes(token));
+        const matches = words.every(token => item.text.includes(token))
+          || separatedWords?.every(token => item.text.includes(token));
+        item.row.hidden = active && !matches;
         if (!item.row.hidden) count++;
       }
       index.hidden = active && !count;
