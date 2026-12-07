@@ -273,16 +273,24 @@ if (library) {
   const input = library.querySelector('[data-tag-filter]');
   const counter = library.querySelector('[data-tag-status]');
   const more = library.querySelector('details');
-  const tags = [...library.querySelectorAll('.taxonomy li')];
+  // Ignore spaces at Chinese/ASCII boundaries without merging words like REST API.
+  const compactHanAscii = value => value
+    .replace(/([a-z0-9])\s+(?=\p{Script=Han})/gu, '$1')
+    .replace(/(\p{Script=Han})\s+(?=[a-z0-9])/gu, '$1');
+  const tags = [...library.querySelectorAll('.taxonomy li')].map(tag => {
+    const label = normalize(tag.querySelector('a').firstChild.textContent);
+    return {tag, label, compactLabel: compactHanAscii(label)};
+  });
   input.closest('label').hidden = false;
   let filteredValue = '';
   function filterTags() {
     filteredValue = input.value;
     const term = normalize(input.value.trim());
+    const compactTerm = compactHanAscii(term);
     let count = 0;
     let expand = false;
-    for (const tag of tags) {
-      const matched = normalize(tag.querySelector('a').firstChild.textContent).includes(term);
+    for (const {tag, label, compactLabel} of tags) {
+      const matched = label.includes(term) || compactLabel.includes(compactTerm);
       tag.hidden = !matched;
       if (matched) count += 1;
       if (matched && more?.contains(tag)) expand = true;
@@ -293,7 +301,8 @@ if (library) {
     }
     counter.textContent = term ? '找到 ' + count + ' 个标签' : '';
   }
-  input.addEventListener('input', filterTags);
+  input.addEventListener('input', event => { if (!event.isComposing) filterTags(); });
+  input.addEventListener('compositionend', filterTags);
   window.addEventListener('pageshow', () => {
     // History traversal may restore the search field after pageshow without firing input.
     requestAnimationFrame(() => { if (input.value !== filteredValue) filterTags(); });
