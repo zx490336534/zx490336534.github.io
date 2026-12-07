@@ -90,7 +90,7 @@ assert Counter(results.values()) == {
         <section id="failure-cases" class="code-walkthrough">
           <h2>复现失败</h2><dl class="failure-cards"><div class="failure-card"><dt>重复回报</dt><dd><strong>怎么触发：</strong>第一条通过结果提交两次。</dd><dd><strong>怎么判断：</strong>明细只有一条，批次继续等待。</dd></div><div class="failure-card"><dt>执行器没初始化</dt><dd><strong>怎么触发：</strong>一条返回 infra_error，另一条返回 assertion_fail。</dd><dd><strong>怎么判断：</strong>两类分别展示，不能标成两条业务断言失败。</dd></div><div class="failure-card"><dt>结果串批</dt><dd><strong>怎么触发：</strong>上报不属于这次运行的用例 ID。</dd><dd><strong>怎么判断：</strong>拒绝，原有进度不变。</dd></div></dl>
           <h3>写下这些测试断言</h3><ul class="course-assertions"><li>启动前是 queued；领取后才是 running。</li><li>三条计划的明细到齐才 finished。</li><li>三种结果各计一次。</li><li>冲突回报不能改写原值。</li></ul>
-          <p class="course-term"><strong>这一课带走：</strong>看懂一次运行何时结束后，下一课接入调度：相同触发来了两次，也只做这一批。</p>
+          <p class="course-term"><strong>这一课带走：</strong>先认清一次运行何时结束。下一课用同一个预约场景，分别写单元、契约和端到端测试。</p>
         </section>
         <section id="exercise"><h2>动手练习</h2><p>用三条用例模拟通过、断言失败、执行器异常，给每条用例和整批运行画状态表。</p></section>
         <section id="check"><h2>自测</h2>

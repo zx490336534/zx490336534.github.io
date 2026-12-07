@@ -86,7 +86,7 @@ assert db.execute(&quot;SELECT count(*) FROM batches&quot;).fetchone() == (2,)
         <section id="failure-cases" class="code-walkthrough">
           <h2>复现失败</h2><dl class="failure-cards"><div class="failure-card"><dt>迟到重投</dt><dd><strong>怎么触发：</strong>调度器两次发送同一计划与窗口。</dd><dd><strong>怎么判断：</strong>只创建一批，终态不回退。</dd></div><div class="failure-card"><dt>运行中取消</dt><dd><strong>怎么触发：</strong>将状态推进 running 再取消。</dd><dd><strong>怎么判断：</strong>得到 cancelling，实际停止前不显示 cancelled。</dd></div><div class="failure-card"><dt>跨窗口执行</dt><dd><strong>怎么触发：</strong>同一计划换第二天的窗口再发。</dd><dd><strong>怎么判断：</strong>创建新批次，不覆盖前一天。</dd></div></dl>
           <h3>写下这些测试断言</h3><ul class="course-assertions"><li>同窗口的不同计划不互相排斥。</li><li>未开始的批次可取消；运行中的先进入 cancelling。</li><li>重复取消结果相同。</li><li>并发集成测试用两个连接争同一个唯一键。</li></ul>
-          <p class="course-term"><strong>这一课带走：</strong>确认处理的是哪一批之后，下一课确保看板显示的也是你现在所选的那一批。</p>
+          <p class="course-term"><strong>这一课带走：</strong>调度先确认哪些消息属于同一批。下一课继续处理单次执行失败时什么时候重试、最多重试几次。</p>
         </section>
         <section id="exercise"><h2>动手练习</h2><p>把同一触发消息发两次，再模拟一次晚到。确认后台只有一个对应批次。</p></section>
         <section id="check"><h2>自测</h2>

@@ -95,7 +95,7 @@ void exercise();
         <section id="failure-cases" class="code-walkthrough">
           <h2>复现失败</h2><dl class="failure-cards"><div class="failure-card"><dt>请求乱序</dt><dd><strong>怎么触发：</strong>让 failed 先返回，再完成旧的 running。</dd><dd><strong>怎么判断：</strong>最后一帧仍是 failed。</dd></div><div class="failure-card"><dt>旧请求报错</dt><dd><strong>怎么触发：</strong>新请求成功后，旧请求再 reject。</dd><dd><strong>怎么判断：</strong>不清空新数据、不展示旧错误。</dd></div><div class="failure-card"><dt>旧游标</dt><dd><strong>怎么触发：</strong>使用上一筛选的 next 拉新筛选第二页。</dd><dd><strong>怎么判断：</strong>前端切筛选清掉游标，后端拒绝不匹配的游标。</dd></div></dl>
           <h3>写下这些测试断言</h3><ul class="course-assertions"><li>最新请求零行时显示 empty，失败时显示 error。</li><li>旧响应和旧异常都不能改变当前值。</li><li>详情刷新后仍查相同运行编号。</li><li>切换筛选总从第一页开始。</li></ul>
-          <p class="course-term"><strong>这一课带走：</strong>有了编号和状态，下一课让前端、任务服务与执行器用同一份 JSON 契约沟通。</p>
+          <p class="course-term"><strong>这一课带走：</strong>看板能读回正确的任务状态之后，下一课检查同一个计划重复触发时会不会创建两批。</p>
         </section>
         <section id="exercise"><h2>动手练习</h2><p>快速先筛「进行中」再筛「失败」，让前一个请求晚返回，确认屏幕仍显示当前条件。</p></section>
         <section id="check"><h2>自测</h2>

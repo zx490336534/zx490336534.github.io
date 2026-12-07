@@ -89,8 +89,9 @@ def course_redirect(destination):
 
 def page(shell, slug, title, description, path, body, current):
     course_path = f"/{slug}/lessons/{path}"
+    script_version = "mixed-query-1" if not current else "progress-tabs-1"
     extra_head = ('<link rel="stylesheet" href="/css/public-courses.css?v=extended-path-1">\n  '
-                  '<script src="/js/public-courses.js?v=progress-tabs-1" defer></script>')
+                  f'<script src="/js/public-courses.js?v={script_version}" defer></script>')
     content = (f'<div class="public-course" data-course="{slug}" data-current="{current}">'
                f'{body}</div>')
     return shell(title, course_path, content, description, extra_head)
@@ -111,6 +112,8 @@ def course_map(shell, slug, label, intro, audience, lessons):
             i, item = index[key]
             _, name, _, goal, *_ = item
             term = TERMS[slug][key][0]
+            if (slug, key) == ("teaching-aihom", "layout-eval"):
+                term += " 评测"
             cards += f"""<li class="lesson-tile" data-lesson="{key}" data-keywords="{escape(term, quote=True)}">
   <a href="{lesson_href(item)}"><span class="lesson-num">{i:03}</span><span class="lesson-text"><strong>{escape(name)}</strong><span>{escape(goal)}</span></span><span class="lesson-end"><span>{DURATION[slug][key]} 分钟</span><span class="lesson-state"></span><span aria-hidden="true">↗</span></span></a>
 </li>"""

@@ -24,8 +24,15 @@
     const normalize = value => value.normalize('NFKC').toLocaleLowerCase().trim();
     const searchable = tiles.map(tile => [tile, normalize(tile.textContent + ' ' + tile.dataset.keywords)]);
     const refresh = () => {
-      const parts = normalize(input.value).split(/\s+/u).filter(Boolean);
-      for (const [tile, text] of searchable) tile.hidden = !parts.every(part => text.includes(part));
+      const query = normalize(input.value);
+      const split = value => value.split(/\s+/u).filter(Boolean);
+      const parts = split(query);
+      const expanded = query.replace(/(?<=\p{Script=Han})(?=[a-z0-9])|(?<=[a-z0-9])(?=\p{Script=Han})/gu, ' ');
+      const expandedParts = expanded === query ? null : split(expanded);
+      for (const [tile, text] of searchable) {
+        tile.hidden = !parts.every(part => text.includes(part))
+          && !(expandedParts && expandedParts.every(part => text.includes(part)));
+      }
       for (const stage of stages) stage.hidden = !stage.querySelector('.lesson-tile:not([hidden])');
       for (const jump of jumps) jump.hidden = document.getElementById(jump.hash.slice(1)).hidden;
       const visible = tiles.filter(tile => !tile.hidden).length;
