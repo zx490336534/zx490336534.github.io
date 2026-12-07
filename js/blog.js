@@ -118,6 +118,7 @@ function normalize(text) {
 }
 
 function openSearch() {
+  search.placeholder = '搜标题、分类、标签或小节…';
   if (!dialog.open) dialog.showModal();
   sizeSearchViewport();
   search.focus();
@@ -245,7 +246,7 @@ function appendResultPage(matches, words) {
     results.append(item);
   }
   const shown = results.childElementCount;
-  status.textContent = shown ? `已展示 ${shown} / ${matches.length} 篇文章` : '没有找到相关文章';
+  status.textContent = shown ? `已展示 ${shown} / ${matches.length} 篇文章` : '没有找到相关文章。试试标题、标签或小节关键词。';
   moreResults.hidden = shown >= matches.length;
   if (start === 0) {
     results.scrollTop = 0;
