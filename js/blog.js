@@ -193,23 +193,26 @@ async function showResults() {
   }
   if (current !== version) return;
 
-  let words = query.split(/\s+/);
-  let matches = rankedMatches(posts, query, words);
-  if (!matches.length) {
-    // Retry unspaced mixed-script terms without reranking existing matches.
-    const separated = separateHanAndAscii(query);
-    if (separated !== query) {
-      words = separated.split(/\s+/);
-      matches = rankedMatches(posts, separated, words);
+  const words = query.split(/\s+/);
+  const matches = rankedMatches(posts, query, words).map(match => ({...match, words}));
+  // Preserve literal matches first, then fill gaps for mixed-script queries.
+  const separated = separateHanAndAscii(query);
+  if (separated !== query) {
+    const seen = new Set(matches.map(({post}) => post.path));
+    const separatedWords = separated.split(/\s+/);
+    for (const match of rankedMatches(posts, separated, separatedWords)) {
+      if (seen.has(match.post.path)) continue;
+      seen.add(match.post.path);
+      matches.push({...match, words: separatedWords});
     }
   }
-  moreResults.onclick = () => appendResultPage(matches, words);
-  appendResultPage(matches, words);
+  moreResults.onclick = () => appendResultPage(matches);
+  appendResultPage(matches);
 }
 
-function appendResultPage(matches, words) {
+function appendResultPage(matches) {
   const start = results.childElementCount;
-  for (const {post, rank} of matches.slice(start, start + 20)) {
+  for (const {post, rank, words} of matches.slice(start, start + 20)) {
     const item = document.createElement('li');
     const link = document.createElement('a');
     link.href = post.path;
