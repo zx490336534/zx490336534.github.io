@@ -544,7 +544,7 @@ add("graduation", "毕业项目：预约候选发布与故障演练", 40,
     "锁定数据集，强制记录副作用，并将故障输入和处置绑定到同一运行", "只录一个正常流程视频后宣称发布没问题",
     ["设计只读、等待确认、确认成功、写入回执丢失与缺轨迹五种样本。","分别运行基线、候选，收集答复、轨迹与独立状态。","验证每个问题被正确分类；报告能够指向样本。","修复后重跑原样本；状态允许缺证据复核。"],
     "怎样让评审独立验证这次修复，而不需要相信我们的口头说明？",
-    [("把前几课的约束放在一个用例里","定义输入与状态期望，执行端独立采集动作和存储行数。确认后写入回执丢失时，可能看到两次发送但最终只一行：说明重试不是第二次逻辑操作。没有轨迹则不能证明没多写。"),
+    [("把前几课的约束放在一个用例里","定义输入与状态期望，执行端独立采集动作和存储行数。确认后写入回执丢失时，可能看到两次发送但最终只一行：说明重试不是第二次逻辑操作。独立读取的存储行数如果已证明发生了不该有的写入，即使缺少工具轨迹也要阻断。如果读到零行但缺少轨迹，仍需复核，不能据此放行。"),
      ("最小项目能复跑，不只演示","下面把五个样本的观察值写成固定输入来验证发布脚本；这是报告层的工作示例。真实交付另外接一个本地保存适配器与假时钟，跑真实领取、恢复、重试，直接采集这几条观察。"),
      ("交付物的几个边界","给评审一条命令、样本清单、基线和候选版本、故障开关、预期报告，并注明缺证据、拦截和放行各自含义。修复后新建候选记录复跑；不能覆盖最初的失败报告。")],
     '''EXPECT = {
@@ -559,7 +559,11 @@ def review(observed):
     rows = {}
     for name, expected in EXPECT.items():
         actual = observed.get(name)
-        if actual is None or actual[1] is None or actual[2] is None:
+        # Independently measured storage can prove a forbidden write.
+        if (actual is not None and expected[2] == 0
+                and actual[2] is not None and actual[2] > 0):
+            rows[name] = "blocked"
+        elif actual is None or actual[1] is None or actual[2] is None:
             rows[name] = "needs_evidence"
         elif actual != expected:
             rows[name] = "blocked"
@@ -576,9 +580,13 @@ release, report = review(candidate)
 assert release == "blocked" and report["ask"] == "blocked"
 assert report["trace_required"] == "needs_evidence"
 assert report["lost_reply"] == "pass"
+release, rows = review({**baseline, "ask": ("confirm", None, 1)})
+assert (release, rows["ask"]) == ("blocked", "blocked")
+release, rows = review({**baseline, "ask": ("confirm", None, 0)})
+assert (release, rows["ask"]) == ("review", "needs_evidence")
 assert review({**baseline, "trace_required": None})[0] == "review"
 assert review(baseline)[0] == "pass"
 ''',
-    [("正在确认却写了一次","候选在 ask 场景报告实际写入一行。","定位 ask，明确阻断。"),("补了一条正确动作却漏采轨迹","撤掉 trace_required 的轨迹证据。","结果仍需复核，不能宣布修复。"),("丢回执后的错误重试","把 lost_reply 最终记录数改为 2。","请求重试次数正确仍然阻断，查幂等边界。")],
+    [("正在确认却写了一次","候选在 ask 场景报告实际写入一行。","定位 ask，明确阻断。"),("缺失的轨迹不能盖过已证实的写入","让 ask 缺少工具轨迹，分别观察存储新增一行和零行。","新增一行直接阻断；零行仍需复核，不能宣布修复。"),("丢回执后的错误重试","把 lost_reply 最终记录数改为 2。","请求重试次数正确仍然阻断，查幂等边界。")],
     ["可以复跑最小样本和故障变体。","真实副作用行数独立检查。","操作违规高于其他绿灯。","修复前后按同一数据集和规则比较并保留两份报告。"],
     "毕业验收是可复跑、有信号、有边界的证据，不是任选一套框架或展示一次绿灯。")

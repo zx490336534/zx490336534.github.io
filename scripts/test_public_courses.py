@@ -87,6 +87,22 @@ class PublicCoursesTest(unittest.TestCase):
         for rel in ("scripts/course_curriculum.py", "scripts/course_code_walkthroughs.py", "scripts/course_roomlab_extension.py", "scripts/course_caselab_extension.py", "scripts/course_learning_paths.py", "scripts/course_extra_workshops.py", "scripts/build_public_courses.py", "js/public-courses.js"):
             self.assertIsNone(FORBIDDEN.search((ROOT / rel).read_text(encoding="utf-8")), rel)
 
+    def test_graduation_example_blocks_proven_write_even_without_trace(self):
+        page = ROOT / "teaching-kuai/lessons/graduation.html"
+        soup = BeautifulSoup(page.read_text(encoding="utf-8"), "html.parser")
+        code = soup.select_one("#code-walkthrough pre code").get_text()
+        scope = {}
+        exec(compile(code, str(page), "exec"), scope)
+        review, baseline = scope["review"], scope["baseline"]
+        for writes, expected in (
+            (1, ("blocked", "blocked")),
+            (0, ("review", "needs_evidence")),
+            (None, ("review", "needs_evidence")),
+        ):
+            with self.subTest(writes=writes):
+                decision, rows = review({**baseline, "ask": ("confirm", None, writes)})
+                self.assertEqual((decision, rows["ask"]), expected)
+
     def test_reference_projects(self):
         for slug, (filename, _, expected) in LABS.items():
             with self.subTest(course=slug):
