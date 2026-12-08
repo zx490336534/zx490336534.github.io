@@ -38,6 +38,11 @@ HEADING = re.compile(r"^h[1-6]$")
 # Read and written against the named public posts, in addition to the five existing long-form cards.
 # Distinct from a test claim: what can be checked is a link to the author's own published demonstration.
 NOTES = {
+    "wechat-d41d5dcfd90fdd": (
+        "ELI5 是 Explain Like I’m Five 的缩写，意思是用没有背景知识的人也能懂的方式解释复杂主题。本文的 eli5 技能把长文做成中文交互 HTML：先保留原文的关键条件，再让读者通过操作看见结果如何变化。",
+        "适合想先理解机制的读者。例如日期盖章台里，同一天重复盖章不增加次数，换一个日期才增加。它验证的是图解有没有表达原文规则，不证明原项目的实现。",
+        ("少字以后，内容还要完整", "按钮要改变读者正在理解的事", "五份完整图解"),
+    ),
     "wechat-8c84f5ed0590a0": (
         "DeepSeek Harness 的多人需求共创，把需求正文与讨论记录分开：Git 保存正文版本，评论、依据和确认归到对应版本。正文修改后，要重新核对受影响的确认；AI 能提出建议，但不代替产品或研发确认。",
         "适合做开发前的需求澄清，不等于实时多人共编，也不自带组织身份管理。对外开放时，接入方仍须配置认证与访问边界。",
@@ -77,11 +82,35 @@ NOTES = {
 
 
 DEMO = {
+    "wechat-d41d5dcfd90fdd": (
+        "#五份完整图解", "查看五份图解和可操作样例",
+        "打开 HTML 可以翻页和操作。对照静态配图时，留意哪些变化只是教学模型。",
+    ),
     "wechat-8c84f5ed0590a0": (
         "/tools/spec-collab/", "打开需求共审互动示例",
         "把虚构报表导出结果的保留时间从 24 小时改成 48 小时，观察为什么需要重新确认。示例用于理解版本规则，不是完整插件的部署演示。",
     ),
 }
+
+
+# These exact files are linked as text in the published source. Keep the source body intact.
+ELI5_DOWNLOADS = (
+    ("研发流水线图解", "eli5-pipeline-20261016-b81d5ab0981f.html"),
+    ("Grok Bot 视频图解", "eli5-grok-20261016-c30b765de5f2.html"),
+    ("AI 开发心得图解", "eli5-bigtech-20261016-50b640bba89d.html"),
+    ("Anatomy 机器图鉴", "eli5-anatomy-20261016-0d1371e9ccaf.html"),
+    ("magpie 自维护图解", "eli5-magpie-20261016-9d1679e85537.html"),
+)
+
+
+def eli5_example_links(body):
+    prefix = "https://picgo-tingbai1.oss-cn-hangzhou.aliyuncs.com/"
+    sources = {p.get_text(" ", strip=True) for p in body.select("p")}
+    links = [(label, prefix + file) for label, file in ELI5_DOWNLOADS if prefix + file in sources]
+    if not links:
+        return ""
+    items = " · ".join(f'<a href="{escape(url)}">{escape(label)}</a>' for label, url in links)
+    return f'<p><strong>打开完整 HTML：</strong>{items}</p>'
 
 
 def compact(text):
@@ -174,6 +203,8 @@ def card(post):
             if key in DEMO:
                 path, label, detail = map(escape, DEMO[key])
                 action = f'<p><a href="{path}">{label} →</a>：{detail}</p>'
+            if key == "wechat-d41d5dcfd90fdd":
+                action += eli5_example_links(body)
             return ('<aside class="reading-guide" data-reading-kind="editorial" aria-labelledby="reading-guide-title">'
                     + heading + f'<p><strong>结论：</strong>{escape(takeaway)}</p>'
                     f'<p><strong>适用范围：</strong>{escape(scope)}</p>'

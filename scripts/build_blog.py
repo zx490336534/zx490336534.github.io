@@ -174,6 +174,7 @@ def prepare_body(body, title):
 
 # Reviewed summaries for posts whose old excerpts were truncated or link-heavy.
 ARTICLE_DESCRIPTIONS = {
+    "wechat-d41d5dcfd90fdd": "ELI5 是用没有背景知识的人也能懂的方式解释复杂主题。看五份中文交互 HTML 图解，了解怎样保留原文条件、设计有效操作并核对结果。",
     "wechat-66d4145e032f8d": "用 Claude Code 的 skill-creator 从需求编写 SKILL.md，设计测试用例检查实际输出，再根据评估结果调整触发描述。",
     "wechat-bb128e42936bb4": "一种 MCP 工具动态路由设计：先用语义检索发现相关工具，再按需读取参数定义、发起调用，避免把所有工具一次性塞进模型上下文。",
     "a0016df5": "用示例区分 JSON 对象、数组、字符串、数字、布尔值和 null，了解如何检查引号与转义，并用 JSON Schema 验证字段类型和必填项。",
