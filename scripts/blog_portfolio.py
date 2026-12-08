@@ -13,9 +13,10 @@ PROFILE_SUMMARY = "听白的公开作品：TypeScript 测试用例脑图工具�
 TOOL_REPO = "https://github.com/zx490336534/next-ai-test-cases"
 CODEX_RELEASE = TOOL_REPO + "/releases/latest"
 CODEX_INSTALL = TOOL_REPO + "#%E5%AE%89%E8%A3%85"
-CODEX_EVIDENCE_TEST = TOOL_REPO + "/blob/v0.3.0/tests/codex-plugin.test.ts#L55"
+CODEX_SELECTION_TEST = TOOL_REPO + "/blob/v0.4.0/tests/codex-plugin.test.ts#L38-L62"
+CODEX_EVIDENCE_TEST = TOOL_REPO + "/blob/v0.4.0/tests/codex-plugin.test.ts#L94-L124"
 SELECTED_WORK = (
-    ("ai-test-cases", "开源应用", "AI 测试用例脑图",
+    ("ai-test-cases", "源码公开的应用", "AI 测试用例脑图",
      "把需求变成可编辑的用例节点，支持对话式修改，再从当前脑图导出 CSV 或 XMind。",
      "用 Next.js 和 TypeScript 实现对话式增删改、脑图编辑与文件导出。两版均可导入文字 Skill；完整版还支持 MCP 读取已配置的文档。",
      "仓库公开了界面示例、运行说明和测试代码。编辑和导出不需要模型；AI 生成需要配置模型。",
@@ -78,10 +79,12 @@ def work_cards(root):
                 f'<dt>怎么核对</dt><dd>{escape(proof)}</dd></dl><ul>{actions}</ul>')
         if slug == "ai-test-cases":
             body += ('<p><strong>本地 Codex 插件：</strong>从看板选中要测的用例，记录执行结果和依据。'
+                     '修改一条用例的步骤和预期，只取消那一条的勾选；更新执行上下文（例如换验收环境），已选用例都要重新确认。'
                      '之后即使用例被编辑，仍可查到当时执行的版本。'
                      f' <a href="{CODEX_RELEASE}">下载最新安装包</a> · '
                      f'<a href="{CODEX_INSTALL}">看本地安装说明</a> · '
-                     f'<a href="{CODEX_EVIDENCE_TEST}">看版本留存测试（v0.3.0）</a></p>')
+                     f'<a href="{CODEX_SELECTION_TEST}">看勾选重确认测试（v0.4.0）</a> · '
+                     f'<a href="{CODEX_EVIDENCE_TEST}">看历史批次和证据测试（v0.4.0）</a></p>')
         layout = ' work-card-featured' if feature else ''
         contents = f'<div class="work-card-copy">{body}</div>{feature}' if feature else body
         cards.append(f'<article class="work-card{layout}" id="{slug}" aria-labelledby="{slug}-title">'

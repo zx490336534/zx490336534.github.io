@@ -327,11 +327,17 @@ def main():
             link = urlsplit(a["href"])
             assert target(link.path).is_file() and (not link.fragment or page(link.path).find(id=link.fragment)), a["href"]
     assert profile.select_one('.work-card a[href="https://github.com/zx490336534/next-ai-test-cases"]')
-    from blog_portfolio import CODEX_EVIDENCE_TEST, CODEX_INSTALL, CODEX_RELEASE
+    from blog_portfolio import CODEX_EVIDENCE_TEST, CODEX_INSTALL, CODEX_RELEASE, CODEX_SELECTION_TEST
     plugin_card = profile.select_one("#ai-test-cases")
     assert plugin_card.select_one(f'a[href="{CODEX_RELEASE}"]')
     assert plugin_card.select_one(f'a[href="{CODEX_INSTALL}"]').get_text(strip=True) == "看本地安装说明"
-    assert "v0.3.0" in plugin_card.select_one(f'a[href="{CODEX_EVIDENCE_TEST}"]').get_text(strip=True)
+    plugin_proof_links = [
+        a["href"] for a in plugin_card.select('a[href*="/tests/codex-plugin.test.ts"]')
+    ]
+    assert plugin_proof_links == [CODEX_SELECTION_TEST, CODEX_EVIDENCE_TEST]
+    assert all("/blob/v0.4.0/" in href and "-L" in href for href in plugin_proof_links)
+    assert plugin_card.select_one(".work-kind").get_text(strip=True) == "源码公开的应用"
+    assert "已选用例都要重新确认" in plugin_card.get_text(" ", strip=True)
     assert "仍可查到当时执行的版本" in plugin_card.get_text(" ", strip=True)
     assert must_email not in profile.select_one('script[type="application/ld+json"]').string
     if args.baseline:
