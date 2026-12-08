@@ -177,6 +177,8 @@ def prepare_body(body, title):
 
 # Reviewed summaries for posts whose old excerpts were truncated or link-heavy.
 ARTICLE_DESCRIPTIONS = {
+    "wechat-6f37e7e7fa04c4": "用 pytest fixture 管理浏览器和测试状态，用参数化和用例编号组织多组 Web 测试，再用 Allure 查看报告。包含 2018 年示例的 Selenium 版本提示。",
+    "16c0776c": "用 awk 按测试人员统计日志中的用例通过数和失败数，再按 ERROR 和 CRITICAL 等级汇总。通过 BEGIN、条件规则和 END 生成表格报告。",
     "wechat-4810ecd375e281": "用 LangChain 按段落、中文标点、Token 或 Markdown 标题切分知识库文档，理解块大小和重叠怎么选，并用检索召回率检查切分效果。",
     "wechat-052d19ca6fdffa": "在 Django 接口管理平台里，用 JSON Schema 声明接口返回的数据结构，了解它和逐字段编写断言的区别，以及如何从样例生成结构初稿。",
     "wechat-1237d7e55a11d7": "用桌面应用小样对比 WebdriverIO、Selenium、Playwright 和 Puppeteer 的 Electron 测试方式。本文是当时的选型笔记，不是最新版本兼容表。",
