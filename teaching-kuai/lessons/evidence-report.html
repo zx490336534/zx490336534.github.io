@@ -42,10 +42,10 @@
       <nav class="reading-toc" aria-label="本课目录"><a href="#scene">先看场景</a><a href="#walkthrough">走一遍</a><a href="#code-walkthrough">读代码</a><a href="#failure-cases">复现失败</a><a href="#exercise">动手练习</a><a href="#check">自测</a></nav>
       <article class="lesson-content">
         <section id="scene"><h2>先看场景</h2><p>日报显示 95% 通过，但评审不知道是哪几项退化，是否应该联系执行器负责人。</p><p class="course-term"><strong>证据引用：</strong>把报告中的结论绑定到运行、样本、尝试及规则版本，别人可以沿同一入口复核。</p></section>
-        <section id="walkthrough"><h2>走一遍</h2><ol class="steps"><li>确认两次结果使用同数据集和规则。</li><li>按样本合并回报，分类退化、恢复、无证据。</li><li>将严重、环境和普通变化保留不同处置。</li></ol><details class="snippet" open><summary>合成示例 <span>可折叠</span></summary><pre><code>def summarize(dataset, rules, base, candidate):</code></pre></details></section>
+        <section id="walkthrough"><h2>走一遍</h2><ol class="steps"><li>确认两次结果使用同数据集和规则。</li><li>按样本合并回报，分类退化、恢复、缺证据和跳过未比较。</li><li>将严重、环境和普通变化保留不同处置。</li></ol><details class="snippet" open><summary>合成示例 <span>可折叠</span></summary><pre><code>def summarize(dataset, rules, base, candidate):</code></pre></details></section>
         <section id="code-walkthrough" class="code-walkthrough">
           <p class="eyebrow">第二遍 · 把代码读懂</p><h2>代码拆解</h2><p class="code-question">候选报告少了一条结果，该算成功、失败还是缺证据？</p>
-          <h3>调用链</h3><ol class="course-flow"><li>确认两次结果使用同数据集和规则。</li><li>按样本合并回报，分类退化、恢复、无证据。</li><li>将严重、环境和普通变化保留不同处置。</li><li>报告保存定位标识，并为复跑创建新尝试。</li></ol>
+          <h3>调用链</h3><ol class="course-flow"><li>确认两次结果使用同数据集和规则。</li><li>按样本合并回报，分类退化、恢复、缺证据和跳过未比较。</li><li>将严重、环境和普通变化保留不同处置。</li><li>报告保存定位标识，并为复跑创建新尝试。</li></ol>
           <details class="snippet" open><summary>Python 示例 <span>可折叠</span></summary>
             <div class="course-code-tools"><p>可复制到 lesson.py，再运行 python3 lesson.py。</p><button type="button" data-copy-example hidden>复制代码</button><span role="status"></span></div>
             <pre><code>def summarize(dataset, rules, base, candidate):
@@ -59,6 +59,8 @@
         a, b = old.get(case), new.get(case)
         if a in {None, &quot;infra&quot;} or b in {None, &quot;infra&quot;}:
             change = &quot;needs_evidence&quot;
+        elif &quot;skipped&quot; in (a, b):
+            change = &quot;not_compared&quot;
         elif a == &quot;pass&quot; and b == &quot;fail&quot;:
             change = &quot;regression&quot;
         elif a == &quot;fail&quot; and b == &quot;pass&quot;:
@@ -74,13 +76,19 @@ second = {**first, &quot;run&quot;: &quot;demo-2&quot;, &quot;results&quot;: {&q
 rows = summarize(&quot;d1&quot;, &quot;r2&quot;, first, second)
 assert rows[&quot;ask&quot;] == (&quot;regression&quot;, &quot;demo-1&quot;, &quot;demo-2&quot;)
 assert rows[&quot;repeat&quot;][0] == &quot;needs_evidence&quot;
+
+# 取消后没有执行的用例，不算结果不变。
+cancelled = {**second, &quot;results&quot;: {**second[&quot;results&quot;], &quot;repeat&quot;: &quot;skipped&quot;}}
+assert summarize(&quot;d1&quot;, &quot;r2&quot;, first, cancelled)[&quot;repeat&quot;] == (
+    &quot;not_compared&quot;, &quot;demo-1&quot;, &quot;demo-2&quot;
+)
 </code></pre>
           </details>
-          <div class="code-notes"><div><h3>用全并集找缺行</h3><p>直接内连接会把只在一边的样本悄悄删除。用全并集构造摘要；正式场景最好再与声明的样本集合对比，以发现两次都缺失的样本。</p></div><div><h3>结果按语义分类</h3><p>示例中 pass 到 fail 表示退化；没有记录或只看到执行器错误是需要补证据，不是模型退化。新旧测试标准变化时不自动做归因。</p></div><div><h3>保留能复跑的定位信息</h3><p>运行编号和样本编号应能定位对应输入、版本和真实结果，避免把用户输入全文放进公开报告。复跑另生成尝试标识；失败前后的信息都留下。</p></div></div>
+          <div class="code-notes"><div><h3>用全并集找缺行</h3><p>直接内连接会把只在一边的样本悄悄删除。用全并集构造摘要；正式场景最好再与声明的样本集合对比，以发现两次都缺失的样本。</p></div><div><h3>结果按语义分类</h3><p>示例中 pass 到 fail 表示退化；没有记录或只看到执行器错误是需要补证据，不是模型退化。已记录 skipped 表示该项未执行，不能判断有没有变化，报告单列为「跳过未比较」。新旧测试标准变化时不自动做归因。</p></div><div><h3>保留能复跑的定位信息</h3><p>运行编号和样本编号应能定位对应输入、版本和真实结果，避免把用户输入全文放进公开报告。复跑另生成尝试标识；失败前后的信息都留下。</p></div></div>
         </section>
         <section id="failure-cases" class="code-walkthrough">
-          <h2>复现失败</h2><dl class="failure-cards"><div class="failure-card"><dt>候选漏回报</dt><dd><strong>怎么触发：</strong>候选没返回 repeat。</dd><dd><strong>怎么判断：</strong>显示缺证据；保留两个运行引用。</dd></div><div class="failure-card"><dt>规则不一致</dt><dd><strong>怎么触发：</strong>候选改用 r3，看起来分更高。</dd><dd><strong>怎么判断：</strong>拒绝直接对比并说明版本差异。</dd></div></dl>
-          <h3>写下这些测试断言</h3><ul class="course-assertions"><li>样本缺行不被内连接丢掉。</li><li>退化能精确到样本和两个运行。</li><li>执行故障不被算作模型错误。</li><li>报告包含复跑输入与规则定位。</li></ul>
+          <h2>复现失败</h2><dl class="failure-cards"><div class="failure-card"><dt>候选漏回报</dt><dd><strong>怎么触发：</strong>候选没返回 repeat。</dd><dd><strong>怎么判断：</strong>显示缺证据；保留两个运行引用。</dd></div><div class="failure-card"><dt>取消后跳过</dt><dd><strong>怎么触发：</strong>候选把 repeat 明确记录为 skipped。</dd><dd><strong>怎么判断：</strong>显示跳过未比较，保留两个运行编号；不计作结果不变。</dd></div><div class="failure-card"><dt>规则不一致</dt><dd><strong>怎么触发：</strong>候选改用 r3，看起来分更高。</dd><dd><strong>怎么判断：</strong>拒绝直接对比并说明版本差异。</dd></div></dl>
+          <h3>写下这些测试断言</h3><ul class="course-assertions"><li>样本缺行不被内连接丢掉。</li><li>退化能精确到样本和两个运行。</li><li>执行故障不被算作模型错误。</li><li>取消后未执行的样本不参与前后比较。</li><li>报告包含复跑输入与规则定位。</li></ul>
           <p class="course-term"><strong>这一课带走：</strong>好报告不是发一个分数，而是让下一位读者知道先看哪条证据、怎样验证。</p>
         </section>
         <section id="exercise"><h2>动手练习</h2><p>运行代码里的断言，然后只改一个输入，复现「候选漏回报」。先写预期再运行。</p></section>

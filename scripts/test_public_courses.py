@@ -121,6 +121,38 @@ class PublicCoursesTest(unittest.TestCase):
                 decision, rows = review({**baseline, "ask": ("confirm", None, writes)})
                 self.assertEqual((decision, rows["ask"]), expected)
 
+    def test_cancelled_items_do_not_count_as_unchanged_in_reports(self):
+        def lesson(name):
+            page = ROOT / "teaching-kuai" / "lessons" / (name + ".html")
+            soup = BeautifulSoup(page.read_text(encoding="utf-8"), "html.parser")
+            scope = {}
+            exec(compile(soup.select_one("#code-walkthrough pre code").get_text(), str(page), "exec"), scope)
+            return scope
+
+        cancelled = lesson("worker-cancel")["outcomes"]()
+        self.assertEqual(cancelled, {"a": "pass", "b": "skipped", "c": "skipped"})
+        summarize = lesson("evidence-report")["summarize"]
+        first = {"dataset": "d1", "rules": "r2", "run": "old", "results": {
+            "a": "pass", "b": "pass", "c": "skipped", "recovery": "fail",
+            "regression": "pass", "missing": "pass", "infra": "skipped", "one-sided": "skipped",
+        }}
+        second = {**first, "run": "new", "results": {
+            **cancelled, "recovery": "pass", "regression": "fail", "infra": "infra",
+        }}
+        expected = {
+            "a": "unchanged", "b": "not_compared", "c": "not_compared", "recovery": "fixed",
+            "regression": "regression", "missing": "needs_evidence", "infra": "needs_evidence",
+            "one-sided": "needs_evidence",
+        }
+        self.assertEqual(summarize("d1", "r2", first, second), {
+            case: (decision, "old", "new") for case, decision in expected.items()
+        })
+        self.assertEqual(summarize("d1", "r2", second, first)["b"], ("not_compared", "new", "old"))
+        with self.assertRaisesRegex(ValueError, "inconsistent rules"):
+            summarize("d1", "r2", first, {**second, "rules": "r3"})
+        with self.assertRaisesRegex(ValueError, "inconsistent dataset"):
+            summarize("d1", "r2", first, {**second, "dataset": "d2"})
+
     def test_reference_projects(self):
         for slug, (filename, _, expected) in LABS.items():
             with self.subTest(course=slug):
