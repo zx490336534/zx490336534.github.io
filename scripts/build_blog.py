@@ -177,6 +177,7 @@ def prepare_body(body, title):
 
 # Reviewed summaries for posts whose old excerpts were truncated or link-heavy.
 ARTICLE_DESCRIPTIONS = {
+    "wechat-4810ecd375e281": "用 LangChain 按段落、中文标点、Token 或 Markdown 标题切分知识库文档，理解块大小和重叠怎么选，并用检索召回率检查切分效果。",
     "wechat-052d19ca6fdffa": "在 Django 接口管理平台里，用 JSON Schema 声明接口返回的数据结构，了解它和逐字段编写断言的区别，以及如何从样例生成结构初稿。",
     "wechat-1237d7e55a11d7": "用桌面应用小样对比 WebdriverIO、Selenium、Playwright 和 Puppeteer 的 Electron 测试方式。本文是当时的选型笔记，不是最新版本兼容表。",
     "wechat-34343e464a4913": "用 Python 例子理解选择排序、冒泡排序、插入排序和快速排序，比较各自的实现思路与时间复杂度。",
