@@ -732,7 +732,7 @@ def article(post, older, newer, series_position=None, follow_up=None):
     watch_link = (f'<p class="watch-link"><a href="{discovery.watch_path(stem)}">打开独立观看页和文字稿 →</a></p>'
                   if stem in discovery.WATCH else "")
     # Keep the public demo outside the source article body and before the video.
-    tool_link = ('<p class="watch-link"><a href="/tools/test-cases/">打开测试用例脑图工作台 →</a></p>'
+    tool_link = ('<p class="watch-link"><a href="/tools/test-cases/">打开测试用例脑图工作台（当前单文件版） →</a><br>上文介绍的是早期架构方案。当前工具把会话保存在此浏览器中；手动编辑脑图、导出 CSV 或 XMind 不需要模型网关，只有 AI 生成和修改需要配置网关。</p>'
                  if post.path == "/article/wechat-f7a449cd36e9a5.html" else "")
 
     correction = ('''<aside class="source-panel" aria-labelledby="jenkins-exit-status-correction">
