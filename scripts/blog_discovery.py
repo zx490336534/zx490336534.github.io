@@ -171,10 +171,10 @@ def evidence_card(post):
     labels = dict(post.toc)
     links = " · ".join(f'<a href="#{quote(anchor, safe="")}">{escape(labels[anchor])}</a>'
                        for anchor in item[4])
-    return (f'<aside class="editorial-evidence" aria-labelledby="evidence-title"><h2 id="evidence-title">{title}</h2>'
+    return (f'<section class="editorial-evidence" aria-labelledby="evidence-title"><h2 id="evidence-title">{title}</h2>'
             f'<dl><dt>结论</dt><dd>{conclusion}</dd><dt>适用条件</dt><dd>{scope}</dd>'
             f'<dt>可复核的证据</dt><dd>{proof}<br>{links}</dd></dl>'
-            f'<p><a href="{SERIES_PATH}#case-reads">继续看 Agent 评测案例 →</a></p></aside>')
+            f'<p><a href="{SERIES_PATH}#case-reads">继续看 Agent 评测案例 →</a></p></section>')
 
 
 def tool_metadata(site):
@@ -185,10 +185,16 @@ def tool_metadata(site):
 
 
 def tool_intro():
-    return ('<details class="tool-guide"><summary>AI 测试用例生成器 · 使用说明</summary>'
-            '<h1>AI 测试用例生成器与脑图编辑器</h1>'
+    return ('<!-- tool-guide:start -->'
+            '<section class="tool-guide" aria-labelledby="tool-guide-title">'
+            '<h1 id="tool-guide-title">AI 测试用例生成器与脑图编辑器</h1>'
             f'<p>{TOOL_SUMMARY}</p>'
-            '<p><a href="/article/wechat-f7a449cd36e9a5.html">查看用例脑图实践 →</a></p></details>')
+            '<details><summary>查看测试用例示例和操作教程</summary>'
+            '<p>例如，重复提交同一时段的预约，不应新增第二条有效记录。'
+            '样例把预期结果、前置条件与操作步骤分别列出来。</p>'
+            '<p><a href="/videos/portfolio/ai-test-cases-demo-v5-sample.csv">下载预约测试用例 CSV</a> · '
+            '<a href="/article/wechat-f7a449cd36e9a5.html">阅读用例脑图实操</a></p></details>'
+            '</section><!-- tool-guide:end -->')
 
 
 def caption_cues(path):

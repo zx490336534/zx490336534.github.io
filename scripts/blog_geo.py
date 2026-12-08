@@ -203,10 +203,9 @@ def card(post):
             if key in DEMO:
                 path, label, detail = map(escape, DEMO[key])
                 action = f'<p><a href="{path}">{label} →</a>：{detail}</p>'
-            tag = "aside"
+            # Reviewed answers are article content; do not make extractors discard them as sidebars.
+            tag = "section"
             if key == "wechat-d41d5dcfd90fdd":
-                # This explains the primary query; it is part of the article, not sidebar material.
-                tag = "section"
                 heading = '<h2 id="reading-guide-title">ELI5 是什么？</h2>'
                 action += eli5_example_links(body)
             return (f'<{tag} class="reading-guide" data-reading-kind="editorial" aria-labelledby="reading-guide-title">'

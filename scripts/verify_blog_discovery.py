@@ -123,6 +123,12 @@ def main():
         canonicals = markup.select('link[rel=canonical]')
         assert len(canonicals) == 1 and canonicals[0]["href"] == SITE + path, path
         assert not markup.select_one('meta[name="robots"][content*="noindex"]'), path
+        assert len(markup.select("h1")) == 1, path
+        assert len(markup.select('meta[name="description"][content]')) == 1, path
+        assert markup.select_one('meta[name="description"]')["content"].strip(), path
+        if path in playlist_paths:
+            queue = markup.select_one('main section.vp-queue[aria-labelledby="vp-episodes"]')
+            assert queue and queue.select_one('h2#vp-episodes') and queue.select('a[data-player-episode]'), path
 
     harness = "/article/wechat-8c84f5ed0590a0.html"
     demo = "/tools/spec-collab/"
@@ -184,7 +190,8 @@ def main():
         card = markup.select_one(".article-main > .editorial-evidence")
         assert bool(card) == (article.stem in EVIDENCE), path
         if card:
-            assert len(card.select("dd")) == 3 and not markup.select_one(".post-body .editorial-evidence"), path
+            assert card.name == "section" and len(card.select("dd")) == 3, path
+            assert not markup.select_one(".post-body .editorial-evidence"), path
         guide = markup.select_one(".article-main > .reading-guide")
         assert bool(guide) != bool(card), path
         guide_counts[guide["data-reading-kind"] if guide else "original-editorial"] += 1
@@ -215,6 +222,7 @@ def main():
             assert guide.find_next_sibling() == original_body and guide.select_one("h2"), path
             assert not guide.select("script, code, pre, img, iframe"), path
             kind = guide["data-reading-kind"]
+            assert guide.name == ("section" if kind == "editorial" else "aside"), path
             for entry in guide.select('a[href^="#"]'):
                 fragment = unquote(entry["href"][1:])
                 assert fragment == "article-text" or original_body.find(id=fragment), (path, fragment)
@@ -244,7 +252,11 @@ def main():
             ], path
         if args.baseline:
             previous = old_page(args.baseline, path)
-            assert previous.select_one(".post-body").decode_contents() == markup.select_one(".post-body").decode_contents(), path
+            old_body = previous.select_one(".post-body")
+            # Compare the original rendering with only the documented H1 scope correction.
+            for heading in old_body.find_all("h1"):
+                heading.name = "h2"
+            assert old_body.decode_contents() == original_body.decode_contents(), path
             for panel in [*previous.select(".article-video > .video-transcript"), *transcripts]:
                 panel.decompose()
             assert str(previous.select_one(".article-video")) == str(markup.select_one(".article-video")), path
@@ -285,7 +297,12 @@ def main():
     assert case_guide.find_next_sibling(class_="series-stage")
     assert {a["href"] for a in case_guide.select('ul a[href^="/article/"]')} == {f"/article/{slug}.html#evidence-title" for slug in EVIDENCE}
     tool = page("/tools/test-cases/")
-    assert tool.select_one(".tool-guide h1") and tool.select_one("#root") and tool.select_one("#site-analytics")
+    tool_guide = tool.select_one("section.tool-guide")
+    assert len(tool.select(".tool-guide")) == 1 and tool_guide.h1 and tool_guide.find_next_sibling(id="root")
+    assert not tool_guide.h1.find_parent("details") and tool.select_one("#site-analytics")
+    assert "兼容的模型网关" in tool_guide.p.get_text(strip=True)
+    sample = "/videos/portfolio/ai-test-cases-demo-v5-sample.csv"
+    assert tool_guide.select_one(f'a[href="{sample}"]') and "系统仍只有 1 条有效预约" in target(sample).read_text()
     assert len(tool.select('meta[name="description"]')) == 1
     if args.baseline:
         before = old_page(args.baseline, "/tools/test-cases/")

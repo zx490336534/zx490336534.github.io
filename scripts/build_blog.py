@@ -130,6 +130,9 @@ def prepare_body(body, title):
             first.clear()
         else:
             first.decompose()
+    # The article shell owns its H1; imported H1s remain as named body sections.
+    for heading in body.find_all("h1"):
+        heading.name = "h2"
     headings = []
     ids = {node['id'] for node in body.find_all(id=True)}
     for heading in body.find_all(re.compile(r"^h[1-6]$")):
@@ -174,6 +177,18 @@ def prepare_body(body, title):
 
 # Reviewed summaries for posts whose old excerpts were truncated or link-heavy.
 ARTICLE_DESCRIPTIONS = {
+    "wechat-052d19ca6fdffa": "在 Django 接口管理平台里，用 JSON Schema 声明接口返回的数据结构，了解它和逐字段编写断言的区别，以及如何从样例生成结构初稿。",
+    "wechat-1237d7e55a11d7": "用桌面应用小样对比 WebdriverIO、Selenium、Playwright 和 Puppeteer 的 Electron 测试方式。本文是当时的选型笔记，不是最新版本兼容表。",
+    "wechat-34343e464a4913": "用 Python 例子理解选择排序、冒泡排序、插入排序和快速排序，比较各自的实现思路与时间复杂度。",
+    "wechat-3ba898d5b50563": "用 concurrent.futures 的例子理解 Future、线程池和进程池，区分阻塞 I/O 与需要并行计算的任务。",
+    "wechat-5e848e31670dac": "用 SQLAlchemy 把 Python 类映射为数据库表，练习连接数据库、创建表和使用会话增删改查。",
+    "wechat-a26c4a10a2c674": "在接口自动化中，用 Pydantic 验证返回字段的类型、字段之间的规则以及嵌套数据，而不是只断言 HTTP 状态码。",
+    "wechat-a3f20f2ac05894": "对照鸭子类型、抽象基类和虚拟子类，理解 Python 如何判断对象能否支持某类操作。",
+    "wechat-aa4557bd7f5116": "从继承 dict 的例子看覆盖方法为何可能不生效，再理解 Python 多重继承中的方法解析顺序和混入类。",
+    "wechat-b65b2b047c0169": "看 Spec Kit 如何把功能要求整理成规格、实现计划和任务，并了解这套规格驱动流程的取舍。",
+    "wechat-cb23738a6398e5": "用 LangChain 输出解析器把模型响应解析为 JSON 测试用例，查看如何描述目标格式并检查运行结果。",
+    "wechat-d84cc2817f5da3": "从简单函数装饰器学起，理解装饰器何时执行，再看缓存、单分派、叠放和带参数装饰器的例子。",
+    "wechat-f5420f237f80dc": "用一个工作流区分提示词、Agent Skills 和 MCP：一次性说明、可重复使用的流程，以及与外部工具和数据的连接。",
     "wechat-d41d5dcfd90fdd": "ELI5 是用没有背景知识的人也能懂的方式解释复杂主题。看五份中文交互 HTML 图解，了解怎样保留原文条件、设计有效操作并核对结果。",
     "wechat-66d4145e032f8d": "用 Claude Code 的 skill-creator 从需求编写 SKILL.md，设计测试用例检查实际输出，再根据评估结果调整触发描述。",
     "wechat-bb128e42936bb4": "一种 MCP 工具动态路由设计：先用语义检索发现相关工具，再按需读取参数定义、发起调用，避免把所有工具一次性塞进模型上下文。",
@@ -1069,7 +1084,8 @@ def main():
                                    lambda _: '<!-- seo-meta:start -->\n  ' + discovery.tool_metadata(SITE) + '\n  <!-- seo-meta:end -->',
                                    stripped_tool, count=1, flags=re.I)
     assert title_count == 1 and '<div id="root"></div>' in tool_page, "工具入口结构变更，需复核 SEO 页面"
-    tool_page = re.sub(r'<details class="tool-guide">.*?</details>\s*', "", tool_page, count=1, flags=re.S)
+    tool_page = re.sub(r'<!-- tool-guide:start -->.*?<!-- tool-guide:end -->\s*|'
+                       r'<details class="tool-guide">.*?</details>\s*', "", tool_page, flags=re.S)
     tool_page = tool_page.replace('<div id="root"></div>', discovery.tool_intro() + '\n  <div id="root"></div>', 1)
     if tool_page != original_tool:
         tool.write_text(tool_page)

@@ -211,7 +211,7 @@ def player(playlist, site):
             <div><button type="button" data-previous disabled>上一集</button><button type="button" data-next>下一集</button></div></div>
           <p class="vp-status"><span data-player-status role="status"></span><button type="button" data-retry hidden>点击播放</button></p>
         </section>
-        <nav class="vp-queue" aria-label="选集"><div class="vp-queue-title"><h2>选集</h2><span>{len(episodes)} 集</span></div>
-          <div class="vp-queue-scroll">{"".join(groups)}</div></nav>
+        <section class="vp-queue" aria-labelledby="vp-episodes"><div class="vp-queue-title"><h2 id="vp-episodes">选集</h2><span>{len(episodes)} 集</span></div>
+          <div class="vp-queue-scroll">{"".join(groups)}</div></section>
       </div>
     </section>""", description, HEAD + data
