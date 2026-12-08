@@ -88,6 +88,13 @@ def main():
     assert {path for path in paths if path.startswith("/teaching-")} == public_course_paths()
     playlist_paths = {link["href"] for link in page("/videos/").select(".vc-card > a")}
     assert playlist_paths and {path for path in paths if path.startswith("/videos/series/")} == playlist_paths
+    for path in (p for p in paths if p.startswith("/series/") and p != "/series/"):
+        expected = "/videos" + path
+        links = page(path).select('.series-start-links a[href^="/videos/"]')
+        assert [link["href"] for link in links] == ([expected] if expected in playlist_paths else []), path
+    case_watch = page(SERIES_PATH).select('.editorial-evidence a[href^="/videos/watch/"]')
+    assert {link["href"] for link in case_watch} == {watch_path(slug) for slug in WATCH}
+    assert all(page(link["href"]).select_one("main video") for link in case_watch)
     assert not set(COURSE_REDIRECTS).intersection(paths)
     assert (ROOT / "favicon.ico").read_bytes().startswith(b"\x00\x00\x01\x00")
     for old, new in COURSE_REDIRECTS.items():
@@ -268,7 +275,7 @@ def main():
     case_guide = series.select_one('section[aria-labelledby="case-reads"]')
     assert case_guide.find_previous_sibling(class_="series-start")
     assert case_guide.find_next_sibling(class_="series-stage")
-    assert {a["href"] for a in case_guide.select("ul a")} == {f"/article/{slug}.html#evidence-title" for slug in EVIDENCE}
+    assert {a["href"] for a in case_guide.select('ul a[href^="/article/"]')} == {f"/article/{slug}.html#evidence-title" for slug in EVIDENCE}
     tool = page("/tools/test-cases/")
     assert tool.select_one(".tool-guide h1") and tool.select_one("#root") and tool.select_one("#site-analytics")
     assert len(tool.select('meta[name="description"]')) == 1

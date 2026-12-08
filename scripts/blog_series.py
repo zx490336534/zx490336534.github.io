@@ -150,8 +150,9 @@ def series_page(series, thumbnail, collection=(), *, case_guide="", intro=None):
     related.sort(key=lambda other: (not other.featured, other.title))
     related_html = ("<ul>" + "".join(f'<li><a href="{other.url}">{escape(other.title)}</a></li>' for other in related[:3]) + "</ul>") if related else ""
     series_idx = f"/series/#topic-{series.section}"
-    video_link = (f'<a href="/videos/#videos-{series.slug}">本系列视频 ↗</a>'
-                  if any(p.video and p.video.get("voice") == "zh-CN-XiaoxiaoNeural" for p in series.chapters) else "")
+    video_link = (f'<a href="/videos/series/{series.slug}/">观看本系列视频 ↗</a>'
+                  if any(p.video and p.video.get("voice") == "zh-CN-XiaoxiaoNeural"
+                         and p.video.get("poster") and p.video.get("captions") for p in series.chapters) else "")
     return f'''<section class="listing series-page">
   <nav class="article-path" aria-label="系列位置"><a href="/">首页</a> <span aria-hidden="true">/</span>
     <a href="/series/">系列阅读</a> <span aria-hidden="true">/</span>
