@@ -93,7 +93,10 @@ def main():
         links = page(path).select('.series-start-links a[href^="/videos/"]')
         assert [link["href"] for link in links] == ([expected] if expected in playlist_paths else []), path
     case_watch = page(SERIES_PATH).select('.editorial-evidence a[href^="/videos/watch/"]')
-    assert {link["href"] for link in case_watch} == {watch_path(slug) for slug in WATCH}
+    # This guide curates three clips; future independent watch pages need no link here.
+    case_watch_slugs = ("promptfoo-agent-regression", "llm-judge-empty-output", "agent-ui-testing")
+    assert set(case_watch_slugs) <= WATCH.keys()
+    assert [link["href"] for link in case_watch] == [watch_path(slug) for slug in case_watch_slugs]
     assert all(page(link["href"]).select_one("main video") for link in case_watch)
     assert not set(COURSE_REDIRECTS).intersection(paths)
     assert (ROOT / "favicon.ico").read_bytes().startswith(b"\x00\x00\x01\x00")
