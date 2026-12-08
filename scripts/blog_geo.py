@@ -203,12 +203,16 @@ def card(post):
             if key in DEMO:
                 path, label, detail = map(escape, DEMO[key])
                 action = f'<p><a href="{path}">{label} →</a>：{detail}</p>'
+            tag = "aside"
             if key == "wechat-d41d5dcfd90fdd":
+                # This explains the primary query; it is part of the article, not sidebar material.
+                tag = "section"
+                heading = '<h2 id="reading-guide-title">ELI5 是什么？</h2>'
                 action += eli5_example_links(body)
-            return ('<aside class="reading-guide" data-reading-kind="editorial" aria-labelledby="reading-guide-title">'
+            return (f'<{tag} class="reading-guide" data-reading-kind="editorial" aria-labelledby="reading-guide-title">'
                     + heading + f'<p><strong>结论：</strong>{escape(takeaway)}</p>'
                     f'<p><strong>适用范围：</strong>{escape(scope)}</p>'
-                    f'<nav aria-label="本文可核对的原文段落"><ul>{links}</ul></nav>{action}</aside>')
+                    f'<nav aria-label="本文可核对的原文段落"><ul>{links}</ul></nav>{action}</{tag}>')
 
     if SENSITIVE_TOPIC.search(post.display_title) or HARD_RISK.search(post.search_text):
         topic = post.topic.name if post.topic else "技术笔记"

@@ -98,6 +98,11 @@ def main():
     assert set(case_watch_slugs) <= WATCH.keys()
     assert [link["href"] for link in case_watch] == [watch_path(slug) for slug in case_watch_slugs]
     assert all(page(link["href"]).select_one("main video") for link in case_watch)
+    eli5 = page("/article/wechat-d41d5dcfd90fdd.html")
+    eli5_guide = eli5.select_one("main section.reading-guide[data-reading-kind=editorial]")
+    assert eli5_guide and eli5_guide.h2.get_text(strip=True) == "ELI5 是什么？"
+    assert "Explain Like I’m Five" in eli5_guide.get_text(" ", strip=True)
+    assert len({a["href"] for a in eli5_guide.select('a[href*="/eli5-"]')}) == 5
     assert not set(COURSE_REDIRECTS).intersection(paths)
     assert (ROOT / "favicon.ico").read_bytes().startswith(b"\x00\x00\x01\x00")
     for old, new in COURSE_REDIRECTS.items():
