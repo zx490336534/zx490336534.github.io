@@ -87,6 +87,24 @@ class PublicCoursesTest(unittest.TestCase):
         for rel in ("scripts/course_curriculum.py", "scripts/course_code_walkthroughs.py", "scripts/course_roomlab_extension.py", "scripts/course_caselab_extension.py", "scripts/course_learning_paths.py", "scripts/course_extra_workshops.py", "scripts/build_public_courses.py", "js/public-courses.js"):
             self.assertIsNone(FORBIDDEN.search((ROOT / rel).read_text(encoding="utf-8")), rel)
 
+    def test_grounding_example_rechecks_the_active_revision(self):
+        page = ROOT / "teaching-aihom/lessons/retrieval-grounding.html"
+        soup = BeautifulSoup(page.read_text(encoding="utf-8"), "html.parser")
+        code = soup.select_one("#code-walkthrough pre code").get_text()
+        scope = {}
+        exec(compile(code, str(page), "exec"), scope)
+        retrieve, audit = scope["retrieve"], scope["audit"]
+        cached = retrieve("meeting", 3, "desk")
+        proposal = {"evidence": "rule-clearance", "width": 110}
+        self.assertEqual(audit(proposal, cached, current_rev=3), "supported")
+        self.assertEqual(audit(proposal, cached, current_rev=4), "stale-evidence")
+        fresh = retrieve("meeting", 4, "desk")
+        self.assertEqual(audit(proposal, fresh, current_rev=4), "need-evidence")
+        self.assertEqual(
+            audit({"evidence": "rule-clearance-v4", "width": 120}, fresh, current_rev=4),
+            "supported",
+        )
+
     def test_graduation_example_blocks_proven_write_even_without_trace(self):
         page = ROOT / "teaching-kuai/lessons/graduation.html"
         soup = BeautifulSoup(page.read_text(encoding="utf-8"), "html.parser")

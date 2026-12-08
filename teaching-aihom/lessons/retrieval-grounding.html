@@ -45,43 +45,55 @@
         <section id="walkthrough"><h2>走一遍</h2><ol class="steps"><li>按房型和生效版本过滤，再把有限的相关条目交给模型。</li><li>模型输出建议和值以及证据编号，不直接返回已批准状态。</li><li>提交前核对编号、值和当前规则版本；证据不足就暂缓结论。</li></ol><details class="snippet" open><summary>合成示例 <span>可折叠</span></summary><pre><code>{&quot;roomType&quot;:&quot;meeting&quot;,&quot;revision&quot;:3,&quot;evidence&quot;:[&quot;rule-clearance&quot;]}</code></pre></details></section>
         <section id="code-walkthrough" class="code-walkthrough">
           <p class="eyebrow">第二遍 · 把代码读懂</p><h2>代码拆解</h2><p class="code-question">模型答得很像真的，也附了规则编号。怎么知道它真的用了这份规则？</p>
-          <h3>调用链</h3><ol class="course-flow"><li>先用结构化条件过滤房型和版本。</li><li>对候选词作简单匹配，少量返回并保留来源编号。</li><li>读模型给出的建议及引用，判断引用是否来自本次候选。</li><li>核对规则值是否支持建议，无法证明时要求更多信息。</li></ol>
+          <h3>调用链</h3><ol class="course-flow"><li>按房型、检索时的生效版本和标签过滤，保留来源编号。</li><li>找出模型在本次候选中引用的规则。</li><li>提交前从应用的规则状态再读一次生效版本；如果规则已过期，用新版重新检索。</li><li>只有引用仍有效、值也一致，才标为 supported。</li></ol>
           <details class="snippet" open><summary>Python 示例 <span>可折叠</span></summary>
             <div class="course-code-tools"><p>可复制到 lesson.py，再运行 python3 lesson.py。</p><button type="button" data-copy-example hidden>复制代码</button><span role="status"></span></div>
             <pre><code>RULES = (
     {&#x27;id&#x27;: &#x27;old&#x27;, &#x27;kind&#x27;: &#x27;meeting&#x27;, &#x27;rev&#x27;: 2, &#x27;tag&#x27;: &#x27;desk&#x27;, &#x27;width&#x27;: 90},
     {&#x27;id&#x27;: &#x27;other&#x27;, &#x27;kind&#x27;: &#x27;storage&#x27;, &#x27;rev&#x27;: 3, &#x27;tag&#x27;: &#x27;desk&#x27;, &#x27;width&#x27;: 130},
     {&#x27;id&#x27;: &#x27;rule-clearance&#x27;, &#x27;kind&#x27;: &#x27;meeting&#x27;, &#x27;rev&#x27;: 3, &#x27;tag&#x27;: &#x27;desk&#x27;, &#x27;width&#x27;: 110},
+    {&#x27;id&#x27;: &#x27;rule-clearance-v4&#x27;, &#x27;kind&#x27;: &#x27;meeting&#x27;, &#x27;rev&#x27;: 4, &#x27;tag&#x27;: &#x27;desk&#x27;, &#x27;width&#x27;: 120},
 )
 
 def retrieve(kind, rev, tag):
     return [r for r in RULES if (r[&#x27;kind&#x27;], r[&#x27;rev&#x27;], r[&#x27;tag&#x27;]) == (kind, rev, tag)]
 
-def audit(candidate, evidence):
+def audit(candidate, evidence, *, current_rev):
     sources = {r[&#x27;id&#x27;]: r for r in evidence}
     rule = sources.get(candidate.get(&#x27;evidence&#x27;))
     if rule is None:
         return &#x27;need-evidence&#x27;
+    if rule[&#x27;rev&#x27;] != current_rev:
+        return &#x27;stale-evidence&#x27;
     if candidate.get(&#x27;width&#x27;) != rule[&#x27;width&#x27;]:
         return &#x27;value-mismatch&#x27;
     return &#x27;supported&#x27;
 
-evidence = retrieve(&#x27;meeting&#x27;, 3, &#x27;desk&#x27;)
+current_rev = 3  # 生产代码从应用的规则状态读取，不问模型。
+evidence = retrieve(&#x27;meeting&#x27;, current_rev, &#x27;desk&#x27;)
+proposal = {&#x27;evidence&#x27;: &#x27;rule-clearance&#x27;, &#x27;width&#x27;: 110}
 assert [r[&#x27;id&#x27;] for r in evidence] == [&#x27;rule-clearance&#x27;]
-assert audit({&#x27;evidence&#x27;: &#x27;old&#x27;, &#x27;width&#x27;: 90}, evidence) == &#x27;need-evidence&#x27;
-assert audit({&#x27;evidence&#x27;: &#x27;other&#x27;, &#x27;width&#x27;: 130}, evidence) == &#x27;need-evidence&#x27;
-assert audit({&#x27;evidence&#x27;: &#x27;rule-clearance&#x27;, &#x27;width&#x27;: 100}, evidence) == &#x27;value-mismatch&#x27;
-assert audit({&#x27;evidence&#x27;: &#x27;rule-clearance&#x27;, &#x27;width&#x27;: 110}, evidence) == &#x27;supported&#x27;
-assert audit({&#x27;evidence&#x27;: &#x27;rule-clearance&#x27;, &#x27;width&#x27;: 110}, []) == &#x27;need-evidence&#x27;</code></pre>
+assert audit({&#x27;evidence&#x27;: &#x27;old&#x27;, &#x27;width&#x27;: 90}, evidence, current_rev=current_rev) == &#x27;need-evidence&#x27;
+assert audit({&#x27;evidence&#x27;: &#x27;other&#x27;, &#x27;width&#x27;: 130}, evidence, current_rev=current_rev) == &#x27;need-evidence&#x27;
+assert audit(dict(proposal, width=100), evidence, current_rev=current_rev) == &#x27;value-mismatch&#x27;
+assert audit(proposal, [], current_rev=current_rev) == &#x27;need-evidence&#x27;
+assert audit(proposal, evidence, current_rev=current_rev) == &#x27;supported&#x27;
+
+current_rev = 4  # 检索之后、提交之前，新版规则生效；旧候选不变。
+assert audit(proposal, evidence, current_rev=current_rev) == &#x27;stale-evidence&#x27;
+fresh = retrieve(&#x27;meeting&#x27;, current_rev, &#x27;desk&#x27;)
+assert audit(proposal, fresh, current_rev=current_rev) == &#x27;need-evidence&#x27;
+updated = {&#x27;evidence&#x27;: &#x27;rule-clearance-v4&#x27;, &#x27;width&#x27;: 120}
+assert audit(updated, fresh, current_rev=current_rev) == &#x27;supported&#x27;</code></pre>
           </details>
-          <div class="code-notes"><div><h3>先过滤，后排序</h3><p>本例按房型与当前版本硬过滤，再做关键字匹配。真实检索可以用检索器得分排顺序，但分数不应跨越适用范围；旧规则更像用户问法也不能拿来批准方案。</p></div><div><h3>命中引用不等于支持结论</h3><p>验证先确认来源在当前候选列表，再比较其确定性值。这里用可直接比较的宽度作为示例。开放式文本建议需要额外的人审、更细的事实检查或明确回退。</p></div><div><h3>缺失证据的结果要有清楚状态</h3><p>need-evidence 和 value-mismatch 区分没找到依据与有依据却支持不了这个值。业务层可给不同提示，但两种都不应自动发布建议。</p></div></div>
+          <div class="code-notes"><div><h3>先过滤，后排序</h3><p>示例按房型、检索时的版本和标签做精确过滤。真实检索可以在过滤后再排序；旧规则就算措辞更相似，也不能因为得分高就排回来。</p></div><div><h3>命中引用不等于支持结论</h3><p>第 3 版的引用和 110 都没写错，但如果提交前第 4 版已生效，它就不能支持当前建议。current_rev 从应用独立取得，不能从模型输出或缓存候选倒推。这个函数只检查当下；若紧接着还有并发写入，最终写入仍需原子版本检查。</p></div><div><h3>缺失证据的结果要有清楚状态</h3><p>need-evidence 是引用不在候选中，stale-evidence 是找到引用却已经不是生效版本，value-mismatch 是仍有效但不支持这个值。三种情况都不能自动发布建议。</p></div></div>
         </section>
         <section id="failure-cases" class="code-walkthrough">
-          <h2>复现失败</h2><dl class="failure-cards"><div class="failure-card"><dt>跨房型引用</dt><dd><strong>怎么触发：</strong>把储物间规则的编号写进会议室建议。</dd><dd><strong>怎么判断：</strong>引用不在当前候选集中，结果为 need-evidence。</dd></div><div class="failure-card"><dt>正确引用、错误结论</dt><dd><strong>怎么触发：</strong>保留正确规则编号，但把建议宽度改成另一个数字。</dd><dd><strong>怎么判断：</strong>结果为 value-mismatch，不自动提交。</dd></div><div class="failure-card"><dt>没有可用资料</dt><dd><strong>怎么触发：</strong>让检索列表为空。</dd><dd><strong>怎么判断：</strong>报告证据不足，而不是改变规则优先级凑一个结果。</dd></div></dl>
-          <h3>写下这些测试断言</h3><ul class="course-assertions"><li>旧版本和另一房型的检索结果被剔除。</li><li>错误数值即使有真实编号也不通过。</li><li>只有当前范围内且能核对的结论被标为 supported。</li></ul>
+          <h2>复现失败</h2><dl class="failure-cards"><div class="failure-card"><dt>跨房型引用</dt><dd><strong>怎么触发：</strong>把储物间规则的编号写进会议室建议。</dd><dd><strong>怎么判断：</strong>引用不在当前候选集中，结果为 need-evidence。</dd></div><div class="failure-card"><dt>正确引用、错误结论</dt><dd><strong>怎么触发：</strong>保留正确规则编号，但把建议宽度改成另一个数字。</dd><dd><strong>怎么判断：</strong>结果为 value-mismatch，不自动提交。</dd></div><div class="failure-card"><dt>检索之后规则更新</dt><dd><strong>怎么触发：</strong>第 3 版候选仍在缓存，但提交时第 4 版已生效。</dd><dd><strong>怎么判断：</strong>旧宽度 110 的引用返回 stale-evidence。重新检索后，新版支持的 120 才通过。</dd></div><div class="failure-card"><dt>没有可用资料</dt><dd><strong>怎么触发：</strong>让检索列表为空。</dd><dd><strong>怎么判断：</strong>报告证据不足，而不是改变规则优先级凑一个结果。</dd></div></dl>
+          <h3>写下这些测试断言</h3><ul class="course-assertions"><li>检索时排除当时不生效的规则和其他房型。</li><li>真实编号不能挽救错误的值。</li><li>检索后才升级规则时，用同一份候选重试，旧引用必须失败；重新检索的新版引用通过。</li></ul>
           <p class="course-term"><strong>这一课带走：</strong>检索提供候选；应用要核对范围、有效期和证据能否支持结论。</p>
         </section>
-        <section id="exercise"><h2>动手练习</h2><p>故意在样本里插入旧版约束、另一房型约束和不存在的引用编号，记录每种为何不应通过。</p></section>
+        <section id="exercise"><h2>动手练习</h2><p>先缓存第 3 版的候选，再把生效版本切到第 4 版，用同一条建议重试。记录旧证据被拒绝、重新检索后新建议通过的结果。</p></section>
         <section id="check"><h2>自测</h2>
           <form class="course-quiz" data-answer="1" data-right="答对了。引用编号只能证明条目存在，不能证明它适用、当前有效或支持结论。" data-wrong="这个选项不成立。再想想：引用编号只能证明条目存在，不能证明它适用、当前有效或支持结论。" hidden>
             <fieldset><legend>模型引用了一条确实存在、但已经失效的规则，可以照样提交吗？</legend><label><input type="radio" name="check" value="0" required> 不用，只要编号存在就算有来源</label><label><input type="radio" name="check" value="1" required> 不能，要核对这条规则是否对当前任务有效</label></fieldset>

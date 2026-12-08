@@ -59,46 +59,59 @@ assert.equal(finish(refresh, first.id, empty), refresh);""",
          "RoomLab 要给小会议室选择桌子。检索结果有不同房型的规则，还混着一份已经被替换的说明。一条相似文本不等于可以直接用于当前项目。",
          ["按房型和生效版本过滤，再把有限的相关条目交给模型。", "模型输出建议和值以及证据编号，不直接返回已批准状态。", "提交前核对编号、值和当前规则版本；证据不足就暂缓结论。"],
          '{"roomType":"meeting","revision":3,"evidence":["rule-clearance"]}',
-         "故意在样本里插入旧版约束、另一房型约束和不存在的引用编号，记录每种为何不应通过。",
+         "先缓存第 3 版的候选，再把生效版本切到第 4 版，用同一条建议重试。记录旧证据被拒绝、重新检索后新建议通过的结果。",
          "模型引用了一条确实存在、但已经失效的规则，可以照样提交吗？",
          ["不用，只要编号存在就算有来源", "不能，要核对这条规则是否对当前任务有效"], 1,
          "引用编号只能证明条目存在，不能证明它适用、当前有效或支持结论。"),
         ("证据约束", "建议的值必须能由本次检索范围内的有效条目支撑。"),
         ("模型答得很像真的，也附了规则编号。怎么知道它真的用了这份规则？",
-         ["先用结构化条件过滤房型和版本。", "对候选词作简单匹配，少量返回并保留来源编号。", "读模型给出的建议及引用，判断引用是否来自本次候选。", "核对规则值是否支持建议，无法证明时要求更多信息。"],
-         [("先过滤，后排序", "本例按房型与当前版本硬过滤，再做关键字匹配。真实检索可以用检索器得分排顺序，但分数不应跨越适用范围；旧规则更像用户问法也不能拿来批准方案。"),
-          ("命中引用不等于支持结论", "验证先确认来源在当前候选列表，再比较其确定性值。这里用可直接比较的宽度作为示例。开放式文本建议需要额外的人审、更细的事实检查或明确回退。"),
-          ("缺失证据的结果要有清楚状态", "need-evidence 和 value-mismatch 区分没找到依据与有依据却支持不了这个值。业务层可给不同提示，但两种都不应自动发布建议。")],
+         ["按房型、检索时的生效版本和标签过滤，保留来源编号。", "找出模型在本次候选中引用的规则。", "提交前从应用的规则状态再读一次生效版本；如果规则已过期，用新版重新检索。", "只有引用仍有效、值也一致，才标为 supported。"],
+         [("先过滤，后排序", "示例按房型、检索时的版本和标签做精确过滤。真实检索可以在过滤后再排序；旧规则就算措辞更相似，也不能因为得分高就排回来。"),
+          ("命中引用不等于支持结论", "第 3 版的引用和 110 都没写错，但如果提交前第 4 版已生效，它就不能支持当前建议。current_rev 从应用独立取得，不能从模型输出或缓存候选倒推。这个函数只检查当下；若紧接着还有并发写入，最终写入仍需原子版本检查。"),
+          ("缺失证据的结果要有清楚状态", "need-evidence 是引用不在候选中，stale-evidence 是找到引用却已经不是生效版本，value-mismatch 是仍有效但不支持这个值。三种情况都不能自动发布建议。")],
          "python",
          """RULES = (
     {'id': 'old', 'kind': 'meeting', 'rev': 2, 'tag': 'desk', 'width': 90},
     {'id': 'other', 'kind': 'storage', 'rev': 3, 'tag': 'desk', 'width': 130},
     {'id': 'rule-clearance', 'kind': 'meeting', 'rev': 3, 'tag': 'desk', 'width': 110},
+    {'id': 'rule-clearance-v4', 'kind': 'meeting', 'rev': 4, 'tag': 'desk', 'width': 120},
 )
 
 def retrieve(kind, rev, tag):
     return [r for r in RULES if (r['kind'], r['rev'], r['tag']) == (kind, rev, tag)]
 
-def audit(candidate, evidence):
+def audit(candidate, evidence, *, current_rev):
     sources = {r['id']: r for r in evidence}
     rule = sources.get(candidate.get('evidence'))
     if rule is None:
         return 'need-evidence'
+    if rule['rev'] != current_rev:
+        return 'stale-evidence'
     if candidate.get('width') != rule['width']:
         return 'value-mismatch'
     return 'supported'
 
-evidence = retrieve('meeting', 3, 'desk')
+current_rev = 3  # 生产代码从应用的规则状态读取，不问模型。
+evidence = retrieve('meeting', current_rev, 'desk')
+proposal = {'evidence': 'rule-clearance', 'width': 110}
 assert [r['id'] for r in evidence] == ['rule-clearance']
-assert audit({'evidence': 'old', 'width': 90}, evidence) == 'need-evidence'
-assert audit({'evidence': 'other', 'width': 130}, evidence) == 'need-evidence'
-assert audit({'evidence': 'rule-clearance', 'width': 100}, evidence) == 'value-mismatch'
-assert audit({'evidence': 'rule-clearance', 'width': 110}, evidence) == 'supported'
-assert audit({'evidence': 'rule-clearance', 'width': 110}, []) == 'need-evidence'""",
+assert audit({'evidence': 'old', 'width': 90}, evidence, current_rev=current_rev) == 'need-evidence'
+assert audit({'evidence': 'other', 'width': 130}, evidence, current_rev=current_rev) == 'need-evidence'
+assert audit(dict(proposal, width=100), evidence, current_rev=current_rev) == 'value-mismatch'
+assert audit(proposal, [], current_rev=current_rev) == 'need-evidence'
+assert audit(proposal, evidence, current_rev=current_rev) == 'supported'
+
+current_rev = 4  # 检索之后、提交之前，新版规则生效；旧候选不变。
+assert audit(proposal, evidence, current_rev=current_rev) == 'stale-evidence'
+fresh = retrieve('meeting', current_rev, 'desk')
+assert audit(proposal, fresh, current_rev=current_rev) == 'need-evidence'
+updated = {'evidence': 'rule-clearance-v4', 'width': 120}
+assert audit(updated, fresh, current_rev=current_rev) == 'supported'""",
          [("跨房型引用", "把储物间规则的编号写进会议室建议。", "引用不在当前候选集中，结果为 need-evidence。"),
           ("正确引用、错误结论", "保留正确规则编号，但把建议宽度改成另一个数字。", "结果为 value-mismatch，不自动提交。"),
+          ("检索之后规则更新", "第 3 版候选仍在缓存，但提交时第 4 版已生效。", "旧宽度 110 的引用返回 stale-evidence。重新检索后，新版支持的 120 才通过。"),
           ("没有可用资料", "让检索列表为空。", "报告证据不足，而不是改变规则优先级凑一个结果。")],
-         ["旧版本和另一房型的检索结果被剔除。", "错误数值即使有真实编号也不通过。", "只有当前范围内且能核对的结论被标为 supported。"],
+         ["检索时排除当时不生效的规则和其他房型。", "真实编号不能挽救错误的值。", "检索后才升级规则时，用同一份候选重试，旧引用必须失败；重新检索的新版引用通过。"],
          "检索提供候选；应用要核对范围、有效期和证据能否支持结论。"),
     ),
 }
