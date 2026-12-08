@@ -72,7 +72,8 @@
   const next = playlist.querySelector('[data-next]');
   const retry = playlist.querySelector('[data-retry]');
   const queue = playlist.querySelector('.vp-queue-scroll');
-  const key = 'blog-video-auto-next';
+  const topic = playlist.dataset.playlist === 'topic';
+  const key = topic ? 'blog-video-topic-auto-next' : 'blog-video-auto-next';
   let current = -1;
   let playRequest = 0;
 
@@ -103,7 +104,8 @@
     const entry = entries[index];
     if (!entry) return;
     const data = entry.dataset;
-    if (current >= 0 && current !== index) entries[current].removeAttribute('aria-current');
+    const prior = entries[Math.max(0, current)];
+    if (prior && prior !== entry) prior.removeAttribute('aria-current');
     entry.setAttribute('aria-current', 'true');
     currentName.textContent = data.title;
     currentPosition.textContent = '正在观看 · 第 ' + (index + 1) + ' / ' + entries.length + ' 集';
@@ -139,7 +141,10 @@
     updateCaption('');
     if (play) startPlayback();
   }
-  try { autoplay.checked = localStorage.getItem(key) !== 'off'; } catch {}
+  try {
+    const preference = localStorage.getItem(key);
+    autoplay.checked = topic ? preference === 'on' : preference !== 'off';
+  } catch {}
   autoplay.addEventListener('change', () => {
     try { localStorage.setItem(key, autoplay.checked ? 'on' : 'off'); } catch {}
   });
@@ -162,7 +167,7 @@
   video.addEventListener('playing', () => updateCaption(''));
   video.addEventListener('ended', () => {
     if (current + 1 === entries.length) {
-      updateCaption('本系列已播放完毕。');
+      updateCaption(topic ? '本主题已播放完毕。' : '本系列已播放完毕。');
     } else if (autoplay.checked) {
       pick(current + 1, true, 'replace');
     } else {

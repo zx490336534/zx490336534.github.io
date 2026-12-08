@@ -8,7 +8,7 @@ from blog_discovery import WATCH, json_ld, watch_path
 from blog_series import CATALOG_SECTIONS
 
 HEAD = ('<link rel="stylesheet" href="/css/video-series.css?v=2">\n'
-        '<script src="/js/video-series.js?v=2" defer></script>')
+        '<script src="/js/video-series.js?v=3" defer></script>')
 
 
 @dataclass
@@ -186,12 +186,14 @@ def player(playlist, site):
                   <span class="vp-number">{i:02d}</span><span class="vp-episode-name">{h(post.title)}</span>
                   <time datetime="PT{v["duration"]}S">{clock(v["duration"])}</time></a></li>""")
         groups.append(f'<h3>{h(label)}</h3><ol>{"".join(links)}</ol>')
+    queue_kind = "series" if playlist.is_series else "topic"
+    checked = " checked" if playlist.is_series else ""
     type_label = "按集连续观看" if playlist.is_series else "同主题视频选集"
     original = f'<a href="/series/{playlist.slug}/">系列图文目录 ↗</a>' if playlist.is_series else ""
     description = f"{playlist.title}，共 {len(episodes)} 集。{playlist.description}"
     data = json_ld({"@type": "CollectionPage", "name": playlist.title, "url": site + playlist.path,
                     "description": description, "inLanguage": "zh-CN"})
-    return f"""<section class="vp" data-playlist aria-labelledby="vp-title">
+    return f"""<section class="vp" data-playlist="{queue_kind}" aria-labelledby="vp-title">
       <nav class="vp-path" aria-label="位置"><a href="/videos/">← 视频系列</a><span>{type_label}</span></nav>
       <header class="vp-header"><p class="vc-eyebrow">{h(CATALOG_SECTIONS.get(playlist.section, '主题选看'))} · {len(episodes)} 集 · {total(playlist.seconds)}</p>
         <h1 id="vp-title">{h(playlist.title)}</h1><p>{h(playlist.description)}</p>{original}</header>
@@ -205,7 +207,7 @@ def player(playlist, site):
             <h2 id="vp-now">{h(title)}</h2>
             <div class="vp-source"><a href="{h(first.path)}" data-player-article target="_blank" rel="noopener">读图文原文 ↗</a>
             <a {first_transcript} data-player-transcript target="_blank" rel="noopener">分章文字稿 ↗</a></div></div>
-          <div class="vp-controls" data-controls hidden><label><input type="checkbox" checked data-autonext> 自动连播</label>
+          <div class="vp-controls" data-controls hidden><label><input type="checkbox"{checked} data-autonext> 自动连播</label>
             <div><button type="button" data-previous disabled>上一集</button><button type="button" data-next>下一集</button></div></div>
           <p class="vp-status"><span data-player-status role="status"></span><button type="button" data-retry hidden>点击播放</button></p>
         </section>
