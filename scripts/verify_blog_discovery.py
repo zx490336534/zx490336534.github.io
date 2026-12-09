@@ -351,26 +351,27 @@ def main():
         for key, value in expected_share.items():
             matches = profile.select(f'head meta[property="{key}"]')
             assert len(matches) == 1 and matches[0]["content"] == value, key
-    demo_prefix = "/videos/portfolio/ai-test-cases-demo-v5"
-    demo_files = [demo_prefix + suffix for suffix in (".mp4", ".webp", ".zh-CN.vtt")]
-    demo_exists = all(target(path).is_file() and target(path).stat().st_size for path in demo_files)
+    from blog_portfolio import DEMO_EDITABLE, DEMO_PATHS, DEMO_PREFIX, DEMO_SRC
+    demo_exists = all(target(path).is_file() and target(path).stat().st_size for path in DEMO_PATHS)
     demo = profile.select_one("#ai-test-cases figure.work-demo")
     assert bool(demo) == demo_exists
     if demo:
-        assert demo.select_one("figcaption").get_text(strip=True) == "完整演示｜Codex 对话与脑图：生成、增删改、执行和证据"
+        assert demo.select_one("figcaption").get_text(strip=True) == "完整演示｜从需求到执行证据"
         media = demo.select_one("video")
-        assert (media["width"], media["height"], media["preload"], media["poster"]) == ("1440", "900", "none", demo_files[1])
+        assert (media["width"], media["height"], media["preload"], media["poster"]) == ("1920", "1080", "none", DEMO_PATHS[0])
         assert "controls" in media.attrs and "playsinline" in media.attrs and "autoplay" not in media.attrs
-        assert media.select_one("source")["src"] == demo_files[0]
+        assert media.select_one("source")["src"] == DEMO_SRC
+        assert DEMO_SRC.startswith("https://github.com/zx490336534/zx490336534.github.io/releases/download/")
+        assert DEMO_SRC.endswith("/ai-test-cases-demo-v6-xiaoxiao.mp4")
         captions = media.select_one("track")
-        assert captions["src"] == demo_files[2] and captions["srclang"] == "zh-CN" and "default" not in captions.attrs
-        assert target(demo_files[2]).read_text().startswith("WEBVTT")
+        assert captions["src"] == DEMO_PATHS[1] and captions["srclang"] == "zh-CN" and "default" not in captions.attrs
+        assert target(DEMO_PATHS[1]).read_text().startswith("WEBVTT")
         demo_text = demo.get_text(" ", strip=True)
-        for proof in ("1:09｜对话增删改", "P1 改为 P0", "2:49｜核对导出", "删除项不再出现", "3:20｜Codex 插件", "4:20｜实际执行", "4:31｜回看证据", "真实会话摘录"):
+        for proof in ("0:23｜需求和规范", "1:12｜对话增删改", "1:51｜核对导出", "2:32｜Codex 插件", "3:37｜实际执行", "4:04 保存结果", "模拟 DOM", "两次独立演示"):
             assert proof in demo_text, proof
-        assert demo.select_one("a[download]")["href"] == demo_files[0]
-        sample = demo_prefix + "-sample.csv"
-        assert bool(demo.select_one(f'a[download][href="{sample}"]')) == target(sample).is_file()
+        assert demo.select_one(f'a[href="{DEMO_SRC}"]')
+        for asset in (DEMO_PREFIX + "-sample.csv", DEMO_PREFIX + "-sample.xmind", DEMO_EDITABLE):
+            assert target(asset).is_file() and demo.select_one(f'a[download][href="{asset}"]'), asset
     assert not tool.select_one(f'a[href="{must_email}"]')
     assert "/videos/" in paths
     library = page("/videos/")

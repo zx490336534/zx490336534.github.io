@@ -43,28 +43,39 @@ def home_work():
             f'<ul>{links}</ul></section>')
 
 
-DEMO_PREFIX = "/videos/portfolio/ai-test-cases-demo-v5"
-DEMO_PATHS = tuple(DEMO_PREFIX + suffix for suffix in (".mp4", ".webp", ".zh-CN.vtt"))
+DEMO_PREFIX = "/videos/portfolio/ai-test-cases-demo-v6"
+DEMO_SRC = ("https://github.com/zx490336534/zx490336534.github.io/releases/download/"
+            "article-videos-remaster-20261209-0008/ai-test-cases-demo-v6-xiaoxiao.mp4")
+DEMO_PATHS = tuple(DEMO_PREFIX + suffix for suffix in (".webp", ".zh-CN.vtt"))
+DEMO_EDITABLE = "/video-sources/remaster/ai-test-cases-demo-v6-source.tgz"
 
 
 def work_demo(root):
     if not all((root / path.lstrip("/")).is_file() and (root / path.lstrip("/")).stat().st_size > 0
                for path in DEMO_PATHS):
         return ""
-    src, poster, track = DEMO_PATHS
-    sample = DEMO_PREFIX + "-sample.csv"
-    sample_link = (f' · <a href="{sample}" download>下载演示导出的 CSV（3 条虚构用例）</a>'
-                   if (root / sample.lstrip("/")).is_file() else "")
+    poster, track = DEMO_PATHS
+    links = [(DEMO_PREFIX + "-sample.csv", "下载演示 CSV"),
+             (DEMO_PREFIX + "-sample.xmind", "下载演示 XMind"),
+             (DEMO_EDITABLE, "下载可编辑素材")]
+    local_links = "".join(f' · <a href="{path}" download>{label}</a>'
+                          for path, label in links if (root / path.lstrip("/")).is_file())
     return (
         '<figure class="work-demo" aria-labelledby="ai-test-cases-demo-caption">'
-        '<figcaption id="ai-test-cases-demo-caption">完整演示｜Codex 对话与脑图：生成、增删改、执行和证据</figcaption>'
-        f'<video controls playsinline preload="none" width="1440" height="900" poster="{poster}" '
+        '<figcaption id="ai-test-cases-demo-caption">完整演示｜从需求到执行证据</figcaption>'
+        f'<video controls playsinline preload="none" width="1920" height="1080" poster="{poster}" '
         'aria-labelledby="ai-test-cases-demo-caption">'
-        f'<source src="{src}" type="video/mp4">'
+        f'<source src="{DEMO_SRC}" type="video/mp4">'
         f'<track kind="captions" src="{track}" srclang="zh-CN" label="简体中文">'
-        '</video><p><strong>1:09｜对话增删改。</strong> 在同一个聊天框新增「重复提交」用例，把它从 P1 改为 P0 并补上预期结果，再删除另一条用例。'
-        '<br><strong>2:49｜核对导出。</strong> CSV 和 XMind 都保留了新增和修改，删除项不再出现。<br><strong>3:20｜Codex 插件。</strong> 左侧对话与右侧脑图一起展示：生成、增删改，查看每次保存的版本。<br><strong>4:20｜实际执行。</strong> 只执行一条 P0；浏览器启动失败，照实记录为阻塞。<br><strong>4:31｜回看证据。</strong> 保留原批次；另一次在本机 Node 模拟 DOM 复测通过，不是浏览器测试通过。</p><p class="work-demo-note">虚构需求。Web 章节使用本地模拟模型；插件章节左侧为真实会话摘录，右侧为插件工作区快照；非 Codex 客户端截屏。</p>'
-        f'<p><a href="{src}" download>下载 MP4</a>{sample_link}</p></figure>'
+        '</video><p><strong>0:23｜需求和规范。</strong> 通过 MCP 读取文档，启用 Skill。'
+        '<br><strong>1:12｜对话增删改。</strong> 在同一个聊天框新增、修改和删除用例。'
+        '<br><strong>1:51｜核对导出。</strong> 检查 CSV 和 XMind；2:18 从历史重开，确认脑图和对话还在。'
+        '<br><strong>2:32｜Codex 插件。</strong> 左侧是历史对话摘录，右侧是插件工作区快照。'
+        '收藏示例的浏览器启动受阻；另一次模拟 DOM 复测通过。'
+        '<br><strong>3:37｜实际执行。</strong> 切到团队邀请示例，只选一条在浏览器实跑；4:04 保存结果和执行时版本。</p>'
+        '<p class="work-demo-note">演示使用虚构需求。网页工作台使用本地固定模型响应，MCP 读取和导出实际运行。'
+        'Codex 章节不是桌面录屏；浏览器实跑与模拟 DOM 复测是两次独立演示。</p>'
+        f'<p><a href="{DEMO_SRC}">打开 MP4</a>{local_links}</p></figure>'
     )
 
 
