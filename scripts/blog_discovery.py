@@ -54,6 +54,8 @@ EVIDENCE = {
 # Dates are the exact created_at values of the named public GitHub Release assets,
 # not the post's publication date, release tag date, or site rebuild time.
 WATCH = {
+    # Release-hosted pilot: require verified metadata from the current video manifest.
+    "wechat-05f8aeba680641": None,
     "promptfoo-agent-regression": (
         "2026-11-25T08:37:53Z", "用 Promptfoo 验证排队状态：固定反例、本地模拟接口和发布回归的区别。",
         ((0, "排队状态与产物字段"), (25, "用固定反例检验断言"), (52, "切换到本地模拟接口"), (79, "区分环境错误与产品问题"), (106, "把回归接进发布门禁")),
@@ -240,9 +242,10 @@ def verified_watch(post):
             raise ValueError(f"观看页首章必须从零开始：{post.path}")
         return published, override["description"], chapters
     old = f"https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-20261125/{slug}-xiaoxiao.mp4"
-    if media["src"] != old:
+    fallback = WATCH[slug]
+    if media["src"] != old or fallback is None:
         raise ValueError(f"新版观看页缺少上传日期和章节：{post.path}")
-    return WATCH[slug]
+    return fallback
 
 
 def video_watch(post, root, site):
