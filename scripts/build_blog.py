@@ -984,8 +984,14 @@ def indexes(posts, catalog):
         ET.SubElement(entry, "updated").text = timestamp(post)
         ET.SubElement(entry, "published").text = timestamp(post)
         ET.SubElement(entry, "summary").text = post.description
-        ET.SubElement(entry, "content", type="html").text = post.body
+        ET.SubElement(entry, "content", type="html").text = atom_entry_html(post.body, SITE + post.path)
     write("/atom.xml", '<?xml version="1.0" encoding="utf-8"?>\n' + ET.tostring(feed, encoding="unicode"))
+
+
+def atom_entry_html(body, article_url):
+    # A reader might resolve a bare fragment against atom.xml, not the entry.
+    anchor_fragment = r'''(<a\b(?:"[^"]*"|'[^']*'|[^<>"'])*?\s+href\s*=\s*)(["'])(#[^"'<>\s]+)\2'''
+    return re.sub(anchor_fragment, lambda m: m[1] + m[2] + article_url + m[3] + m[2], body)
 
 
 def timestamp(post):
