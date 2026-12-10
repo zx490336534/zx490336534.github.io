@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>改完一个 Skill，怎么知道它真的变好了？ · 测试游记</title>
+  <meta name="description" content="从真实失败里攒用例，用同一批任务验证 Skill 改动，也检查换模型后的回归。">
+  <meta property="og:title" content="改完一个 Skill，怎么知道它真的变好了？ · 测试游记">
+  <meta property="og:description" content="从真实失败里攒用例，用同一批任务验证 Skill 改动，也检查换模型后的回归。">
+  <meta property="og:url" content="https://www.zhongxin.website/article/skill-regression-testing.html">
+  <link rel="canonical" href="https://www.zhongxin.website/article/skill-regression-testing.html">
+  <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
+  <link rel="icon" href="/images/avatar.jpeg">
+  <script src="/js/appearance.js"></script>
+  <link rel="stylesheet" href="/css/blog.css?v=topic-discovery-20261127">
+  <script src="/js/blog.js?v=code-fold-20261126" defer></script>
+  <script id="site-analytics" src="/js/site-analytics.js" data-website-id="1b24a540-f89e-43de-bf0f-d783133d4a28" defer></script>
+  <script src="/js/public-counts.js?v=4" defer></script>
+  <meta name="blog-cover" content="/images/blog-media/cbf1bbe5a9bef9237b8.webp">
+<meta name="robots" content="max-image-preview:large">
+<meta property="og:image" content="https://www.zhongxin.website/images/blog-media/cbf1bbe5a9bef9237b8.webp">
+<meta name="giscus:backlink" content="https://www.zhongxin.website/article/skill-regression-testing.html">
+<script src="/js/comments.js?v=4" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"改完一个 Skill，怎么知道它真的变好了？","description":"从真实失败里攒用例，用同一批任务验证 Skill 改动，也检查换模型后的回归。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/skill-regression-testing.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/skill-regression-testing.html"},"author":{"@type":"Person","name":"听白","@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/"},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"datePublished":"2026-12-10","image":"https://www.zhongxin.website/images/blog-media/cbf1bbe5a9bef9237b8.webp","articleSection":["测试与质量","质量工程"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"测试与质量","item":"https://www.zhongxin.website/categories/testing/"},{"@type":"ListItem","position":3,"name":"质量工程","item":"https://www.zhongxin.website/categories/testing/quality/"},{"@type":"ListItem","position":4,"name":"改完一个 Skill，怎么知道它真的变好了？","item":"https://www.zhongxin.website/article/skill-regression-testing.html"}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="wordmark" href="/">测试游记</a>
+      <nav aria-label="主导航"><a href="/">首页</a><a href="/archives/" aria-current="location">归档</a><a href="/categories/">分类</a><a href="/series/">系列</a><a href="/videos/">视频</a><a href="/lab/">工具与课程</a><a href="/about/">关于</a></nav>
+      <div class="masthead-actions">
+        <label class="visually-hidden" for="site-appearance">外观</label>
+        <select id="site-appearance" class="site-appearance" hidden>
+          <option value="system">外观 · 系统</option>
+          <option value="light">外观 · 浅色</option>
+          <option value="dark">外观 · 深色</option>
+        </select>
+        <button type="button" data-open-search class="search-trigger">搜索 <kbd>⌘/Ctrl K</kbd></button>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+  <article class="article">
+    <header class="article-header">
+      <figure class="article-cover"><img src="/images/blog-media/cbf1bbe5a9bef9237b8.webp" alt="" decoding="async"></figure>
+      <div class="wrap article-heading">
+        <h1 class="post-title">改完一个 Skill，怎么知道它真的变好了？</h1>
+        <div class="entry-meta"><span class="post-author"><a href="/about/" rel="author">听白</a></span><time itemprop="datePublished" datetime="2026-12-10">2026-12-10</time>
+          <span class="post-category" hidden><a href="/categories/%E5%85%AC%E4%BC%97%E5%8F%B7/">公众号</a></span>
+          <span class="read-time">约 3 分钟</span>
+          <span class="public-counter" data-public-count="reads" data-article-path="/article/skill-regression-testing.html" hidden><span>累计阅读</span> <strong></strong></span>
+          <a href="#comments" data-jump-comments>评论</a></div>
+        <nav class="article-path" aria-label="文章分类"><a href="/categories/">分类</a> <span aria-hidden="true">/</span> <a href="/categories/testing/">测试与质量</a> <span aria-hidden="true">/</span> <a href="/categories/testing/quality/">质量工程</a></nav>
+      </div>
+    </header>
+    <div class="wrap article-layout with-outline">
+      <aside class="outline"><details open><summary><span class="outline-label">本文目录</span><span class="outline-rail-icon" aria-hidden="true"></span><span class="outline-rail-label">目录</span></summary><ol><li><a href="#%E7%94%A8%E4%BE%8B%E5%B0%B1%E8%97%8F%E5%9C%A8%E4%BD%A0%E6%94%B9%E8%BF%87%E7%9A%84%E5%9C%B0%E6%96%B9">用例就藏在你改过的地方</a></li><li><a href="#%E6%8A%8A-%E5%86%99%E5%BE%97%E8%BF%98%E8%A1%8C-%E6%8B%86%E6%88%90%E5%87%A0%E4%B8%AA%E8%83%BD%E5%9B%9E%E7%AD%94%E7%9A%84%E9%97%AE%E9%A2%98">把「写得还行」拆成几个能回答的问题</a></li><li><a href="#%E6%94%B9%E5%AE%8C%E5%86%8D%E8%B7%91%E4%B8%80%E9%81%8D-%E4%B9%9F%E5%8F%AF%E4%BB%A5%E5%88%A0%E6%8E%89%E4%B8%80%E6%9D%A1%E8%A7%84%E5%88%99%E5%86%8D%E8%B7%91">改完再跑一遍，也可以删掉一条规则再跑</a></li><li><a href="#%E6%A8%A1%E5%9E%8B%E6%8D%A2%E4%BA%86-%E6%97%A7-Skill-%E4%B9%9F%E5%BE%97%E8%B7%91%E4%B8%80%E9%81%8D">模型换了，旧 Skill 也得跑一遍</a></li></ol></details></aside>
+      <div class="article-main">
+        <aside class="reading-guide" data-reading-kind="excerpt" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">本文速读</h2><blockquote>开一个新会话，看 Skill 能不能凭原始输入独立完成任务。 <cite><a href="#article-text">查看原文段落</a></cite></blockquote><nav aria-label="可核对的原文段落"><ul><li><a href="#%E7%94%A8%E4%BE%8B%E5%B0%B1%E8%97%8F%E5%9C%A8%E4%BD%A0%E6%94%B9%E8%BF%87%E7%9A%84%E5%9C%B0%E6%96%B9">用例就藏在你改过的地方</a></li><li><a href="#%E6%8A%8A-%E5%86%99%E5%BE%97%E8%BF%98%E8%A1%8C-%E6%8B%86%E6%88%90%E5%87%A0%E4%B8%AA%E8%83%BD%E5%9B%9E%E7%AD%94%E7%9A%84%E9%97%AE%E9%A2%98">把「写得还行」拆成几个能回答的问题</a></li><li><a href="#%E6%94%B9%E5%AE%8C%E5%86%8D%E8%B7%91%E4%B8%80%E9%81%8D-%E4%B9%9F%E5%8F%AF%E4%BB%A5%E5%88%A0%E6%8E%89%E4%B8%80%E6%9D%A1%E8%A7%84%E5%88%99%E5%86%8D%E8%B7%91">改完再跑一遍，也可以删掉一条规则再跑</a></li></ul></nav><p class="reading-scope"><strong>主题：</strong><a href="/categories/testing/quality/">质量工程</a></p></aside>
+        <div class="post-body" id="article-text"><p><img alt="Skill 评测封面" decoding="async" loading="lazy" src="/images/blog-media/cbf1bbe5a9bef9237b8.webp"/></p>
+<p>最近看了 Greg Isenberg 的 <a href="https://x.com/gregisenberg/status/2128546860163879229" rel="noopener noreferrer">AI Agent 使用指南</a>，有一段我觉得挺有意思。他建议给经常用的 Skill 攒一批测试用例。每次改完，把旧任务再跑一遍，看看它是不是真的变好了。</p>
+<p>做测试的人对这套办法应该挺熟悉，这就是回归测试。平时 Agent 做错了，我可以在对话里纠正它，再把规则补进 <code>SKILL.md</code>。要知道这条规则有没有用，就开个新会话，只给原始输入和改过的 Skill，看它能不能自己做对。以前跑通的任务也要再跑一遍，确认没被这次改动带坏。</p>
+<p><img alt="在新会话里复跑" decoding="async" loading="lazy" src="/images/blog-media/61e690036c22f3eadf8.webp"/></p>
+<p><em>开一个新会话，看 Skill 能不能凭原始输入独立完成任务。</em></p>
+<h2 id="用例就藏在你改过的地方">用例就藏在你改过的地方</h2>
+<p>动手之前，先翻 Agent 最近三十次的执行记录，把整个会话看完，每次写一句通过或失败的理由。光看最后一版，容易漏掉人中途补过的材料和纠正过的结论。反复出现的问题，就是用例的来源。</p>
+<p>比如写周报时，材料明明是「修复已提交，等待验收」，Agent 却写成了「问题已解决」。把这条留下来，下次碰到类似的进度描述，就能检查它有没有把状态往前写。</p>
+<p>案例从做过的工作里挑，攒二十个左右，至少三分之一是难例。每条用例存三样东西，原始委托和材料、人最后认可的结果，以及这个案例要检查什么。</p>
+<p><img alt="从失败记录攒用例" decoding="async" loading="lazy" src="/images/blog-media/da030f796e3ad582eed.webp"/></p>
+<p><em>把原始输入、人工修正版和验收条件一起留下来。</em></p>
+<h2 id="把-写得还行-拆成几个能回答的问题">把「写得还行」拆成几个能回答的问题</h2>
+<p>打分不打总分，拆成几个通过或失败的问题，每题留一句理由。拿刚才的周报来说，可以问「有没有保留待验收状态」「阻塞项有没有交代下一步」。失败多的那一项，就是下一轮可以先改的地方。</p>
+<p>日期、必填字段这类条件可以用程序查。需要理解上下文的题，可以交给另一个模型。信它之前，先拿十份结果自己判一遍，和它的判断对照。碰到分歧，就把验收条件写得更具体些。</p>
+<p><img alt="按验收条件逐项判断" decoding="async" loading="lazy" src="/images/blog-media/2a327b50d7dea0b4b3f.webp"/></p>
+<p><em>对照原材料，逐项记录通过或失败。</em></p>
+<p>文风也可以做盲评。把新旧两份稿子打乱顺序，请评审选更愿意发的一份，再指出影响判断的那一段。</p>
+<h2 id="改完再跑一遍-也可以删掉一条规则再跑">改完再跑一遍，也可以删掉一条规则再跑</h2>
+<p>先用旧版跑一遍，留个基线。每次只改一处，再用同样的模型和输入跑新版。同一个用例我会跑三次，看看结果稳不稳，也记下耗时和成本。</p>
+<p>删规则也可以这么测。比如把「写完再审一遍」这一步关掉，看看少一次审核会漏掉什么，又省了多少时间。</p>
+<p><img alt="审核步骤开关对照" decoding="async" loading="lazy" src="/images/blog-media/79918e9414a99ea8833.webp"/></p>
+<p><em>示意图。用同一批任务比较审核开关前后的质量和耗时。</em></p>
+<p>评测跑稳以后，可以让 Agent 自己找失败、改 <code>SKILL.md</code>、重跑。用例和评分规则固定住，免得分数是靠放宽验收条件涨上去的。我还会单独留五条用例，调规则时不看，定版时再跑，检查改动能不能应付没见过的输入。</p>
+<h2 id="模型换了-旧-Skill-也得跑一遍">模型换了，旧 Skill 也得跑一遍</h2>
+<p>新模型出来了，也可以拿这批任务去比一比。放到已经在用的 Skill 上，我想确认的是，模型换掉以后，以前能交给它的活，现在还能放心交吗？</p>
+<p>这次把 Skill、输入和评分规则固定住，让新旧模型分别跑。先看旧模型稳定通过、新模型却失败的用例。还是那个周报例子，即使新模型总体得分更高，只要它开始把「待验收」写成「已完成」，这条回归就值得单独记下来。</p>
+<p><img alt="换模型后重跑旧任务" decoding="async" loading="lazy" src="/images/blog-media/4fda00e723428a5959d.webp"/></p>
+<p><em>示意图。同一套用例和评分规则，逐条对照新旧模型的结果。</em></p>
+<p>如果旧模型已经下线，还可以回看当时同一批用例的结果。保存基线时顺手记下模型和 Skill 版本，下次换模型才知道拿什么比。</p>
+<p>这套做法不用一上来就做全。我会先挑一个经常优化改进的 Skill，拿最近一次人工修正做第一条用例。下回改 Skill 或换模型，就先跑这条旧任务，看看我上回亲手改过的地方，这次还用不用改。</p>
+<hr/>
+<p>参考阅读是 <a href="https://x.com/gregisenberg/status/2128546860163879229" rel="noopener noreferrer">Greg Isenberg 的 Agent 使用指南（第 4 节）</a>。</p></div>
+        <aside class="source-panel" aria-labelledby="article-sources-title"><h2 id="article-sources-title">来源与参考</h2><ul><li><a class="source-link" href="https://mp.weixin.qq.com/s/WLHDg-ZMmv1seedllDvyOw">查看微信公众号原文 ↗</a></li></ul></aside>
+        <div class="post-tags" aria-label="文章标签"><a href="/tags/Agent-Skills/">Agent Skills</a><a href="/tags/Agent-%E8%AF%84%E6%B5%8B/">Agent 评测</a><a href="/tags/%E5%9B%9E%E5%BD%92%E6%B5%8B%E8%AF%95/">回归测试</a></div>
+        <div class="legacy-tags" hidden></div>
+        <nav class="related" aria-label="相邻文章"><a href="/article/temporal-agent-recovery.html"><small>较早文章</small>Agent 任务跑到一半崩了，Temporal 怎么让它接着跑？</a></nav>
+        <nav class="read-next" aria-labelledby="read-next-title"><h2 id="read-next-title">延伸阅读</h2><ul><li><a href="/article/kitaru-agent-replay-regression.html">用 Kitaru 把一次 Agent 失败变成回归测试</a><p>共同主题：回归测试、Agent 评测</p></li><li><a href="/article/promptfoo-agent-regression.html">用 Promptfoo 把一个 Agent 失败案例变成回归测试</a><p>共同主题：回归测试、Agent 评测</p></li><li><a href="/article/llm-judge-empty-output.html">为什么一批空输出，能让 AI 裁判看起来更准？</a><p>共同主题：Agent 评测</p></li></ul><a class="read-next-topic" href="/categories/testing/quality/">浏览「质量工程」分类</a></nav>
+        <section class="article-comments" id="comments" aria-labelledby="comments-title"
+          data-repo="zx490336534/zx490336534.github.io" data-repo-id="MDEwOlJlcG9zaXRvcnkzNDQwOTE0MTc="
+          data-category="文章评论" data-category-id="DIC_kwDOFIJrGc4DL60Q" data-article-path="/article/skill-regression-testing.html">
+
+          <h2 id="comments-title">评论与讨论</h2>
+          <p>使用 GitHub 账号留言，评论公开显示。</p>
+          <p data-comment-guide hidden>点评论时间可定位到原评论，在 GitHub 用评论旁的「…」修改或删除自己的留言。</p>
+          <p role="status"></p>
+          <button type="button" class="comment-retry" data-retry-comments hidden>重新加载评论</button>
+          <div class="giscus" id="article-discussion"></div>
+        </section>
+      </div>
+    </div>
+  </article></main>
+  <footer class="wrap footer">
+    <a class="footer-brand" href="/">测试游记<span>听白的技术博客</span></a>
+    <nav aria-label="页脚导航">
+      <a href="/archives/">文章归档</a><a href="/series/">系列阅读</a><a href="/tags/">标签</a><a href="/lab/">工具与课程</a><a href="/atom.xml">RSS</a>
+    </nav>
+    <nav class="footer-contact" aria-label="联系方式">
+      <a href="mailto:490336534@qq.com">490336534@qq.com</a><a href="https://github.com/zx490336534">GitHub</a>
+    </nav>
+  </footer>
+  <dialog id="search-dialog" aria-labelledby="search-title">
+    <div class="search-heading"><h2 id="search-title">搜索文章</h2><form method="dialog"><button>关闭</button></form></div>
+    <label class="visually-hidden" for="article-search">搜索标题、分类、标签或小节</label>
+    <input id="article-search" type="search" placeholder="搜标题、分类、标签或小节…" autocomplete="off" maxlength="100" autofocus>
+    <p id="search-status" role="status"></p>
+    <ol id="search-results"></ol>
+  </dialog>
+</body>
+</html>
