@@ -600,6 +600,7 @@ assert not passes_over_limit([])&lt;/code&gt;&lt;/pre&gt;
 &lt;/figure&gt;
 &lt;p id="passage-44160f9497f3"&gt;Kitaru 可以让支持历史回放的适配器按工具名和参数查找记录，并用历史结果回答匹配的调用。Agent 会重新运行并作决策。建议显式设置工具策略，省略策略时可能执行真实调用。&lt;a href="https://github.com/zenml-io/kitaru/blob/develop/docs/book/concepts/replay.md#tool-policies"&gt;Kitaru 重放文档&lt;/a&gt;&lt;/p&gt;
 &lt;p id="passage-16a91bf4f67d"&gt;下面这份策略只用基线记录，查询不到匹配调用时停止。使用前要确认当前适配器支持这项配置，且本轮需要重放的工具未被配置为真实调用。&lt;/p&gt;
+&lt;p&gt;如果用的是 &lt;a href="https://github.com/zenml-io/kitaru/blob/develop/docs/book/adapters/openai-agents.md#replay-behavior"&gt;OpenAI Agents SDK 适配器&lt;/a&gt;，默认策略必须保留 &lt;code&gt;passthrough&lt;/code&gt;，也就是原工具仍可能执行。只能给适配器支持的、按名称指定的直接函数工具单独设置 &lt;code&gt;history&lt;/code&gt;；做回归时先用没有真实写入权限的本地替身。&lt;/p&gt;
 &lt;pre class="json" id="passage-f1b0f7b1fc8b"&gt;&lt;code class="language-json"&gt;{
   "default": {
     "type": "history",
