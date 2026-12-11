@@ -54,6 +54,9 @@ EVIDENCE = {
 # Dates are the exact created_at values of the named public GitHub Release assets,
 # not the post's publication date, release tag date, or site rebuild time.
 WATCH = {
+    "wechat-212caeb6a10ce2": None,
+    "wechat-232b7942508df0": None,
+    "wechat-a749a77c406181": None,
     "wechat-48ceabad0ac724": None,
     "wechat-cc23f18c405837": None,
     "wechat-6939c1c9f606d2": None,
