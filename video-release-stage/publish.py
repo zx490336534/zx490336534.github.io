@@ -8,10 +8,13 @@ import os
 from pathlib import Path
 import re
 import subprocess
+from archive_guard import guard_archive, require_draft_target
+from source_guard import validate_source
 
 REPO = 'zx490336534/zx490336534.github.io'
 BRANCH = 'refs/heads/video-media-stage'
-EXPECTED = {'tag', 'assets'}
+ARCHIVE = 'c59f936f39ed466d479d773f42f3d9161afdfb1b'
+EXPECTED = {'tag', 'assets', 'sources'}
 TAG = re.compile(r'article-videos-remaster-[0-9]{8}-[0-9]{4}')
 NAME = re.compile(r'[a-z0-9][a-z0-9-]{0,119}-xiaoxiao\.mp4')
 HEX64 = re.compile(r'[0-9a-f]{64}')
@@ -38,6 +41,7 @@ def read_json(path):
 def validate(stage):
     manifest = stage / 'manifest.json'
     media = stage / 'media'
+    sources = stage / 'sources'
     require(not stage.is_symlink() and not manifest.is_symlink()
             and manifest.is_file() and not media.is_symlink() and media.is_dir(),
             'missing stage inputs or unexpected symlink')
@@ -86,6 +90,24 @@ def validate(stage):
                     f'{name}: duration mismatch')
         assets[name] = (size, 'sha256:' + sha, str(f.resolve()))
     require({p.name for p in media.iterdir()} == assets.keys(), 'unlisted media inputs')
+    expected_sources = {n.removesuffix('-xiaoxiao.mp4') + '-source.tar.gz' for n in assets}
+    require(not sources.is_symlink() and sources.is_dir(), 'missing source directory')
+    require(isinstance(data['sources'], list) and len(data['sources']) == len(expected_sources),
+            'one source archive required per video')
+    seen = set()
+    for item in data['sources']:
+        require(isinstance(item, dict) and set(item) == {'file', 'sha256'}, 'invalid source item')
+        name, sha = item['file'], item['sha256']
+        require(isinstance(name, str) and name in expected_sources and name not in seen,
+                'unmatched or duplicate editable source')
+        require(is_match(HEX64, sha), 'invalid source digest')
+        path = sources / name
+        validate_source(path)
+        with path.open('rb') as fd:
+            require(hashlib.file_digest(fd, 'sha256').hexdigest() == sha, 'editable source digest mismatch')
+        assets[name] = (path.stat().st_size, 'sha256:' + sha, str(path.resolve()))
+        seen.add(name)
+    require({p.name for p in sources.iterdir()} == expected_sources, 'unlisted source inputs')
     return tag, assets
 
 
@@ -109,44 +131,68 @@ def remote_assets(release, expected, complete):
     return remote
 
 
+def require_tag_state(tag, present):
+    ref = 'refs/tags/' + tag
+    rows = [r for r in api('git/matching-refs/tags/' + tag) if r['ref'] == ref]
+    if not present:
+        require(not rows, 'tag already exists')
+        return
+    require(len(rows) == 1, 'published tag missing or ambiguous')
+    obj = rows[0]['object']
+    path = set()
+    while obj.get('type') == 'tag':
+        sha = obj.get('sha')
+        require(is_match(HEX40, sha) and sha not in path and len(path) < 4, 'invalid annotated tag chain')
+        path.add(sha)
+        wrapped = api('git/tags/' + sha)
+        require(wrapped.get('sha') == sha, 'tag object mismatch')
+        obj = wrapped['object']
+    require(obj.get('type') == 'commit' and obj.get('sha') == ARCHIVE,
+            'public release tag does not reference the clean archive')
+
+
 def publish(stage, tag, assets):
     sha = os.environ.get('GITHUB_SHA')
     require(os.environ.get('GITHUB_REPOSITORY') == REPO
             and os.environ.get('GITHUB_REF') == BRANCH
             and os.environ.get('GITHUB_EVENT_NAME') == 'push' and is_match(HEX40, sha),
             'unapproved execution context')
+    guard_archive(api, ARCHIVE)
     marker = 'Verified article video batch. Stage commit: ' + sha
     result = [r for page in api('releases', '--paginate', '--slurp') for r in page
               if r['tag_name'] == tag]
     require(len(result) <= 1, 'ambiguous release tag')
     if not result:
-        refs = api('git/matching-refs/tags/' + tag)
-        require(not any(r['ref'] == 'refs/tags/' + tag for r in refs), 'tag already exists')
-        target = api('git/ref/heads/master')['object']['sha']
-        require(is_match(HEX40, target), 'invalid master commit')
+        require_tag_state(tag, present=False)
         release = api('releases', '-X','POST', '-f', 'tag_name=' + tag,
                       '-f', 'name=' + tag, '-f', 'body=' + marker, '-f',
-                      'target_commitish=' + target, '-F', 'draft=true', '-f', 'make_latest=false')
+                      'target_commitish=' + ARCHIVE, '-F', 'draft=true', '-f', 'make_latest=false')
     else:
         release = result[0]
     require(release['tag_name'] == tag and release['name'] == tag
             and release['body'] == marker and not release['prerelease'],
             'release belongs to a different or modified batch')
+    require_draft_target(release, ARCHIVE)
     ident = release['id']
     require(type(ident) is int and ident > 0, 'invalid release ID')
     uploaded = remote_assets(release, assets, complete=not release['draft'])
     if release['draft']:
+        require_tag_state(tag, present=False)
         missing = [data[2] for name, data in assets.items() if name not in uploaded]
         if missing:
             gh('release', 'upload', tag, '--repo', REPO, '--', *missing)
         latest = api('releases/' + str(ident))
         require(latest['draft'] and latest['body'] == marker and latest['tag_name'] == tag,
                 'draft changed mid-publish')
+        require_draft_target(latest, ARCHIVE)
         remote_assets(latest, assets, complete=True)
+        guard_archive(api, ARCHIVE)
+        require_tag_state(tag, present=False)
         public = api('releases/' + str(ident), '-X','PATCH', '-F','draft=false',
                      '-f', 'make_latest=false')
         require(not public['draft'] and public['tag_name'] == tag, 'release did not publish')
         remote_assets(public, assets, complete=True)
+    require_tag_state(tag, present=True)
     for name in assets:
         print(f'https://github.com/{REPO}/releases/download/{tag}/{name}')
 
