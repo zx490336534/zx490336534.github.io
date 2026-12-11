@@ -347,25 +347,23 @@ def shell(title, path, content, description=DESCRIPTION, extra_head="", *, canon
     canonical = html(SITE + (canonical_path or path))
     robots = '\n  <meta name="robots" content="noindex,follow">' if noindex else ""
     summary = excerpt(description, 180)
-    counts = (
-        '\n  <script src="/js/public-counts.js?v=4" defer></script>'
-        if path == "/" or is_article else ""
-    )
-    footer_stats = (
-        '\n    <div class="footer-stats" hidden>' + public_counter("views", "全站累计访问") + " "
-        + public_counter("clicks", "全站累计点击") + '</div>'
-        if path == "/" else ""
-    )
+    # Public traffic counters were removed: low absolute numbers hurt
+    # credibility with first-time readers and interviewers.
+    counts = ""
+    footer_stats = ""
     main_class = "" if is_article else ' class="wrap"'
-    social_url = f'  <meta property="og:url" content="{canonical}">'
-    if path == "/":
-        social_url = (
-            '  <meta property="og:type" content="website">\n'
-            f'<meta property="og:url" content="{canonical}">\n'
-            '<meta name="twitter:card" content="summary_large_image">\n'
-            f'<meta name="twitter:title" content="{html(title_tag)}">\n'
-            f'<meta name="twitter:description" content="{summary}">'
-        )
+    og_type = "article" if is_article else "website"
+    social_url = (
+        f'  <meta property="og:type" content="{og_type}">\n'
+        f'  <meta property="og:url" content="{canonical}">\n'
+        '  <meta name="twitter:card" content="summary_large_image">\n'
+        f'  <meta name="twitter:title" content="{html(title_tag)}">\n'
+        f'  <meta name="twitter:description" content="{summary}">'
+    )
+    if 'property="og:type"' in extra_head:
+        # Video/portfolio pages declare their own og:type; keep one only.
+        social_url = social_url.replace(
+            f'  <meta property="og:type" content="{og_type}">\n', "")
     return f'''<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -605,10 +603,10 @@ def home(posts, catalog, series):
     recent = [post for post in posts[1:] if post.path not in featured][:7]
     content = f'''
   {discovery.home_intro()}
+  {portfolio.home_work()}
   <section class="publication-feature" aria-label="最新文章">
     {home_story(feature, feature.display_cover, lead=True)}
   </section>
-  {portfolio.home_work()}
   <nav class="publication-topics" aria-label="主要分类">{paths}<a class="topics-index" href="/categories/">全部分类 →</a></nav>
   {popular_section(posts)}
   {routes}
@@ -774,7 +772,6 @@ def article(post, older, newer, series_position=None, follow_up=None):
         <div class="entry-meta"><span class="post-author">{author}</span><time itemprop="datePublished" datetime="{html(post.published)}">{html(post.day)}</time>
           <span class="post-category" hidden>{original_categories}</span>
           <span class="read-time">{reading_time(post)}</span>
-          {public_counter("reads", "累计阅读", post.path)}
           <a href="#comments" data-jump-comments>评论</a>{position_link(series_position)}</div>
         <nav class="article-path" aria-label="文章分类"><a href="/categories/">分类</a> <span aria-hidden="true">/</span> {trail}</nav>
       </div>
@@ -1082,7 +1079,8 @@ def main():
         + f'<div class="post-body">{about_body}</div>'
         '<nav class="profile-links" aria-label="继续浏览"><a href="/categories/">浏览分类 ↗</a>'
         '<a href="/lab/">工具与课程 ↗</a><a href="/videos/">视频讲解目录 ↗</a><a href="/atom.xml">订阅 RSS ↗</a></nav>'
-        '<section class="profile-contact" aria-labelledby="contact-title"><h2 id="contact-title">联系听白</h2>'
+        + portfolio.skills_section()
+        + '<section class="profile-contact" aria-labelledby="contact-title"><h2 id="contact-title">联系听白</h2>'
         '<p>邮箱：<a href="mailto:490336534@qq.com">490336534@qq.com</a> · <a href="https://github.com/zx490336534">GitHub</a></p></section>'
         '<p class="analytics-notice">本站使用 Umami 统计公开页面访问和常用入口点击。统计字段为页面路径、标题、来源站点和入口。'
         '浏览器的不跟踪或全局隐私信号会关闭统计。</p></section>'
@@ -1108,6 +1106,7 @@ def main():
     tool_page = tool_page.replace('<div id="root"></div>', discovery.tool_intro() + '\n  <div id="root"></div>', 1)
     if tool_page != original_tool:
         tool.write_text(tool_page)
+    write("/llms.txt", discovery.llms_txt(posts, SITE))
     print(f"已生成 {len(posts)} 篇文章及首页、归档、分类、搜索和 RSS。")
 
 

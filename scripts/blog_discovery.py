@@ -97,10 +97,15 @@ def watch_path(slug):
 
 
 def author_metadata(site, name=AUTHOR_NAME):
-    author = {"@type": "Person", "name": name}
     if name in (AUTHOR_NAME, *AUTHOR_ALIASES):
-        author.update({"@id": site + AUTHOR_PATH + "#tingbai", "url": site + AUTHOR_PATH})
-    return author
+        # One canonical entity across bylines: 听白, with aliases declared
+        # so search/AI engines merge zx钟 and 听白 instead of splitting them.
+        return {"@type": "Person", "name": AUTHOR_NAME,
+                "alternateName": list(AUTHOR_ALIASES),
+                "@id": site + AUTHOR_PATH + "#tingbai",
+                "url": site + AUTHOR_PATH,
+                "homeLocation": {"@type": "Place", "name": "杭州"}}
+    return {"@type": "Person", "name": name}
 
 
 def home_metadata(site, name):
@@ -119,6 +124,7 @@ def article_metadata(post, site):
         "url": site + post.path,
         "mainEntityOfPage": {"@type": "WebPage", "@id": site + post.path},
         "author": author_metadata(site, post.author),
+        "publisher": author_metadata(site),
         "isPartOf": {"@id": site + "/#website"},
     }
     if post.published:
@@ -128,6 +134,7 @@ def article_metadata(post, site):
             pass
         else:
             article["datePublished"] = post.published
+            article["dateModified"] = post.published
     if post.display_cover:
         article["image"] = site + post.display_cover
     crumbs = [("分类", "/categories/")]
@@ -150,7 +157,8 @@ def home_intro():
     return f"""<section class="publication-intro" aria-labelledby="publication-title">
       <h1 id="publication-title">AI Agent 评测与测试开发实践</h1>
       <p>我是听白，关注 AI 应用开发、Agent 评测与研发效能。这里有开源工具、可复跑案例和工程设计笔记。</p>
-      <div class="intro-links"><a href="/series/agent-development/">Agent 开发与评测专题 →</a><a href="/about/">关于听白</a></div>
+      <p class="intro-note">现居杭州，也开放 Agent 评测与测试开发方向的交流与机会。</p>
+      <div class="intro-links"><a href="/about/#selected-work">代表作品 →</a><a href="/series/agent-development/">Agent 开发与评测专题</a><a href="/about/">关于听白</a></div>
     </section>"""
 
 
@@ -428,3 +436,40 @@ def video_sitemap(posts, site):
         ]:
             ET.SubElement(node, f"{{{VIDEO_SITEMAP_NS}}}{key}").text = value
     return sitemap_xml(root)
+
+
+def llms_txt(posts, site):
+    """Machine-readable site summary for AI search/answer engines."""
+    lines = [
+        "# 测试游记",
+        "",
+        "> 听白的技术博客。用可复现案例讲解 AI Agent 评测、测试开发和自动化实践，"
+        "提供实战文章、系列教程及测试用例脑图工具。",
+        "",
+        "作者：听白（zx钟），测试开发工程师，现居杭州，关注 AI 应用开发、Agent 评测与研发效能。",
+        "站点语言：简体中文。内容以软件测试、质量工程、AI Agent 工程实践为主，文章多附可复现的实验与代码。",
+        "",
+        "## 主要栏目",
+        "",
+        f"- [首页]({site}/): 最新文章与代表作品",
+        f"- [关于听白]({site}/about/): 作者介绍、代表作品与验证方式",
+        f"- [归档]({site}/archives/): 全部文章列表",
+        f"- [分类]({site}/categories/): 按主题浏览",
+        f"- [系列]({site}/series/): 系列教程",
+        f"- [视频]({site}/videos/): 文章视频讲解",
+        f"- [工具与课程]({site}/lab/): 在线工具与课程",
+        "",
+        "## 近期文章",
+        "",
+    ]
+    lines += [f"- [{post.display_title}]({site}{post.path})" for post in posts[:15]]
+    lines += [
+        "",
+        "## 订阅与索引",
+        "",
+        f"- [Atom 订阅]({site}/atom.xml)",
+        f"- [站点地图]({site}/sitemap.xml)",
+        f"- [视频站点地图]({site}/sitemap-videos.xml)",
+        "",
+    ]
+    return "\n".join(lines)
