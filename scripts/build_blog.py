@@ -357,6 +357,15 @@ def shell(title, path, content, description=DESCRIPTION, extra_head="", *, canon
         if path == "/" else ""
     )
     main_class = "" if is_article else ' class="wrap"'
+    social_url = f'  <meta property="og:url" content="{canonical}">'
+    if path == "/":
+        social_url = (
+            '  <meta property="og:type" content="website">\n'
+            f'<meta property="og:url" content="{canonical}">\n'
+            '<meta name="twitter:card" content="summary_large_image">\n'
+            f'<meta name="twitter:title" content="{html(title_tag)}">\n'
+            f'<meta name="twitter:description" content="{summary}">'
+        )
     return f'''<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -367,7 +376,7 @@ def shell(title, path, content, description=DESCRIPTION, extra_head="", *, canon
   <meta name="description" content="{summary}">
   <meta property="og:title" content="{html(title_tag)}">
   <meta property="og:description" content="{summary}">
-  <meta property="og:url" content="{canonical}">
+{social_url}
   <link rel="canonical" href="{canonical}">{robots}
   <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
   <link rel="icon" href="/images/avatar.jpeg">
@@ -972,14 +981,14 @@ def indexes(posts, catalog):
     atom_ns = "http://www.w3.org/2005/Atom"
     feed = ET.Element("feed", xmlns=atom_ns)
     ET.SubElement(feed, "title").text = NAME
-    ET.SubElement(feed, "id").text = "http://zx490336534.github.io/"
+    ET.SubElement(feed, "id").text = SITE + "/"
     ET.SubElement(feed, "link", href=SITE + "/")
     ET.SubElement(feed, "link", href=SITE + "/atom.xml", rel="self")
     ET.SubElement(feed, "updated").text = timestamp(posts[0])
     ET.SubElement(ET.SubElement(feed, "author"), "name").text = "听白"
     for post in posts[:20]:
         entry = ET.SubElement(feed, "entry")
-        ET.SubElement(entry, "id").text = ("http://zx490336534.github.io" if not post.path.startswith("/article/wechat-") else SITE) + post.path
+        ET.SubElement(entry, "id").text = SITE + post.path
         ET.SubElement(entry, "title").text = post.display_title
         ET.SubElement(entry, "link", href=SITE + post.path)
         ET.SubElement(entry, "updated").text = timestamp(post)

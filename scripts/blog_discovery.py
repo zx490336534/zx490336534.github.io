@@ -54,6 +54,8 @@ EVIDENCE = {
 # Dates are the exact created_at values of the named public GitHub Release assets,
 # not the post's publication date, release tag date, or site rebuild time.
 WATCH = {
+    "wechat-d0e0128e614f40": None,
+    "wechat-d6c316f1669a4d": None,
     "wechat-8c23c5f61eb892": None,
     "wechat-adf302cb713be8": None,
     "wechat-415eec7fd14f87": None,
@@ -358,6 +360,31 @@ VIDEO_SITEMAP_NS = "http://www.google.com/schemas/sitemap-video/1.1"
 SITEMAP_PATH = "/sitemap.xml"
 VIDEO_SITEMAP_PATH = "/sitemap-videos.xml"
 
+# Preserve editorial dates already in the public sitemap.
+# Video deployment does not update an article date.
+EDITORIAL_LASTMOD = {
+    "/article/agent-ui-testing.html": "2026-11-25",
+    "/article/ai-visual-assertions-ui-testing.html": "2026-11-25",
+    "/article/codex-obsidian-wiki.html": "2026-11-25",
+    "/article/freehand-agent-harness.html": "2026-12-11",
+    "/article/kitaru-agent-replay-regression.html": "2026-11-25",
+    "/article/llm-judge-empty-output.html": "2026-11-25",
+    "/article/mcp-gateway-name-collision.html": "2026-11-25",
+    "/article/pi-agent-four-tools.html": "2026-11-25",
+    "/article/promptfoo-agent-regression.html": "2026-11-25",
+    "/article/skill-regression-testing.html": "2026-12-10",
+    "/article/temporal-agent-recovery.html": "2026-11-25",
+    "/article/text-fragment-report-links.html": "2026-11-25",
+    "/article/traffic-replay-diff-report.html": "2026-11-25",
+    "/article/wechat-285cca9b54720c.html": "2026-09-16",
+    "/article/wechat-5781bfe8c2b9dd.html": "2026-08-13",
+    "/article/wechat-78bf2bb96e8740.html": "2026-08-14",
+    "/article/wechat-8c84f5ed0590a0.html": "2026-08-21",
+    "/article/wechat-a8994137dd879e.html": "2026-10-13",
+    "/article/wechat-d41d5dcfd90fdd.html": "2026-10-16",
+    "/article/wechat-ec5fd2ccd70dc8.html": "2026-08-31",
+}
+
 
 def sitemap_xml(root):
     ET.indent(root)
@@ -375,6 +402,8 @@ def sitemap(posts, series, site, catalog, course_paths, playlists):
     for path in sorted(paths):
         url = ET.SubElement(root, "url")
         ET.SubElement(url, "loc").text = site + path
+        if path in EDITORIAL_LASTMOD:
+            ET.SubElement(url, "lastmod").text = EDITORIAL_LASTMOD[path]
     return sitemap_xml(root)
 
 

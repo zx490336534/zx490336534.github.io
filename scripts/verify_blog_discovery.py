@@ -5,6 +5,7 @@
 """Verify the generated discovery contract and optionally compare protected content."""
 import argparse
 from collections import Counter, defaultdict
+from datetime import date
 import json
 from pathlib import Path
 import subprocess
@@ -13,7 +14,7 @@ import xml.etree.ElementTree as ET
 
 from bs4 import BeautifulSoup
 from blog_discovery import (
-    AUTHOR_ALIASES, AUTHOR_NAME, AUTHOR_PATH, EVIDENCE, SERIES_PATH,
+    AUTHOR_ALIASES, AUTHOR_NAME, AUTHOR_PATH, EDITORIAL_LASTMOD, EVIDENCE, SERIES_PATH,
     SITEMAP_PATH, VIDEO_SITEMAP_PATH, WATCH, caption_cues, watch_path,
 )
 from blog_geo import HARD_RISK, SENSITIVE_LINE, SENSITIVE_TOPIC, compact, fragments, safe
@@ -78,7 +79,21 @@ def main():
     videos = ET.parse(target(VIDEO_SITEMAP_PATH))
     web_urls = sitemap.findall("map:url", NS)
     video_urls = videos.findall("map:url", NS)
-    assert all(len(entry) == 1 and entry[0].tag == f"{{{NS['map']}}}loc" for entry in web_urls)
+    sitemap_tag = f"{{{NS['map']}}}"
+    seen_dates = {}
+    for entry in web_urls:
+        loc = entry.findtext("map:loc", namespaces=NS)
+        assert loc and entry[0].tag == sitemap_tag + "loc"
+        path = urlsplit(loc).path
+        expected = EDITORIAL_LASTMOD.get(path)
+        assert [child.tag for child in entry] == [sitemap_tag + "loc"] + (
+            [sitemap_tag + "lastmod"] if expected else []
+        ), path
+        if expected:
+            observed = entry.findtext("map:lastmod", namespaces=NS)
+            assert observed == expected == date.fromisoformat(observed).isoformat(), path
+            seen_dates[path] = observed
+    assert seen_dates == EDITORIAL_LASTMOD
     assert len(video_urls) == len(WATCH)
     assert {entry.findtext("map:loc", namespaces=NS) for entry in video_urls} == {
         SITE + watch_path(slug) for slug in WATCH
