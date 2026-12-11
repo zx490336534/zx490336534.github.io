@@ -157,7 +157,7 @@ def home_intro():
     return f"""<section class="publication-intro" aria-labelledby="publication-title">
       <h1 id="publication-title">AI Agent 评测与测试开发实践</h1>
       <p>我是听白，关注 AI 应用开发、Agent 评测与研发效能。这里有开源工具、可复跑案例和工程设计笔记。</p>
-      <p class="intro-note">现居杭州，也开放 Agent 评测与测试开发方向的交流与机会。</p>
+      <p class="intro-note">现居杭州。</p>
       <div class="intro-links"><a href="/about/#selected-work">代表作品 →</a><a href="/series/agent-development/">Agent 开发与评测专题</a><a href="/about/">关于听白</a></div>
     </section>"""
 
