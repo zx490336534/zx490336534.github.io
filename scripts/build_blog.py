@@ -652,6 +652,7 @@ def read_article_videos(posts):
             if value is not None and (value != f"/videos/{folder}/{asset_stem}.{suffix}"
                                       or not (ROOT / value.lstrip("/")).is_file()):
                 raise ValueError(f"缺少视频{kind}资源：{path}")
+        discovery.editorial_source_url(entry, stem)
         by_path[path].video = entry
 
 

@@ -54,6 +54,7 @@ EVIDENCE = {
 # Dates are the exact created_at values of the named public GitHub Release assets,
 # not the post's publication date, release tag date, or site rebuild time.
 WATCH = {
+    "wechat-c3f9108fe68cbb": None,
     "wechat-dcecea936432d2": None,
     "wechat-848fb141f8c985": None,
     "fa4fb010": None,
@@ -256,6 +257,19 @@ def verified_watch(post):
     return fallback
 
 
+def editorial_source_url(media, slug):
+    # A source download must be the specific editable companion of the hosted video.
+    if "editable_source" not in media:
+        return ""
+    prefix = r"https://github\.com/zx490336534/zx490336534\.github\.io/releases/download/article-videos-remaster-[0-9]{8}-[0-9]{4}/"
+    src, actual = media.get("src"), media["editable_source"]
+    video_name = slug + "-xiaoxiao.mp4"
+    if (not isinstance(src, str) or not re.fullmatch(prefix + re.escape(video_name), src)
+            or actual != src[:-len(video_name)] + slug + "-source.tar.gz"):
+        raise ValueError(f"可编辑源码必须来自同一经过验证的视频批次：{slug}")
+    return actual
+
+
 def video_watch(post, root, site):
     slug = Path(post.path).stem
     published, description, chapters = verified_watch(post)
@@ -292,6 +306,8 @@ def video_watch(post, root, site):
         "url": site + path,
         "hasPart": clips,
     }
+    source_url = editorial_source_url(media, slug)
+    source_link = f' · <a href="{escape(source_url)}">下载可编辑源码</a>' if source_url else ""
     body = f"""<article class="watch-page">
       <header><p class="article-path"><a href="/videos/">视频讲解目录</a></p><h1>{escape(post.display_title)}：视频讲解</h1></header>
       <video controls playsinline preload="metadata" width="1280" height="720" poster="{escape(media["poster"])}"
@@ -299,7 +315,7 @@ def video_watch(post, root, site):
         <source src="{escape(media["src"])}" type="video/mp4">
         <track kind="captions" srclang="zh-CN" label="简体中文" src="{escape(media["captions"])}">
       </video>
-      <p>{escape(description)} <a href="{post.path}">查看图文原文 →</a> · <a href="{escape(media["src"])}">下载视频</a></p>
+      <p>{escape(description)} <a href="{post.path}">查看图文原文 →</a> · <a href="{escape(media["src"])}">下载视频</a>{source_link}</p>
       <nav aria-label="视频章节"><h2>视频章节</h2><ol>{''.join(nav)}</ol></nav>
       <div class="watch-transcript" aria-labelledby="transcript-title"><h2 id="transcript-title">文字稿</h2>
         {''.join(sections)}
