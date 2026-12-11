@@ -132,7 +132,10 @@ function sizeSearchViewport() {
 }
 window.visualViewport?.addEventListener('resize', sizeSearchViewport);
 
-document.querySelectorAll('[data-open-search]').forEach(button => button.addEventListener('click', openSearch));
+document.querySelectorAll('[data-open-search]').forEach(button => {
+  button.hidden = false;
+  button.addEventListener('click', openSearch);
+});
 document.addEventListener('keydown', event => {
   if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'k' || event.isComposing) return;
   event.preventDefault();

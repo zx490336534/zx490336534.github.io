@@ -14,6 +14,12 @@ async function main() {
         value: async value => { window.copiedExample = value; },
       });
     });
+    await page.goto(base.href);
+    await page.locator('.search-trigger').click();
+    await page.locator('#article-search').fill('Skill');
+    await page.locator('#search-results a[href="/article/skill-regression-testing.html"]').click();
+    await page.locator('.editorial-evidence dd a').first().click();
+    assert.ok(await page.locator('.post-body :target').count());
     await page.goto(new URL('/article/wechat-b60d807fd0df46.html', base).href);
     const panel = page.locator('.code-panel').filter({ hasText: '__radd__' }).first();
     await panel.getByRole('button', { name: '复制代码' }).click();

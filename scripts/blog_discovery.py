@@ -19,6 +19,18 @@ SERIES_PATH = "/series/agent-development/"
 
 # A short decision aid alongside the original article, never inside .post-body.
 EVIDENCE = {
+    "skill-regression-testing": (
+        "改了 Skill，怎么判断有没有退步？", "固定输入和评分规则，在新会话里重跑失败案例和过去能做对的任务，逐项比较结果。",
+        "比较 Skill 版本时保持模型一致。换模型时，固定 Skill，单独检查原来通过、现在失败的用例。",
+        "以周报为例，原始材料写的是「修复已提交，等待验收」。如果输出把进度写成「已解决」，即使总分上升，这项也应判为回归。文中的五条留出用例用于定版检查。",
+        ("把-写得还行-拆成几个能回答的问题", "改完再跑一遍-也可以删掉一条规则再跑", "模型换了-旧-Skill-也得跑一遍"),
+    ),
+    "freehand-agent-harness": (
+        "简化 Agent 框架一定能提高得分吗？", "结果取决于模型和任务。比较框架时，要让同一模型做同一批任务，同时记录得分和成本。",
+        "以下是原文引用的 Freehand 论文实验。它比较了特定模型与框架组合，不能据此推断自己的任务也会提分。",
+        "论文对三种前沿模型做了 11 组对照，Freehand 平均高 5.1 个百分点。换到 Terminal-Bench 4 的三种较弱模型，原厂框架反而高出 5.1 到 6.7 个百分点。",
+        ("马具轻了-得分为什么也上去了", "参考资料"),
+    ),
     "promptfoo-agent-regression": (
         "Agent 状态回归该断言什么？", "断言排队状态与产物字段的约束，不能只检查回复里有没有「排队」。",
         "被测应用有可重复准备的排队状态，且响应结构是明确的业务契约。",
@@ -137,7 +149,7 @@ def author_metadata(site, name=AUTHOR_NAME):
 def home_metadata(site, name):
     return json_ld({
         "@type": "WebSite", "@id": site + "/#website", "name": name, "url": site + "/",
-        "inLanguage": "zh-CN", "publisher": author_metadata(site),
+        "inLanguage": "zh-CN", "publisher": author_metadata(site), "description": HOME_SUMMARY,
     })
 
 
@@ -160,7 +172,8 @@ def article_metadata(post, site):
             pass
         else:
             article["datePublished"] = post.published
-            article["dateModified"] = post.published
+            if modified := EDITORIAL_LASTMOD.get(post.path):
+                article["dateModified"] = post.published if modified == post.day else modified
     if post.display_cover:
         article["image"] = site + post.display_cover
     crumbs = [("分类", "/categories/")]
@@ -181,10 +194,11 @@ def article_metadata(post, site):
 
 def home_intro():
     return f"""<section class="publication-intro" aria-labelledby="publication-title">
+      <a class="author-link" href="/about/"><img src="/images/avatar-144.webp" width="54" height="54" alt="">
+        <strong>听白</strong><span>测试开发工程师，现居杭州</span></a>
       <h1 id="publication-title">AI Agent 评测与测试开发实践</h1>
-      <p>我是听白，关注 AI 应用开发、Agent 评测与研发效能。这里有开源工具、可复跑案例和工程设计笔记。</p>
-      <p class="intro-note">现居杭州。</p>
-      <div class="intro-links"><a href="/about/#selected-work">代表作品 →</a><a href="/series/agent-development/">Agent 开发与评测专题</a><a href="/about/">关于听白</a></div>
+      <p>我把测试中遇到的坑写成能复跑的案例，记录怎么发现问题、验证修复。</p>
+      <a class="intro-link" href="/series/agent-development/#case-reads">从一条 Agent 回归用例开始 <span aria-hidden="true">→</span></a>
     </section>"""
 
 
@@ -204,6 +218,8 @@ def series_evidence():
     </ol>
     <h3>按你遇到的问题选案例</h3>
     <ul>
+      <li><a href="/article/skill-regression-testing.html#evidence-title">改完 Skill，怎么查旧任务有没有退步？</a> 用一份周报检查「待验收」有没有被写成「已解决」。</li>
+      <li><a href="/article/freehand-agent-harness.html#evidence-title">精简 Agent 框架，哪些模型反而会掉分？</a> 对照 Freehand 论文里的两组结果。</li>
       <li><a href="/article/promptfoo-agent-regression.html#evidence-title">用 Promptfoo 测「排队中却说已完成」</a>：固定样本先验证断言，再把同一条规则接到本地模拟接口。 <a href="/videos/watch/promptfoo-agent-regression/">看排队状态的断言演示 ↗</a></li>
       <li><a href="/article/kitaru-agent-replay-regression.html#evidence-title">用 Kitaru 回放「声称只转人工，实际尝试退款」</a>：对照工具轨迹，检查面向用户的回复有没有掩盖不该发生的动作。</li>
       <li><a href="/article/llm-judge-empty-output.html#evidence-title">用正反样本核对 AI 裁判的评分</a>：把空输出单列，避免把运行失败混进评分一致率。 <a href="/videos/watch/llm-judge-empty-output/">看空输出如何改变一致率 ↗</a></li>
@@ -222,17 +238,24 @@ def evidence_card(post):
     labels = dict(post.toc)
     links = " · ".join(f'<a href="#{quote(anchor, safe="")}">{escape(labels[anchor])}</a>'
                        for anchor in item[4])
+    updated = EDITORIAL_LASTMOD.get(post.path)
+    revision = f'<small>速读更新于 <time datetime="{updated}">{updated}</time></small>' if updated and updated > post.day else ""
     return (f'<section class="editorial-evidence" aria-labelledby="evidence-title"><h2 id="evidence-title">{title}</h2>'
             f'<dl><dt>结论</dt><dd>{conclusion}</dd><dt>适用条件</dt><dd>{scope}</dd>'
             f'<dt>可复核的证据</dt><dd>{proof}<br>{links}</dd></dl>'
-            f'<p><a href="{SERIES_PATH}#case-reads">继续看 Agent 评测案例 →</a></p></section>')
+            f'<p><a href="{SERIES_PATH}#case-reads">继续看 Agent 评测案例 →</a>{revision}</p></section>')
 
 
-def tool_metadata(site):
+def tool_metadata(site, image):
     url = site + TOOL_PATH
+    data = json_ld({"@type": "WebApplication", "url": url, "name": "AI 测试用例生成器与脑图编辑器",
+                    "inLanguage": "zh-CN", "description": TOOL_SUMMARY, "image": site + image})
     return (f'<title>{TOOL_TITLE}</title>\n  <meta name="description" content="{TOOL_SUMMARY}">\n'
             f'  <link rel="canonical" href="{url}">\n  <meta property="og:title" content="{TOOL_TITLE}">\n'
-            f'  <meta property="og:description" content="{TOOL_SUMMARY}">\n  <meta property="og:url" content="{url}">')
+            f'  <meta property="og:description" content="{TOOL_SUMMARY}">\n  <meta property="og:url" content="{url}">\n'
+            f'  <meta property="og:type" content="website">\n  <meta property="og:image" content="{site}{image}">\n'
+            f'  <meta name="twitter:card" content="summary_large_image">\n  <meta name="twitter:image" content="{site}{image}">\n'
+            f'  {data}')
 
 
 def tool_intro():
@@ -361,9 +384,7 @@ def video_watch(post, root, site):
         {''.join(sections)}
       </div>
     </article>"""
-    head = (f'<meta property="og:type" content="video.other">\n'
-            f'<meta property="og:image" content="{site}{escape(media["poster"])}">\n'
-            '<script src="/js/video-chapters.js" defer></script>\n' + json_ld(video))
+    head = '<script src="/js/video-chapters.js" defer></script>\n' + json_ld(video)
     return path, body, description, head
 
 
@@ -398,16 +419,17 @@ VIDEO_SITEMAP_PATH = "/sitemap-videos.xml"
 # Preserve editorial dates already in the public sitemap.
 # Video deployment does not update an article date.
 EDITORIAL_LASTMOD = {
+    SERIES_PATH: "2026-12-12",
     "/article/agent-ui-testing.html": "2026-11-25",
     "/article/ai-visual-assertions-ui-testing.html": "2026-11-25",
     "/article/codex-obsidian-wiki.html": "2026-11-25",
-    "/article/freehand-agent-harness.html": "2026-12-11",
+    "/article/freehand-agent-harness.html": "2026-12-12",
     "/article/kitaru-agent-replay-regression.html": "2026-11-25",
     "/article/llm-judge-empty-output.html": "2026-11-25",
     "/article/mcp-gateway-name-collision.html": "2026-11-25",
     "/article/pi-agent-four-tools.html": "2026-11-25",
     "/article/promptfoo-agent-regression.html": "2026-11-25",
-    "/article/skill-regression-testing.html": "2026-12-10",
+    "/article/skill-regression-testing.html": "2026-12-12",
     "/article/temporal-agent-recovery.html": "2026-11-25",
     "/article/text-fragment-report-links.html": "2026-11-25",
     "/article/traffic-replay-diff-report.html": "2026-11-25",
@@ -484,6 +506,11 @@ def llms_txt(posts, site):
         f"- [系列]({site}/series/): 系列教程",
         f"- [视频]({site}/videos/): 文章视频讲解",
         f"- [工具与课程]({site}/lab/): 在线工具与课程",
+        "",
+        "## Agent 评测案例",
+        "",
+        f"- [从一条回归用例开始]({site}{SERIES_PATH}#case-reads)",
+        *(f"- [{item[0]}]({site}/article/{slug}.html#evidence-title)" for slug, item in EVIDENCE.items()),
         "",
         "## 近期文章",
         "",

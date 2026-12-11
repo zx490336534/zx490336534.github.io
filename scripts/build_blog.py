@@ -329,9 +329,8 @@ def update_resource_head_tags():
             file.write_text(updated)
 
 
-def shell(title, path, content, description=DESCRIPTION, extra_head="", *, canonical_path=None, noindex=False):
+def shell(title, path, content, description=DESCRIPTION, extra_head="", *, canonical_path=None, noindex=False, image=""):
     is_article = path.startswith("/article/")
-    style_version = "topic-discovery-20261127" if is_article else "code-fold-20261126"
     title_tag = discovery.HOME_TITLE if path == "/" else f"{title} · {NAME}"
     nav = [
         ("首页", "/"), ("归档", "/archives/"), ("分类", "/categories/"),
@@ -347,23 +346,17 @@ def shell(title, path, content, description=DESCRIPTION, extra_head="", *, canon
     canonical = html(SITE + (canonical_path or path))
     robots = '\n  <meta name="robots" content="noindex,follow">' if noindex else ""
     summary = excerpt(description, 180)
-    # Public traffic counters were removed: low absolute numbers hurt
-    # credibility with first-time readers and interviewers.
-    counts = ""
-    footer_stats = ""
     main_class = "" if is_article else ' class="wrap"'
-    og_type = "article" if is_article else "website"
-    social_url = (
-        f'  <meta property="og:type" content="{og_type}">\n'
-        f'  <meta property="og:url" content="{canonical}">\n'
-        '  <meta name="twitter:card" content="summary_large_image">\n'
-        f'  <meta name="twitter:title" content="{html(title_tag)}">\n'
-        f'  <meta name="twitter:description" content="{summary}">'
-    )
-    if 'property="og:type"' in extra_head:
-        # Video/portfolio pages declare their own og:type; keep one only.
-        social_url = social_url.replace(
-            f'  <meta property="og:type" content="{og_type}">\n', "")
+    og_type = "article" if is_article else "video.other" if path.startswith("/videos/watch/") else "website"
+    # Use the author's portrait for pages without their own illustration.
+    card = "summary_large_image" if image else "summary"
+    picture = html(SITE + (image or "/images/avatar.jpeg"))
+    if not noindex and 'application/ld+json' not in extra_head:
+        kind = "LearningResource" if path.startswith("/teaching-") and not path.endswith("index.html") else "CollectionPage"
+        extra_head += discovery.json_ld({
+            "@type": kind, "name": title, "url": SITE + (canonical_path or path),
+            "description": description, "inLanguage": "zh-CN", "isPartOf": {"@id": SITE + "/#website"},
+        })
     return f'''<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -374,14 +367,22 @@ def shell(title, path, content, description=DESCRIPTION, extra_head="", *, canon
   <meta name="description" content="{summary}">
   <meta property="og:title" content="{html(title_tag)}">
   <meta property="og:description" content="{summary}">
-{social_url}
+  <meta property="og:type" content="{og_type}">
+  <meta property="og:site_name" content="{NAME}">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:url" content="{canonical}">
+  <meta property="og:image" content="{picture}">
+  <meta name="twitter:card" content="{card}">
+  <meta name="twitter:title" content="{html(title_tag)}">
+  <meta name="twitter:description" content="{summary}">
+  <meta name="twitter:image" content="{picture}">
   <link rel="canonical" href="{canonical}">{robots}
   <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
-  <link rel="icon" href="/images/avatar.jpeg">
+  <link rel="icon" href="/images/trail.svg" type="image/svg+xml">
   <script src="/js/appearance.js"></script>
-  <link rel="stylesheet" href="/css/blog.css?v={style_version}">
-  <script src="/js/blog.js?v=code-fold-20261126" defer></script>
-  {analytics_script()}{counts}
+  <link rel="stylesheet" href="/css/blog.css?v=20261212">
+  <script src="/js/blog.js?v=20261212" defer></script>
+  {analytics_script()}
   {extra_head}
 </head>
 <body>
@@ -397,7 +398,7 @@ def shell(title, path, content, description=DESCRIPTION, extra_head="", *, canon
           <option value="light">外观 · 浅色</option>
           <option value="dark">外观 · 深色</option>
         </select>
-        <button type="button" data-open-search class="search-trigger">搜索 <kbd>⌘/Ctrl K</kbd></button>
+        <button type="button" data-open-search class="search-trigger" hidden>搜索 <kbd>⌘/Ctrl K</kbd></button>
       </div>
     </div>
   </header>
@@ -409,7 +410,7 @@ def shell(title, path, content, description=DESCRIPTION, extra_head="", *, canon
     </nav>
     <nav class="footer-contact" aria-label="联系方式">
       <a href="mailto:490336534@qq.com">490336534@qq.com</a><a href="https://github.com/zx490336534">GitHub</a>
-    </nav>{footer_stats}
+    </nav>
   </footer>
   <dialog id="search-dialog" aria-labelledby="search-title">
     <div class="search-heading"><h2 id="search-title">搜索文章</h2><form method="dialog"><button>关闭</button></form></div>
@@ -526,11 +527,20 @@ def resource_cards():
     ) + "</div>"
 
 
+def headline(title):
+    # Keep short Chinese clauses together without changing the searchable title.
+    parts = re.split(r"(?<=[，：])(?=\S)", title)
+    if len(parts) == 1:
+        return html(title)
+    return "".join(f'<span class="phrase">{html(part)}</span>' if len(part) <= 12 else html(part)
+                   for part in parts)
+
+
 def home_story(post, picture, lead=False):
     heading = "h2" if lead else "h3"
     priority = 'fetchpriority="high"' if lead else 'loading="lazy"'
-    sizes = ("(max-width: 760px) calc(100vw - 2rem), (max-width: 1256px) 52vw, 624px" if lead
-             else "(max-width: 760px) 94vw, (max-width: 1160px) 29vw, 345px")
+    sizes = ("(max-width: 900px) calc(100vw - 2rem), (max-width: 1256px) 62vw, 760px" if lead
+             else "(max-width: 760px) 46vw, (max-width: 1050px) 30vw, 285px")
     attrs = portfolio.cover_attributes(picture, ROOT, sizes) if picture else ""
     image = (
         f'<div class="front-media"><img src="{html(picture)}" alt=""{attrs} decoding="async" {priority}></div>'
@@ -548,7 +558,7 @@ def home_story(post, picture, lead=False):
         {image}
         <div class="front-copy">
           <div class="front-meta">{label}{date_label(post)}</div>
-          <{heading}>{html(post.display_title)}</{heading}>
+          <{heading}>{headline(post.display_title)}</{heading}>
           <p>{excerpt(post.description, 150)}</p>
           {action}
         </div>
@@ -602,15 +612,17 @@ def home(posts, catalog, series):
     featured = {post.path for post, _ in photos}
     recent = [post for post in posts[1:] if post.path not in featured][:7]
     content = f'''
-  {discovery.home_intro()}
-  {portfolio.home_work()}
-  <section class="publication-feature" aria-label="最新文章">
-    {home_story(feature, feature.display_cover, lead=True)}
-  </section>
+  <div class="front-page">
+    {discovery.home_intro()}
+    <section class="publication-feature" aria-label="最新文章">
+      {home_story(feature, feature.display_cover, lead=True)}
+    </section>
+    {portfolio.home_work()}
+  </div>
   <nav class="publication-topics" aria-label="主要分类">{paths}<a class="topics-index" href="/categories/">全部分类 →</a></nav>
-  {popular_section(posts)}
-  {routes}
   {illustrated}
+  {routes}
+  {popular_section(posts)}
   <section class="section" aria-labelledby="recent-title">
     <header class="section-title"><h2 id="recent-title">近期文章</h2><a href="/archives/">全部文章 ↗</a></header>
     {post_rows(recent)}
@@ -619,7 +631,7 @@ def home(posts, catalog, series):
     <header class="section-title"><h2 id="tools-title">工具与课程</h2><a href="/lab/">前往工具页 ↗</a></header>
     {resource_cards()}
   </section>'''
-    return shell(NAME, "/", content, discovery.HOME_SUMMARY, discovery.home_metadata(SITE, NAME))
+    return shell(NAME, "/", content, discovery.HOME_SUMMARY, discovery.home_metadata(SITE, NAME), image=feature.display_cover)
 
 
 def reading_time(post):
@@ -731,7 +743,6 @@ def article(post, older, newer, series_position=None, follow_up=None):
     cover_image = ""
     if post.display_cover:
         cover_meta += '\n<meta name="robots" content="max-image-preview:large">'
-        cover_meta += f'\n<meta property="og:image" content="{html(SITE + post.display_cover)}">'
         cover_attrs = portfolio.cover_attributes(post.display_cover, ROOT, "(max-width: 760px) clamp(4.8rem, 24vw, 8rem), min(30vw, 22rem)")
         cover_image = (
             f'<figure class="article-cover"><img src="{html(post.display_cover)}" alt=""{cover_attrs} decoding="async"></figure>'
@@ -768,7 +779,7 @@ def article(post, older, newer, series_position=None, follow_up=None):
     <header class="article-header">
       {cover_image}
       <div class="wrap article-heading">
-        <h1 class="post-title"{topic_title}>{html(post.display_title)}</h1>
+        <h1 class="post-title"{topic_title}>{headline(post.display_title)}</h1>
         <div class="entry-meta"><span class="post-author">{author}</span><time itemprop="datePublished" datetime="{html(post.published)}">{html(post.day)}</time>
           <span class="post-category" hidden>{original_categories}</span>
           <span class="read-time">{reading_time(post)}</span>
@@ -795,12 +806,20 @@ def article(post, older, newer, series_position=None, follow_up=None):
         '<script src="/js/comments.js?v=4" defer></script>\n'
         + discovery.article_metadata(post, SITE)
     )
-    return shell(post.display_title, post.path, content, post.description, head)
+    return shell(post.display_title, post.path, content, post.description, head, image=post.display_cover)
 
 
 def listing(title, path, posts, pagination="", intro="", *, canonical_path=None, noindex=False):
-    return shell(title, path, f'<section class="listing"><h1>{html(title)}</h1>{intro}{post_rows(posts)}{pagination}</section>',
-                 canonical_path=canonical_path, noindex=noindex or (not posts and "/page/" in path))
+    label = title
+    if path.startswith(("/tags/", "/categories/")):
+        label = ("标签" if path.startswith("/tags/") else "专栏") + "「" + title + "」"
+        if "/page/" in path:
+            label += f" · 第 {path.rstrip('/').split('/')[-1]} 页"
+    sample = "、".join(f"《{post.title}》" for post in posts[:2])
+    summary = f"{label}，本页收录 {len(posts)} 篇文章。" + (f"可从{sample}读起。" if sample else "")
+    return shell(label, path, f'<section class="listing"><h1>{html(title)}</h1>{intro}{post_rows(posts)}{pagination}</section>',
+                 summary, canonical_path=canonical_path, noindex=noindex or not posts,
+                 image=posts[0].display_cover if posts else "")
 
 
 def path_for(file):
@@ -872,7 +891,8 @@ def category_indexes(posts, catalog):
     for node in catalog.walk():
         summary, metadata = discovery.category_metadata(node, SITE)
         write(node.url, shell(node.name, node.url, browser_page(catalog, node, post_rows, history),
-                              summary, metadata, noindex=not node.members or node.key == "unclassified"))
+                              summary, metadata, noindex=not node.members or node.key == "unclassified",
+                              image=node.members[0].display_cover if node.members else ""))
 
 
 def tag_indexes(posts):
@@ -891,7 +911,7 @@ def tag_indexes(posts):
             '<label class="tag-search" hidden>筛选标签<input type="search" data-tag-filter placeholder="例如 Python 或 MCP"></label>'
             '<p data-tag-status role="status"></p>'
             f'<ul class="taxonomy">{"".join(common)}</ul>{more}</section>')
-    write("/tags/", shell("标签", "/tags/", body))
+    write("/tags/", shell("文章标签", "/tags/", body, f"按 {len(current)} 个标签筛选技术文章，查找 Python、Playwright、MCP 等主题的实践记录。"))
 
 
 def archive_period(path, title, members, intro):
@@ -919,7 +939,7 @@ def archive(posts):
                f'<p>{len(posts)} 篇文章</p></div><a href="/categories/">按分类浏览 ↗</a></header>'
                f'<nav class="archive-nav" aria-label="按年份浏览">{years}</nav>{entries}</section>')
     write("/archives/", shell("文章归档", "/archives/", content,
-                             "按年份和月份查看测试游记的技术文章，回看自动化测试、AI 工程和开发实践。"))
+                             "按年份和月份查看测试游记的技术文章，回看自动化测试、AI 工程和开发实践。", image=posts[0].display_cover))
     archives_dir = ROOT / "archives"
     for file in archives_dir.glob("[0-9][0-9][0-9][0-9]/index.html"):
         by_year.setdefault(file.parent.name, [])
@@ -1024,7 +1044,7 @@ def main():
             post.numbered_title = f"{record.title} · {chapter_title(post, number)}"
     write("/", home(posts, catalog, series))
     write("/series/", shell("系列阅读", "/series/", catalog_page(series, lambda post: thumbnail(post, "series")),
-                           "按测试开发、AI 工程、研发工具和学习笔记浏览测试游记的系列教程，选择适合自己的阅读顺序。"))
+                           "按测试开发、AI 工程、研发工具和学习笔记浏览测试游记的系列教程，选择适合自己的阅读顺序。", image=series[0].chapters[0].display_cover))
     for record in series:
         is_eval_hub = record.url == discovery.SERIES_PATH
         case_guide = discovery.series_evidence() if is_eval_hub else ""
@@ -1036,7 +1056,7 @@ def main():
             record, SITE, summary=discovery.AGENT_EVAL_SERIES_SUMMARY if is_eval_hub else None,
         )
         title = discovery.AGENT_EVAL_SERIES_TITLE if is_eval_hub else record.title
-        write(record.url, shell(title, record.url, series_content, summary, markup))
+        write(record.url, shell(title, record.url, series_content, summary, markup, image=record.chapters[0].display_cover))
     follow_ups = read_next.build(posts, positions)
     for i, post in enumerate(posts):
         older = posts[i + 1] if i + 1 < len(posts) else None
@@ -1046,13 +1066,13 @@ def main():
     for post in posts:
         if Path(post.path).stem in discovery.WATCH:
             path, content, description, head = discovery.video_watch(post, ROOT, SITE)
-            write(path, shell(post.display_title + "｜视频讲解", path, content, description, head))
+            write(path, shell(post.display_title + "｜视频讲解", path, content, description, head, image=post.video["poster"]))
     playlists, memberships = video_series.make_playlists(posts, series, positions)
-    content, description, markup = video_series.library(posts, playlists, memberships, SITE)
-    write("/videos/", shell("视频系列", "/videos/", content, description, markup))
+    content, description, markup, cover = video_series.library(posts, playlists, memberships, SITE)
+    write("/videos/", shell("视频系列", "/videos/", content, description, markup, image=cover))
     for playlist in playlists:
         content, description, markup = video_series.player(playlist, SITE)
-        write(playlist.path, shell(playlist.title + "｜视频系列", playlist.path, content, description, markup))
+        write(playlist.path, shell(playlist.title + "｜视频系列", playlist.path, content, description, markup, image=playlist.episodes[0].video["poster"]))
     write(discovery.SITEMAP_PATH, discovery.sitemap(posts, series, SITE, catalog, public_course_paths(), playlists))
     write(discovery.VIDEO_SITEMAP_PATH, discovery.video_sitemap(posts, SITE))
     lab = (
@@ -1061,7 +1081,7 @@ def main():
         '</header>' + resource_cards() + '</section>'
     )
     write("/lab/", shell("工具与课程", "/lab/", lab,
-                         "使用测试用例生成与脑图编辑工具、需求共审演示，或按学习地图阅读 AI 应用全栈与测试评测课程。"))
+                         "使用测试用例生成与脑图编辑工具、需求共审演示，或按学习地图阅读 AI 应用全栈与测试评测课程。", image=portfolio.PROFILE_SHARE_IMAGE))
     about = BeautifulSoup((ROOT / "about/index.html").read_text(), "lxml").select_one(".post-body")
     assert about is not None
     about_body = about.decode_contents().strip()
@@ -1072,7 +1092,7 @@ def main():
         )
     profile = (
         f'<section class="listing profile" id="tingbai"><header class="page-heading"><div><h1>听白的公开作品</h1><p>{portfolio.PROFILE_FOCUS}</p></div>'
-        '<img class="profile-avatar" src="/images/avatar.jpeg" alt="" width="72" height="72"></header>'
+        '<img class="profile-avatar" src="/images/avatar-144.webp" alt="" width="72" height="72"></header>'
         '<div class="profile-links work-profile-links"><a href="#selected-work">看代表作品 ↓</a>'
         '<a href="mailto:490336534@qq.com">邮件联系</a><a href="https://github.com/zx490336534">GitHub ↗</a></div>'
         + portfolio.work_cards(ROOT)
@@ -1085,10 +1105,10 @@ def main():
         '<p class="analytics-notice">本站使用 Umami 统计公开页面访问和常用入口点击。统计字段为页面路径、标题、来源站点和入口。'
         '浏览器的不跟踪或全局隐私信号会关闭统计。</p></section>'
     )
-    write("/about/", shell("听白的公开作品", "/about/", profile, portfolio.PROFILE_SUMMARY, portfolio.profile_metadata(SITE, ROOT)))
+    write("/about/", shell("听白的公开作品", "/about/", profile, portfolio.PROFILE_SUMMARY, portfolio.profile_metadata(SITE, ROOT), image=portfolio.PROFILE_SHARE_IMAGE))
     missing = ('<section class="listing missing-page"><header class="page-heading"><h1>找不到页面</h1></header>'
                '<div class="profile-links"><a href="/archives/">浏览文章归档 ↗</a><a href="/lab/">工具与新版课程 ↗</a><a href="/">返回首页 ↗</a>'
-               '<button type="button" data-open-search>搜索文章</button></div></section>')
+               '<button type="button" data-open-search hidden>搜索文章</button></div></section>')
     write("/404.html", shell("找不到页面", "/404.html", missing, noindex=True))
     build_courses(shell)
     update_resource_head_tags()
@@ -1098,7 +1118,7 @@ def main():
     stripped_tool = re.sub(r'<!-- seo-meta:start -->.*?<!-- seo-meta:end -->', '<title></title>',
                            original_tool, count=1, flags=re.S)
     tool_page, title_count = re.subn(r'<title>[^<]*</title>',
-                                   lambda _: '<!-- seo-meta:start -->\n  ' + discovery.tool_metadata(SITE) + '\n  <!-- seo-meta:end -->',
+                                   lambda _: '<!-- seo-meta:start -->\n  ' + discovery.tool_metadata(SITE, portfolio.PROFILE_SHARE_IMAGE) + '\n  <!-- seo-meta:end -->',
                                    stripped_tool, count=1, flags=re.I)
     assert title_count == 1 and '<div id="root"></div>' in tool_page, "工具入口结构变更，需复核 SEO 页面"
     tool_page = re.sub(r'<!-- tool-guide:start -->.*?<!-- tool-guide:end -->\s*|'

@@ -39,7 +39,7 @@ def home_work():
     links = "".join(f'<li><a href="/about/#{slug}"><strong>{escape(title)}</strong><span>{escape(kind)}</span></a></li>'
                     for slug, kind, title, *_ in SELECTED_WORK)
     return ('<section class="home-work" aria-labelledby="home-work-title">'
-            '<header><h2 id="home-work-title">代表作品</h2><a href="/about/#selected-work">作品与验证方式 →</a></header>'
+            '<header><h2 id="home-work-title">代表作品</h2><a href="/about/#selected-work">查看全部作品</a></header>'
             f'<ul>{links}</ul></section>')
 
 
@@ -115,9 +115,9 @@ def profile_metadata(site, root):
                     "description": PROFILE_SUMMARY, "mainEntity": {**author_metadata(site),
                     "alternateName": list(AUTHOR_ALIASES),
                     "sameAs": "https://github.com/zx490336534"}})
-    meta = {"og:type": "website"}
+    meta = {}
     if (root / PROFILE_SHARE_IMAGE.lstrip("/")).is_file():
-        meta.update({"og:image": site + PROFILE_SHARE_IMAGE, "og:image:type": "image/jpeg",
+        meta.update({"og:image:type": "image/jpeg",
                      "og:image:width": "1586", "og:image:height": "992",
                      "og:image:alt": PROFILE_SHARE_ALT})
     return "\n".join([*(f'<meta property="{prop}" content="{escape(value)}">'
@@ -125,7 +125,7 @@ def profile_metadata(site, root):
 
 @lru_cache(maxsize=None)
 def dimensions(path, root):
-    if not path.startswith("/images/article-covers/") or not path.endswith(".webp"):
+    if not path.startswith(("/images/article-covers/", "/images/blog-media/")) or not path.endswith(".webp"):
         return None
     with (root / path.lstrip("/")).open("rb") as handle:
         b = handle.read(32)
@@ -179,7 +179,11 @@ def series_metadata(series, site, *, summary=None):
     summary = summary if summary is not None else f"{series.description} {len(series.chapters)} 篇，适合{series.audience}。"
     data = json_ld(
         {"@type": "CollectionPage", "name": series.title, "description": summary,
-         "url": site + path, "inLanguage": "zh-CN"},
+         "url": site + path, "inLanguage": "zh-CN",
+         "mainEntity": {"@type": "ItemList", "numberOfItems": len(series.chapters),
+                        "itemListElement": [{"@type": "ListItem", "position": i, "name": post.title,
+                                             "url": site + post.path}
+                                            for i, post in enumerate(series.chapters, 1)]}},
         {"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "首页", "item": site + "/"},
             {"@type": "ListItem", "position": 2, "name": "系列阅读", "item": site + "/series/"},

@@ -5,27 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>Agent Skills 制作与分发 · 第 04 篇｜通过 MCP 分发 Claude Skills · 测试游记</title>
-  <meta name="description" content="原理 架构流程图 架构概览 本项目基于 MCP Python SDK 构建，将技能目录动态暴露为 MCP 服务。核心设计思路是： 1. 服务启动时扫描 skills_data/ 目录下的所有子目录 2. 为每个分类创建独立的 MCP 端点 （如 /common-mcp 、 /bim-mcp ） 3. 每个 MCP 提供三个工具 ：列表查询">
+  <meta name="description" content="Claude Skills 如何通过 MCP 分发？结合架构流程图梳理技能提供方与使用方的职责。">
   <meta property="og:title" content="Agent Skills 制作与分发 · 第 04 篇｜通过 MCP 分发 Claude Skills · 测试游记">
-  <meta property="og:description" content="原理 架构流程图 架构概览 本项目基于 MCP Python SDK 构建，将技能目录动态暴露为 MCP 服务。核心设计思路是： 1. 服务启动时扫描 skills_data/ 目录下的所有子目录 2. 为每个分类创建独立的 MCP 端点 （如 /common-mcp 、 /bim-mcp ） 3. 每个 MCP 提供三个工具 ：列表查询">
+  <meta property="og:description" content="Claude Skills 如何通过 MCP 分发？结合架构流程图梳理技能提供方与使用方的职责。">
   <meta property="og:type" content="article">
+  <meta property="og:site_name" content="测试游记">
+  <meta property="og:locale" content="zh_CN">
   <meta property="og:url" content="https://www.zhongxin.website/article/wechat-93a1a69a0ff89b.html">
+  <meta property="og:image" content="https://www.zhongxin.website/images/article-covers/wechat-93a1a69a0ff89b.webp">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Agent Skills 制作与分发 · 第 04 篇｜通过 MCP 分发 Claude Skills · 测试游记">
-  <meta name="twitter:description" content="原理 架构流程图 架构概览 本项目基于 MCP Python SDK 构建，将技能目录动态暴露为 MCP 服务。核心设计思路是： 1. 服务启动时扫描 skills_data/ 目录下的所有子目录 2. 为每个分类创建独立的 MCP 端点 （如 /common-mcp 、 /bim-mcp ） 3. 每个 MCP 提供三个工具 ：列表查询">
+  <meta name="twitter:description" content="Claude Skills 如何通过 MCP 分发？结合架构流程图梳理技能提供方与使用方的职责。">
+  <meta name="twitter:image" content="https://www.zhongxin.website/images/article-covers/wechat-93a1a69a0ff89b.webp">
   <link rel="canonical" href="https://www.zhongxin.website/article/wechat-93a1a69a0ff89b.html">
   <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
-  <link rel="icon" href="/images/avatar.jpeg">
+  <link rel="icon" href="/images/trail.svg" type="image/svg+xml">
   <script src="/js/appearance.js"></script>
-  <link rel="stylesheet" href="/css/blog.css?v=topic-discovery-20261127">
-  <script src="/js/blog.js?v=code-fold-20261126" defer></script>
+  <link rel="stylesheet" href="/css/blog.css?v=20261212">
+  <script src="/js/blog.js?v=20261212" defer></script>
   <script id="site-analytics" src="/js/site-analytics.js" data-website-id="1b24a540-f89e-43de-bf0f-d783133d4a28" defer></script>
 
 <meta name="robots" content="max-image-preview:large">
-<meta property="og:image" content="https://www.zhongxin.website/images/article-covers/wechat-93a1a69a0ff89b.webp">
 <meta name="giscus:backlink" content="https://www.zhongxin.website/article/wechat-93a1a69a0ff89b.html">
 <script src="/js/comments.js?v=4" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"Agent Skills 制作与分发 · 第 04 篇｜通过 MCP 分发 Claude Skills","description":"原理 架构流程图 架构概览 本项目基于 MCP Python SDK 构建，将技能目录动态暴露为 MCP 服务。核心设计思路是： 1. 服务启动时扫描 skills_data/ 目录下的所有子目录 2. 为每个分类创建独立的 MCP 端点 （如 /common-mcp 、 /bim-mcp ） 3. 每个 MCP 提供三个工具 ：列表查询","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/wechat-93a1a69a0ff89b.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/wechat-93a1a69a0ff89b.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"datePublished":"2026-03-05T17:03:28+08:00","dateModified":"2026-03-05T17:03:28+08:00","image":"https://www.zhongxin.website/images/article-covers/wechat-93a1a69a0ff89b.webp","articleSection":["AI 工程","MCP 与 Skills","Skills 与提示词"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"AI 工程","item":"https://www.zhongxin.website/categories/ai/"},{"@type":"ListItem","position":3,"name":"MCP 与 Skills","item":"https://www.zhongxin.website/categories/ai/mcp/"},{"@type":"ListItem","position":4,"name":"Skills 与提示词","item":"https://www.zhongxin.website/categories/ai/mcp/skills/"},{"@type":"ListItem","position":5,"name":"Agent Skills 制作与分发 · 第 04 篇｜通过 MCP 分发 Claude Skills","item":"https://www.zhongxin.website/article/wechat-93a1a69a0ff89b.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"Agent Skills 制作与分发 · 第 04 篇｜通过 MCP 分发 Claude Skills","description":"Claude Skills 如何通过 MCP 分发？结合架构流程图梳理技能提供方与使用方的职责。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/wechat-93a1a69a0ff89b.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/wechat-93a1a69a0ff89b.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"datePublished":"2026-03-05T17:03:28+08:00","image":"https://www.zhongxin.website/images/article-covers/wechat-93a1a69a0ff89b.webp","articleSection":["AI 工程","MCP 与 Skills","Skills 与提示词"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"AI 工程","item":"https://www.zhongxin.website/categories/ai/"},{"@type":"ListItem","position":3,"name":"MCP 与 Skills","item":"https://www.zhongxin.website/categories/ai/mcp/"},{"@type":"ListItem","position":4,"name":"Skills 与提示词","item":"https://www.zhongxin.website/categories/ai/mcp/skills/"},{"@type":"ListItem","position":5,"name":"Agent Skills 制作与分发 · 第 04 篇｜通过 MCP 分发 Claude Skills","item":"https://www.zhongxin.website/article/wechat-93a1a69a0ff89b.html"}]}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
@@ -40,7 +43,7 @@
           <option value="light">外观 · 浅色</option>
           <option value="dark">外观 · 深色</option>
         </select>
-        <button type="button" data-open-search class="search-trigger">搜索 <kbd>⌘/Ctrl K</kbd></button>
+        <button type="button" data-open-search class="search-trigger" hidden>搜索 <kbd>⌘/Ctrl K</kbd></button>
       </div>
     </div>
   </header>

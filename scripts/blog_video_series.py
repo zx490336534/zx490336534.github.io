@@ -6,6 +6,7 @@ from pathlib import Path
 
 from blog_discovery import WATCH, json_ld, watch_path
 from blog_series import CATALOG_SECTIONS
+from blog_portfolio import cover_attributes
 
 HEAD = ('<link rel="stylesheet" href="/css/video-series.css?v=2">\n'
         '<script src="/js/video-series.js?v=3" defer></script>')
@@ -91,7 +92,9 @@ def fallback(post):
 def image(post, hero=False):
     src = post.display_cover or post.video["poster"]
     attrs = 'fetchpriority="high"' if hero else 'loading="lazy"'
-    return f'<img src="{h(src)}" alt="" width="640" height="360" decoding="async" {attrs}>'
+    sizes = "(max-width: 760px) 90vw, min(44vw, 540px)" if hero else "(max-width: 760px) 90vw, min(32vw, 384px)"
+    dimensions = cover_attributes(src, Path(__file__).resolve().parents[1], sizes) or ' width="640" height="360"'
+    return f'<img src="{h(src)}" alt=""{dimensions} decoding="async" {attrs}>'
 
 
 PLAY_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5.6v12.8l10-6.4z" fill="currentColor"/></svg>'
@@ -163,7 +166,7 @@ def library(posts, playlists, memberships, site):
         <ul>{"".join(rows)}</ul></details>
       <section class="vc-standalone" aria-labelledby="vc-transcript"><h2 id="vc-transcript">带分章文字稿的独立视频</h2>
         <ul>{transcripts}</ul></section>
-    </section>""", description, HEAD + data
+    </section>""", description, HEAD + data, first.display_cover or first.video["poster"]
 
 
 def player(playlist, site):

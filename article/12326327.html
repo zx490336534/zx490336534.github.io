@@ -9,23 +9,26 @@
   <meta property="og:title" content="Git 与 GitLab 协作 · 第 09 篇｜理解 Git 远程仓库的本地、HTTP 与 SSH 协议 · 测试游记">
   <meta property="og:description" content="Git基础知识(九)一个远程仓库通常只是一个裸仓库： 一个没有当前工作目录的仓库。 简单的说，裸仓库就是你工程目录内的 .git 子目录内容，不包含其他资料。 协议 本地协议 HTTP协议 SSH协议 Git协议">
   <meta property="og:type" content="article">
+  <meta property="og:site_name" content="测试游记">
+  <meta property="og:locale" content="zh_CN">
   <meta property="og:url" content="https://www.zhongxin.website/article/12326327.html">
+  <meta property="og:image" content="https://www.zhongxin.website/images/article-covers/12326327.webp">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Git 与 GitLab 协作 · 第 09 篇｜理解 Git 远程仓库的本地、HTTP 与 SSH 协议 · 测试游记">
   <meta name="twitter:description" content="Git基础知识(九)一个远程仓库通常只是一个裸仓库： 一个没有当前工作目录的仓库。 简单的说，裸仓库就是你工程目录内的 .git 子目录内容，不包含其他资料。 协议 本地协议 HTTP协议 SSH协议 Git协议">
+  <meta name="twitter:image" content="https://www.zhongxin.website/images/article-covers/12326327.webp">
   <link rel="canonical" href="https://www.zhongxin.website/article/12326327.html">
   <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
-  <link rel="icon" href="/images/avatar.jpeg">
+  <link rel="icon" href="/images/trail.svg" type="image/svg+xml">
   <script src="/js/appearance.js"></script>
-  <link rel="stylesheet" href="/css/blog.css?v=topic-discovery-20261127">
-  <script src="/js/blog.js?v=code-fold-20261126" defer></script>
+  <link rel="stylesheet" href="/css/blog.css?v=20261212">
+  <script src="/js/blog.js?v=20261212" defer></script>
   <script id="site-analytics" src="/js/site-analytics.js" data-website-id="1b24a540-f89e-43de-bf0f-d783133d4a28" defer></script>
 
 <meta name="robots" content="max-image-preview:large">
-<meta property="og:image" content="https://www.zhongxin.website/images/article-covers/12326327.webp">
 <meta name="giscus:backlink" content="https://www.zhongxin.website/article/12326327.html">
 <script src="/js/comments.js?v=4" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"Git 与 GitLab 协作 · 第 09 篇｜理解 Git 远程仓库的本地、HTTP 与 SSH 协议","description":"Git基础知识(九)一个远程仓库通常只是一个裸仓库： 一个没有当前工作目录的仓库。 简单的说，裸仓库就是你工程目录内的 .git 子目录内容，不包含其他资料。 协议 本地协议 HTTP协议 SSH协议 Git协议","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/12326327.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/12326327.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"datePublished":"2020-06-21T08:43:00+08:00","dateModified":"2020-06-21T08:43:00+08:00","image":"https://www.zhongxin.website/images/article-covers/12326327.webp","articleSection":["工程工具","Git 与代码协作"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"工程工具","item":"https://www.zhongxin.website/categories/engineering/"},{"@type":"ListItem","position":3,"name":"Git 与代码协作","item":"https://www.zhongxin.website/categories/engineering/git/"},{"@type":"ListItem","position":4,"name":"Git 与 GitLab 协作 · 第 09 篇｜理解 Git 远程仓库的本地、HTTP 与 SSH 协议","item":"https://www.zhongxin.website/article/12326327.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"Git 与 GitLab 协作 · 第 09 篇｜理解 Git 远程仓库的本地、HTTP 与 SSH 协议","description":"Git基础知识(九)一个远程仓库通常只是一个裸仓库： 一个没有当前工作目录的仓库。 简单的说，裸仓库就是你工程目录内的 .git 子目录内容，不包含其他资料。 协议 本地协议 HTTP协议 SSH协议 Git协议","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/12326327.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/12326327.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"datePublished":"2020-06-21T08:43:00+08:00","image":"https://www.zhongxin.website/images/article-covers/12326327.webp","articleSection":["工程工具","Git 与代码协作"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"工程工具","item":"https://www.zhongxin.website/categories/engineering/"},{"@type":"ListItem","position":3,"name":"Git 与代码协作","item":"https://www.zhongxin.website/categories/engineering/git/"},{"@type":"ListItem","position":4,"name":"Git 与 GitLab 协作 · 第 09 篇｜理解 Git 远程仓库的本地、HTTP 与 SSH 协议","item":"https://www.zhongxin.website/article/12326327.html"}]}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
@@ -40,7 +43,7 @@
           <option value="light">外观 · 浅色</option>
           <option value="dark">外观 · 深色</option>
         </select>
-        <button type="button" data-open-search class="search-trigger">搜索 <kbd>⌘/Ctrl K</kbd></button>
+        <button type="button" data-open-search class="search-trigger" hidden>搜索 <kbd>⌘/Ctrl K</kbd></button>
       </div>
     </div>
   </header>

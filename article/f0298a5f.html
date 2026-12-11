@@ -5,27 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>Git 与 GitLab 协作 · 第 03 篇｜创建远程仓库并与本地同步 · 测试游记</title>
-  <meta name="description" content="Git基础知识(三)远程仓库为了能进行项目协作，所以我们需要将仓库托管在一个公共的地方。远程仓库是指托管在因特网或其他网络中的你的项目的版本库。 一般从Github上克隆下来的仓库，我们的权限是只读:能下载，能在本地修改，但是无法上传更改。 当然也可以同时维护好几个远程仓库。 为了学习远程仓库，我们前往最大的同性交友平台Github创建一个学习使用的仓库">
+  <meta name="description" content="在 GitHub 上建立远程仓库并关联本地项目，梳理本地提交与远程同步之间的关系。">
   <meta property="og:title" content="Git 与 GitLab 协作 · 第 03 篇｜创建远程仓库并与本地同步 · 测试游记">
-  <meta property="og:description" content="Git基础知识(三)远程仓库为了能进行项目协作，所以我们需要将仓库托管在一个公共的地方。远程仓库是指托管在因特网或其他网络中的你的项目的版本库。 一般从Github上克隆下来的仓库，我们的权限是只读:能下载，能在本地修改，但是无法上传更改。 当然也可以同时维护好几个远程仓库。 为了学习远程仓库，我们前往最大的同性交友平台Github创建一个学习使用的仓库">
+  <meta property="og:description" content="在 GitHub 上建立远程仓库并关联本地项目，梳理本地提交与远程同步之间的关系。">
   <meta property="og:type" content="article">
+  <meta property="og:site_name" content="测试游记">
+  <meta property="og:locale" content="zh_CN">
   <meta property="og:url" content="https://www.zhongxin.website/article/f0298a5f.html">
+  <meta property="og:image" content="https://www.zhongxin.website/images/article-covers/f0298a5f.webp">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Git 与 GitLab 协作 · 第 03 篇｜创建远程仓库并与本地同步 · 测试游记">
-  <meta name="twitter:description" content="Git基础知识(三)远程仓库为了能进行项目协作，所以我们需要将仓库托管在一个公共的地方。远程仓库是指托管在因特网或其他网络中的你的项目的版本库。 一般从Github上克隆下来的仓库，我们的权限是只读:能下载，能在本地修改，但是无法上传更改。 当然也可以同时维护好几个远程仓库。 为了学习远程仓库，我们前往最大的同性交友平台Github创建一个学习使用的仓库">
+  <meta name="twitter:description" content="在 GitHub 上建立远程仓库并关联本地项目，梳理本地提交与远程同步之间的关系。">
+  <meta name="twitter:image" content="https://www.zhongxin.website/images/article-covers/f0298a5f.webp">
   <link rel="canonical" href="https://www.zhongxin.website/article/f0298a5f.html">
   <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
-  <link rel="icon" href="/images/avatar.jpeg">
+  <link rel="icon" href="/images/trail.svg" type="image/svg+xml">
   <script src="/js/appearance.js"></script>
-  <link rel="stylesheet" href="/css/blog.css?v=topic-discovery-20261127">
-  <script src="/js/blog.js?v=code-fold-20261126" defer></script>
+  <link rel="stylesheet" href="/css/blog.css?v=20261212">
+  <script src="/js/blog.js?v=20261212" defer></script>
   <script id="site-analytics" src="/js/site-analytics.js" data-website-id="1b24a540-f89e-43de-bf0f-d783133d4a28" defer></script>
 
 <meta name="robots" content="max-image-preview:large">
-<meta property="og:image" content="https://www.zhongxin.website/images/article-covers/f0298a5f.webp">
 <meta name="giscus:backlink" content="https://www.zhongxin.website/article/f0298a5f.html">
 <script src="/js/comments.js?v=4" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"Git 与 GitLab 协作 · 第 03 篇｜创建远程仓库并与本地同步","description":"Git基础知识(三)远程仓库为了能进行项目协作，所以我们需要将仓库托管在一个公共的地方。远程仓库是指托管在因特网或其他网络中的你的项目的版本库。 一般从Github上克隆下来的仓库，我们的权限是只读:能下载，能在本地修改，但是无法上传更改。 当然也可以同时维护好几个远程仓库。 为了学习远程仓库，我们前往最大的同性交友平台Github创建一个学习使用的仓库","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/f0298a5f.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/f0298a5f.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"datePublished":"2020-06-15T08:43:00+08:00","dateModified":"2020-06-15T08:43:00+08:00","image":"https://www.zhongxin.website/images/article-covers/f0298a5f.webp","articleSection":["工程工具","Git 与代码协作"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"工程工具","item":"https://www.zhongxin.website/categories/engineering/"},{"@type":"ListItem","position":3,"name":"Git 与代码协作","item":"https://www.zhongxin.website/categories/engineering/git/"},{"@type":"ListItem","position":4,"name":"Git 与 GitLab 协作 · 第 03 篇｜创建远程仓库并与本地同步","item":"https://www.zhongxin.website/article/f0298a5f.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"Git 与 GitLab 协作 · 第 03 篇｜创建远程仓库并与本地同步","description":"在 GitHub 上建立远程仓库并关联本地项目，梳理本地提交与远程同步之间的关系。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/f0298a5f.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/f0298a5f.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"datePublished":"2020-06-15T08:43:00+08:00","image":"https://www.zhongxin.website/images/article-covers/f0298a5f.webp","articleSection":["工程工具","Git 与代码协作"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"工程工具","item":"https://www.zhongxin.website/categories/engineering/"},{"@type":"ListItem","position":3,"name":"Git 与代码协作","item":"https://www.zhongxin.website/categories/engineering/git/"},{"@type":"ListItem","position":4,"name":"Git 与 GitLab 协作 · 第 03 篇｜创建远程仓库并与本地同步","item":"https://www.zhongxin.website/article/f0298a5f.html"}]}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
@@ -40,7 +43,7 @@
           <option value="light">外观 · 浅色</option>
           <option value="dark">外观 · 深色</option>
         </select>
-        <button type="button" data-open-search class="search-trigger">搜索 <kbd>⌘/Ctrl K</kbd></button>
+        <button type="button" data-open-search class="search-trigger" hidden>搜索 <kbd>⌘/Ctrl K</kbd></button>
       </div>
     </div>
   </header>

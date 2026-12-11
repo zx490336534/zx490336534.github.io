@@ -141,6 +141,14 @@ def main():
         assert len(markup.select("h1")) == 1, path
         assert len(markup.select('meta[name="description"][content]')) == 1, path
         assert markup.select_one('meta[name="description"]')["content"].strip(), path
+        assert len(markup.select('meta[property="og:type"]')) == 1, path
+        assert [tag["content"] for tag in markup.select('meta[property="og:url"]')] == [SITE + path], path
+        pictures = [tag["content"] for tag in markup.select('meta[property="og:image"]')]
+        assert len(pictures) == 1 and pictures[0].startswith(SITE + "/"), path
+        assert target(urlsplit(pictures[0]).path).is_file(), path
+        assert [tag["content"] for tag in markup.select('meta[name="twitter:image"]')] == pictures, path
+        data = json.loads(markup.select_one('script[type="application/ld+json"]').string)
+        assert data.get("@graph", [data])[0]["url"] == SITE + path, path
         if path in playlist_paths:
             queue = markup.select_one('main section.vp-queue[aria-labelledby="vp-episodes"]')
             assert queue and queue.select_one('h2#vp-episodes') and queue.select('a[data-player-episode]'), path
@@ -197,6 +205,10 @@ def main():
         assert posting["headline"] == headline and (
             author["name"] == byline_name
             or (author["name"] == AUTHOR_NAME and byline_name in author.get("alternateName", []))), path
+        assert posting["description"] == markup.select_one('meta[name="description"]')["content"], path
+        assert "http://" not in posting["description"] and "https://" not in posting["description"], path
+        assert posting["description"] != headline, path
+        assert posting.get("dateModified", "")[:10] == EDITORIAL_LASTMOD.get(path, ""), path
         assert posting["isPartOf"]["@id"] == SITE + "/#website", path
         if byline_name in (AUTHOR_NAME, *AUTHOR_ALIASES):
             assert author["url"] == SITE + AUTHOR_PATH and author["@id"] == SITE + AUTHOR_PATH + "#tingbai", path
@@ -280,6 +292,15 @@ def main():
             for panel in [*previous.select(".article-video > .video-transcript"), *transcripts]:
                 panel.decompose()
             assert str(previous.select_one(".article-video")) == str(markup.select_one(".article-video")), path
+            # Responsive variants may add size hints, while the original cover must stay identical.
+            old_cover = previous.select_one(".article-cover img")
+            if old_cover and not old_cover.has_attr("width"):
+                cover = markup.select_one(".article-cover img")
+                if size := dimensions(cover["src"], ROOT):
+                    assert (int(cover["width"]), int(cover["height"])) == size, path
+                    for attribute in ("width", "height", "srcset", "sizes"):
+                        if attribute not in old_cover.attrs:
+                            cover.attrs.pop(attribute, None)
             for selector in (".article-cover", "a.source-link", 'meta[property="og:image"]'):
                 assert str(previous.select_one(selector)) == str(markup.select_one(selector)), (path, selector)
 
@@ -312,8 +333,9 @@ def main():
         ], slug
 
     home = page("/")
+    assert home.select_one('meta[property="og:image"]')["content"] == SITE + home.select_one(".front-lead img")["src"]
     assert len(home.select("h1")) == 1 and all(word in home.title.string for word in ("测试游记", "AI Agent", "自动化"))
-    assert home.select_one(f'.publication-intro a[href="{SERIES_PATH}"]')
+    assert home.select_one(f'.publication-intro a[href="{SERIES_PATH}#case-reads"]')
     assert home.select_one(f'.publication-intro a[href="{AUTHOR_PATH}"]')
     website = json.loads(home.select_one('script[type="application/ld+json"]').string)["@graph"][0]
     assert website["@type"] == "WebSite" and website["@id"] == SITE + "/#website"
@@ -332,7 +354,8 @@ def main():
     assert len(tool.select('meta[name="description"]')) == 1
     if args.baseline:
         before = old_page(args.baseline, "/tools/test-cases/")
-        assert [s.string for s in before.select("script:not([src])")] == [s.string for s in tool.select("script:not([src])")]
+        executable = 'script:not([src]):not([type="application/ld+json"])'
+        assert [s.string for s in before.select(executable)] == [s.string for s in tool.select(executable)]
     must_email = "mailto:490336534@qq.com"
     for address in ("/", "/archives/", "/series/agent-development/", "/videos/", "/article/promptfoo-agent-regression.html"):
         footer = page(address).select_one("footer .footer-contact")
@@ -435,6 +458,10 @@ def main():
     for item in json.loads((ROOT / "scripts/series_catalog.json").read_text()):
         series_url = f"/series/{item['id']}/"
         series_pg = page(series_url)
+        listing = json.loads(series_pg.select_one('script[type="application/ld+json"]').string)["@graph"][0]["mainEntity"]
+        chapters = [SITE + a["href"] for a in series_pg.select(".series-chapter-link")]
+        assert listing["numberOfItems"] == len(chapters)
+        assert [item["url"] for item in listing["itemListElement"]] == chapters
         assert series_pg.select_one('.article-path a[href="/"]')
         assert series_pg.select_one(f'.article-path a[href="/series/#topic-{item["section"]}"]')
         video_link = series_pg.select_one('.series-start-links a[href^="/videos/#"]')
@@ -459,6 +486,16 @@ def main():
             right = clips[index + 1]["startOffset"] if index + 1 < len(clips) else total
             assert clip["startOffset"] < clip["endOffset"] == right <= total, (slug, clip)
         assert watch.select_one('meta[property="og:image"]')["content"] == v["thumbnailUrl"][0]
+    # Include legacy listings outside the sitemap. Deliberate /page/ aliases share a canonical.
+    titles, descriptions = {}, {}
+    for section in ("archives", "tags", "categories"):
+        for file in (ROOT / section).rglob("index.html"):
+            doc = BeautifulSoup(file.read_text().partition("</head>")[0], "lxml")
+            if doc.select_one('meta[name="robots"][content*="noindex"]'):
+                continue
+            for index, value in ((titles, doc.title.string), (descriptions, doc.select_one('meta[name="description"]')["content"])):
+                assert value and value not in index, (file, index.get(value))
+                index[value] = file
     verify_calendar_archive(calendar)
     verify_legacy_tag_pages()
     for i in range(2, (len(articles) + 9)//10 + 1):
@@ -474,7 +511,7 @@ def main():
     print(f"OK: {len(expected)} Xiaoxiao library entries; 25-series navigation; exact archive alias consolidation; footer contacts.")
     assert sum(guide_counts.values()) == len(articles)
     print("OK: cited article reading leads: " + ", ".join(f"{k}={v}" for k, v in sorted(guide_counts.items())))
-    print(f"OK: {len(paths)} canonical sitemap routes; {len(articles)} articles; 5 evidence cards; 3 complete watch transcripts.")
+    print(f"OK: {len(paths)} canonical sitemap routes; {len(articles)} articles; {len(EVIDENCE)} evidence cards; {len(WATCH)} complete watch transcripts.")
 
 
 if __name__ == "__main__":
