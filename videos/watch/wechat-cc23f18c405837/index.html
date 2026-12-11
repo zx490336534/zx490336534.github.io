@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>微信小程序自动化 · 第 05 篇｜用上下文管理器 Mock 小程序网络请求｜视频讲解 · 测试游记</title>
+  <meta name="description" content="运行真实 Minium Python API 和规则代码，在自制接口上比较：断言失败后若漏清请求规则，下一条仍返回替身 503；保证清理后，后端收到一次真实 HTTP 请求。不是微信开发者工具或真机录屏。">
+  <meta property="og:title" content="微信小程序自动化 · 第 05 篇｜用上下文管理器 Mock 小程序网络请求｜视频讲解 · 测试游记">
+  <meta property="og:description" content="运行真实 Minium Python API 和规则代码，在自制接口上比较：断言失败后若漏清请求规则，下一条仍返回替身 503；保证清理后，后端收到一次真实 HTTP 请求。不是微信开发者工具或真机录屏。">
+  <meta property="og:url" content="https://www.zhongxin.website/videos/watch/wechat-cc23f18c405837/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="微信小程序自动化 · 第 05 篇｜用上下文管理器 Mock 小程序网络请求｜视频讲解 · 测试游记">
+  <meta name="twitter:description" content="运行真实 Minium Python API 和规则代码，在自制接口上比较：断言失败后若漏清请求规则，下一条仍返回替身 503；保证清理后，后端收到一次真实 HTTP 请求。不是微信开发者工具或真机录屏。">
+  <link rel="canonical" href="https://www.zhongxin.website/videos/watch/wechat-cc23f18c405837/">
+  <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
+  <link rel="icon" href="/images/avatar.jpeg">
+  <script src="/js/appearance.js"></script>
+  <link rel="stylesheet" href="/css/blog.css?v=code-fold-20261126">
+  <script src="/js/blog.js?v=code-fold-20261126" defer></script>
+  <script id="site-analytics" src="/js/site-analytics.js" data-website-id="1b24a540-f89e-43de-bf0f-d783133d4a28" defer></script>
+  <meta property="og:type" content="video.other">
+<meta property="og:image" content="https://www.zhongxin.website/videos/article-posters/wechat-cc23f18c405837.webp">
+<script src="/js/video-chapters.js" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"VideoObject","name":"微信小程序自动化 · 第 05 篇｜用上下文管理器 Mock 小程序网络请求｜视频讲解","description":"运行真实 Minium Python API 和规则代码，在自制接口上比较：断言失败后若漏清请求规则，下一条仍返回替身 503；保证清理后，后端收到一次真实 HTTP 请求。不是微信开发者工具或真机录屏。","thumbnailUrl":["https://www.zhongxin.website/videos/article-posters/wechat-cc23f18c405837.webp"],"uploadDate":"2026-12-11","duration":"PT55S","contentUrl":"https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-remaster-20261211-0118/wechat-cc23f18c405837-xiaoxiao.mp4","inLanguage":"zh-CN","url":"https://www.zhongxin.website/videos/watch/wechat-cc23f18c405837/","hasPart":[{"@type":"Clip","name":"请求进了哪条路","startOffset":0.0,"endOffset":6.333,"url":"https://www.zhongxin.website/videos/watch/wechat-cc23f18c405837/?t=0.0"},{"@type":"Clip","name":"演示范围","startOffset":6.333,"endOffset":15.867,"url":"https://www.zhongxin.website/videos/watch/wechat-cc23f18c405837/?t=6.333"},{"@type":"Clip","name":"清理漏掉会怎样","startOffset":15.867,"endOffset":26.733,"url":"https://www.zhongxin.website/videos/watch/wechat-cc23f18c405837/?t=15.867"},{"@type":"Clip","name":"让退出时一定清理","startOffset":26.733,"endOffset":36.6,"url":"https://www.zhongxin.website/videos/watch/wechat-cc23f18c405837/?t=26.733"},{"@type":"Clip","name":"用后端记录复验","startOffset":36.6,"endOffset":45.633,"url":"https://www.zhongxin.website/videos/watch/wechat-cc23f18c405837/?t=36.6"},{"@type":"Clip","name":"弹窗也要恢复","startOffset":45.633,"endOffset":55,"url":"https://www.zhongxin.website/videos/watch/wechat-cc23f18c405837/?t=45.633"}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="wordmark" href="/">测试游记</a>
+      <nav aria-label="主导航"><a href="/">首页</a><a href="/archives/">归档</a><a href="/categories/">分类</a><a href="/series/">系列</a><a href="/videos/" aria-current="location">视频</a><a href="/lab/">工具与课程</a><a href="/about/">关于</a></nav>
+      <div class="masthead-actions">
+        <label class="visually-hidden" for="site-appearance">外观</label>
+        <select id="site-appearance" class="site-appearance" hidden>
+          <option value="system">外观 · 系统</option>
+          <option value="light">外观 · 浅色</option>
+          <option value="dark">外观 · 深色</option>
+        </select>
+        <button type="button" data-open-search class="search-trigger">搜索 <kbd>⌘/Ctrl K</kbd></button>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="wrap"><article class="watch-page">
+      <header><p class="article-path"><a href="/videos/">视频讲解目录</a></p><h1>微信小程序自动化 · 第 05 篇｜用上下文管理器 Mock 小程序网络请求：视频讲解</h1></header>
+      <video controls playsinline preload="metadata" width="1280" height="720" poster="/videos/article-posters/wechat-cc23f18c405837.webp"
+         aria-label="微信小程序自动化 · 第 05 篇｜用上下文管理器 Mock 小程序网络请求">
+        <source src="https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-remaster-20261211-0118/wechat-cc23f18c405837-xiaoxiao.mp4" type="video/mp4">
+        <track kind="captions" srclang="zh-CN" label="简体中文" src="/videos/article-captions/wechat-cc23f18c405837-xiaoxiao.vtt">
+      </video>
+      <p>运行真实 Minium Python API 和规则代码，在自制接口上比较：断言失败后若漏清请求规则，下一条仍返回替身 503；保证清理后，后端收到一次真实 HTTP 请求。不是微信开发者工具或真机录屏。 <a href="/article/wechat-cc23f18c405837.html">查看图文原文 →</a> · <a href="https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-remaster-20261211-0118/wechat-cc23f18c405837-xiaoxiao.mp4">下载视频</a> · <a href="https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-remaster-20261211-0118/wechat-cc23f18c405837-source.tar.gz">下载可编辑源码</a></p>
+      <nav aria-label="视频章节"><h2>视频章节</h2><ol><li><a href="?t=0.0" data-watch-offset="0.0">0:00 请求进了哪条路</a> <a href="#chapter-1" aria-label="阅读请求进了哪条路的文字稿">文字稿</a></li><li><a href="?t=6.333" data-watch-offset="6.333">0:06 演示范围</a> <a href="#chapter-2" aria-label="阅读演示范围的文字稿">文字稿</a></li><li><a href="?t=15.867" data-watch-offset="15.867">0:15 清理漏掉会怎样</a> <a href="#chapter-3" aria-label="阅读清理漏掉会怎样的文字稿">文字稿</a></li><li><a href="?t=26.733" data-watch-offset="26.733">0:26 让退出时一定清理</a> <a href="#chapter-4" aria-label="阅读让退出时一定清理的文字稿">文字稿</a></li><li><a href="?t=36.6" data-watch-offset="36.6">0:36 用后端记录复验</a> <a href="#chapter-5" aria-label="阅读用后端记录复验的文字稿">文字稿</a></li><li><a href="?t=45.633" data-watch-offset="45.633">0:45 弹窗也要恢复</a> <a href="#chapter-6" aria-label="阅读弹窗也要恢复的文字稿">文字稿</a></li></ol></nav>
+      <div class="watch-transcript" aria-labelledby="transcript-title"><h2 id="transcript-title">文字稿</h2>
+        <section id="chapter-1"><h3>0:00 请求进了哪条路</h3><p>请求没到服务器，为什么也回了五零三？先看这条请求走哪边。</p></section><section id="chapter-2"><h3>0:06 演示范围</h3><p>我们用一个本地教学样例。</p><p>这里跑的是 Minium 的规则代码，</p><p>接到自制的测试接口，不连微信开发者工具。</p></section><section id="chapter-3"><h3>0:15 清理漏掉会怎样</h3><p>第一条例故意断言失败。没清规则，下一条例还是五零三。</p><p>两次都是替身回的，后端收到的请求数还是零。</p></section><section id="chapter-4"><h3>0:26 让退出时一定清理</h3><p>修正只动一个地方。把恢复调用放到 with 的退出流程。</p><p>即使断言抛异常，也会先清掉替身规则。</p></section><section id="chapter-5"><h3>0:36 用后端记录复验</h3><p>原样再跑。前一条照样失败；下一条走到本地 HT</p><p>TP 服务，返回二零零，后端记了一次。</p></section><section id="chapter-6"><h3>0:45 弹窗也要恢复</h3><p>模拟弹窗也一样。测试内让它返回确认，用完就恢复。</p><p>别把上一个用例的答案留给下一个。</p></section>
+      </div>
+    </article></main>
+  <footer class="wrap footer">
+    <a class="footer-brand" href="/">测试游记<span>听白的技术博客</span></a>
+    <nav aria-label="页脚导航">
+      <a href="/archives/">文章归档</a><a href="/series/">系列阅读</a><a href="/tags/">标签</a><a href="/lab/">工具与课程</a><a href="/atom.xml">RSS</a>
+    </nav>
+    <nav class="footer-contact" aria-label="联系方式">
+      <a href="mailto:490336534@qq.com">490336534@qq.com</a><a href="https://github.com/zx490336534">GitHub</a>
+    </nav>
+  </footer>
+  <dialog id="search-dialog" aria-labelledby="search-title">
+    <div class="search-heading"><h2 id="search-title">搜索文章</h2><form method="dialog"><button>关闭</button></form></div>
+    <label class="visually-hidden" for="article-search">搜索标题、分类、标签或小节</label>
+    <input id="article-search" type="search" placeholder="搜标题、分类、标签或小节…" autocomplete="off" maxlength="100" autofocus>
+    <p id="search-status" role="status"></p>
+    <ol id="search-results"></ol>
+  </dialog>
+</body>
+</html>
