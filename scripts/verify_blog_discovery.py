@@ -191,9 +191,14 @@ def main():
         posting = data[0]
         byline = markup.select_one(".post-author")
         author = posting["author"]
-        assert posting["headline"] == headline and author["name"] == byline.get_text(strip=True), path
+        byline_name = byline.get_text(strip=True)
+        # Canonical entity is 听白; legacy bylines (zx钟) ride along as
+        # alternateName so engines merge them instead of splitting.
+        assert posting["headline"] == headline and (
+            author["name"] == byline_name
+            or (author["name"] == AUTHOR_NAME and byline_name in author.get("alternateName", []))), path
         assert posting["isPartOf"]["@id"] == SITE + "/#website", path
-        if author["name"] in (AUTHOR_NAME, *AUTHOR_ALIASES):
+        if byline_name in (AUTHOR_NAME, *AUTHOR_ALIASES):
             assert author["url"] == SITE + AUTHOR_PATH and author["@id"] == SITE + AUTHOR_PATH + "#tingbai", path
             assert byline.select_one('a[rel="author"]')["href"] == AUTHOR_PATH, path
         else:

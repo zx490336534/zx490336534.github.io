@@ -187,3 +187,19 @@ def series_metadata(series, site, *, summary=None):
         ]},
     )
     return summary, data
+
+
+SKILL_GROUPS = (
+    ("Agent 评测与回归", ("Promptfoo", "Kitaru 回放", "LLM 裁判评测", "工具轨迹断言", "MCP")),
+    ("测试开发", ("Python", "UI 自动化", "接口测试", "性能测试", "流量回放")),
+    ("AI 应用开发", ("TypeScript", "Next.js", "Temporal", "Codex 工作流")),
+)
+
+
+def skills_section():
+    groups = "".join(
+        f'<li><strong>{escape(name)}</strong><span>{" · ".join(escape(s) for s in skills)}</span></li>'
+        for name, skills in SKILL_GROUPS)
+    return ('<section class="profile-skills" aria-labelledby="skills-title">'
+            '<h2 id="skills-title">技能与工具</h2>'
+            f'<ul>{groups}</ul></section>')
