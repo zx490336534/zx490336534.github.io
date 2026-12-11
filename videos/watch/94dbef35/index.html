@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Python 测试开发进阶 · 第 45 篇｜用 Docker Compose 部署项目并了解 Swarm｜视频讲解 · 测试游记</title>
+  <meta name="description" content="用官方 Compose CLI 实测缺少端口值、值无效和配置正确三种结果，再核对服务依赖、入口和命名卷。片尾说明 Swarm 副本与数据恢复的区别，为动画示意，未运行容器或 Swarm 集群。">
+  <meta property="og:title" content="Python 测试开发进阶 · 第 45 篇｜用 Docker Compose 部署项目并了解 Swarm｜视频讲解 · 测试游记">
+  <meta property="og:description" content="用官方 Compose CLI 实测缺少端口值、值无效和配置正确三种结果，再核对服务依赖、入口和命名卷。片尾说明 Swarm 副本与数据恢复的区别，为动画示意，未运行容器或 Swarm 集群。">
+  <meta property="og:url" content="https://www.zhongxin.website/videos/watch/94dbef35/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Python 测试开发进阶 · 第 45 篇｜用 Docker Compose 部署项目并了解 Swarm｜视频讲解 · 测试游记">
+  <meta name="twitter:description" content="用官方 Compose CLI 实测缺少端口值、值无效和配置正确三种结果，再核对服务依赖、入口和命名卷。片尾说明 Swarm 副本与数据恢复的区别，为动画示意，未运行容器或 Swarm 集群。">
+  <link rel="canonical" href="https://www.zhongxin.website/videos/watch/94dbef35/">
+  <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
+  <link rel="icon" href="/images/avatar.jpeg">
+  <script src="/js/appearance.js"></script>
+  <link rel="stylesheet" href="/css/blog.css?v=code-fold-20261126">
+  <script src="/js/blog.js?v=code-fold-20261126" defer></script>
+  <script id="site-analytics" src="/js/site-analytics.js" data-website-id="1b24a540-f89e-43de-bf0f-d783133d4a28" defer></script>
+  <meta property="og:type" content="video.other">
+<meta property="og:image" content="https://www.zhongxin.website/videos/article-posters/94dbef35.webp">
+<script src="/js/video-chapters.js" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"VideoObject","name":"Python 测试开发进阶 · 第 45 篇｜用 Docker Compose 部署项目并了解 Swarm｜视频讲解","description":"用官方 Compose CLI 实测缺少端口值、值无效和配置正确三种结果，再核对服务依赖、入口和命名卷。片尾说明 Swarm 副本与数据恢复的区别，为动画示意，未运行容器或 Swarm 集群。","thumbnailUrl":["https://www.zhongxin.website/videos/article-posters/94dbef35.webp"],"uploadDate":"2026-12-11","duration":"PT76S","contentUrl":"https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-remaster-20261211-0121/94dbef35-xiaoxiao.mp4","inLanguage":"zh-CN","url":"https://www.zhongxin.website/videos/watch/94dbef35/","hasPart":[{"@type":"Clip","name":"配置先过哪一关","startOffset":0.0,"endOffset":4.6,"url":"https://www.zhongxin.website/videos/watch/94dbef35/?t=0.0"},{"@type":"Clip","name":"先只检查配置","startOffset":4.6,"endOffset":10.1,"url":"https://www.zhongxin.website/videos/watch/94dbef35/?t=4.6"},{"@type":"Clip","name":"缺值和错误值","startOffset":10.1,"endOffset":18.533,"url":"https://www.zhongxin.website/videos/watch/94dbef35/?t=10.1"},{"@type":"Clip","name":"分清宿主与容器端口","startOffset":18.533,"endOffset":29.8,"url":"https://www.zhongxin.website/videos/watch/94dbef35/?t=18.533"},{"@type":"Clip","name":"启动顺序不等于就绪","startOffset":29.8,"endOffset":40.567,"url":"https://www.zhongxin.website/videos/watch/94dbef35/?t=29.8"},{"@type":"Clip","name":"命名卷是挂载声明","startOffset":40.567,"endOffset":49.867,"url":"https://www.zhongxin.website/videos/watch/94dbef35/?t=40.567"},{"@type":"Clip","name":"预检通过，不等于部署成功","startOffset":49.867,"endOffset":59.667,"url":"https://www.zhongxin.website/videos/watch/94dbef35/?t=49.867"},{"@type":"Clip","name":"跨节点复制与恢复另测","startOffset":59.667,"endOffset":76,"url":"https://www.zhongxin.website/videos/watch/94dbef35/?t=59.667"}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="wordmark" href="/">测试游记</a>
+      <nav aria-label="主导航"><a href="/">首页</a><a href="/archives/">归档</a><a href="/categories/">分类</a><a href="/series/">系列</a><a href="/videos/" aria-current="location">视频</a><a href="/lab/">工具与课程</a><a href="/about/">关于</a></nav>
+      <div class="masthead-actions">
+        <label class="visually-hidden" for="site-appearance">外观</label>
+        <select id="site-appearance" class="site-appearance" hidden>
+          <option value="system">外观 · 系统</option>
+          <option value="light">外观 · 浅色</option>
+          <option value="dark">外观 · 深色</option>
+        </select>
+        <button type="button" data-open-search class="search-trigger">搜索 <kbd>⌘/Ctrl K</kbd></button>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="wrap"><article class="watch-page">
+      <header><p class="article-path"><a href="/videos/">视频讲解目录</a></p><h1>Python 测试开发进阶 · 第 45 篇｜用 Docker Compose 部署项目并了解 Swarm：视频讲解</h1></header>
+      <video controls playsinline preload="metadata" width="1280" height="720" poster="/videos/article-posters/94dbef35.webp"
+         aria-label="Python 测试开发进阶 · 第 45 篇｜用 Docker Compose 部署项目并了解 Swarm">
+        <source src="https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-remaster-20261211-0121/94dbef35-xiaoxiao.mp4" type="video/mp4">
+        <track kind="captions" srclang="zh-CN" label="简体中文" src="/videos/article-captions/94dbef35-xiaoxiao.vtt">
+      </video>
+      <p>用官方 Compose CLI 实测缺少端口值、值无效和配置正确三种结果，再核对服务依赖、入口和命名卷。片尾说明 Swarm 副本与数据恢复的区别，为动画示意，未运行容器或 Swarm 集群。 <a href="/article/94dbef35.html">查看图文原文 →</a> · <a href="https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-remaster-20261211-0121/94dbef35-xiaoxiao.mp4">下载视频</a> · <a href="https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-remaster-20261211-0121/94dbef35-source.tar.gz">下载可编辑源码</a></p>
+      <nav aria-label="视频章节"><h2>视频章节</h2><ol><li><a href="?t=0.0" data-watch-offset="0.0">0:00 配置先过哪一关</a> <a href="#chapter-1" aria-label="阅读配置先过哪一关的文字稿">文字稿</a></li><li><a href="?t=4.6" data-watch-offset="4.6">0:04 先只检查配置</a> <a href="#chapter-2" aria-label="阅读先只检查配置的文字稿">文字稿</a></li><li><a href="?t=10.1" data-watch-offset="10.1">0:10 缺值和错误值</a> <a href="#chapter-3" aria-label="阅读缺值和错误值的文字稿">文字稿</a></li><li><a href="?t=18.533" data-watch-offset="18.533">0:18 分清宿主与容器端口</a> <a href="#chapter-4" aria-label="阅读分清宿主与容器端口的文字稿">文字稿</a></li><li><a href="?t=29.8" data-watch-offset="29.8">0:29 启动顺序不等于就绪</a> <a href="#chapter-5" aria-label="阅读启动顺序不等于就绪的文字稿">文字稿</a></li><li><a href="?t=40.567" data-watch-offset="40.567">0:40 命名卷是挂载声明</a> <a href="#chapter-6" aria-label="阅读命名卷是挂载声明的文字稿">文字稿</a></li><li><a href="?t=49.867" data-watch-offset="49.867">0:49 预检通过，不等于部署成功</a> <a href="#chapter-7" aria-label="阅读预检通过，不等于部署成功的文字稿">文字稿</a></li><li><a href="?t=59.667" data-watch-offset="59.667">0:59 跨节点复制与恢复另测</a> <a href="#chapter-8" aria-label="阅读跨节点复制与恢复另测的文字稿">文字稿</a></li></ol></nav>
+      <div class="watch-transcript" aria-labelledby="transcript-title"><h2 id="transcript-title">文字稿</h2>
+        <section id="chapter-1"><h3>0:00 配置先过哪一关</h3><p>一个端口值，会不会让配置在启动前就被拦住？</p></section><section id="chapter-2"><h3>0:04 先只检查配置</h3><p>这里用真实的 Docker Compose，</p><p>只做配置预检，不启动容器。</p></section><section id="chapter-3"><h3>0:10 缺值和错误值</h3><p>没给端口，命令报缺少必填值。</p><p>填了字母也不行，命令报端口无效，两次都退出一。</p></section><section id="chapter-4"><h3>0:18 分清宿主与容器端口</h3><p>换成八八六六，命令返回零。</p><p>左边是本机地址和外部端口，</p><p>右边的八十是容器内端口。</p><p>这只是声明，不是连通证明。</p></section><section id="chapter-5"><h3>0:29 启动顺序不等于就绪</h3><p>再看启动依赖：数据库先于应用，应用先于网页服务。</p><p>这里只写了启动顺序，数据库能不能接请求，</p><p>要另外检查。</p></section><section id="chapter-6"><h3>0:40 命名卷是挂载声明</h3><p>数据库还声明了一个命名卷，指向数据目录。</p><p>这里看见的是挂载声明，不能据此断言数据已经保存。</p></section><section id="chapter-7"><h3>0:49 预检通过，不等于部署成功</h3><p>预检能拦下配置错误。</p><p>连不连得通、数据能不能留住，要部署后另外测。</p><p>本片没有运行容器或 Swarm。</p></section><section id="chapter-8"><h3>0:59 跨节点复制与恢复另测</h3><p>如果目标是跨机器维持服务，</p><p>还要看副本是不是分到不同节点。就算副本补回来了，</p><p>也要另测业务能不能访问，数据能不能恢复。</p><p>这里只说明 Swarm 还需要验证什么，</p><p>没有演示集群。</p></section>
+      </div>
+    </article></main>
+  <footer class="wrap footer">
+    <a class="footer-brand" href="/">测试游记<span>听白的技术博客</span></a>
+    <nav aria-label="页脚导航">
+      <a href="/archives/">文章归档</a><a href="/series/">系列阅读</a><a href="/tags/">标签</a><a href="/lab/">工具与课程</a><a href="/atom.xml">RSS</a>
+    </nav>
+    <nav class="footer-contact" aria-label="联系方式">
+      <a href="mailto:490336534@qq.com">490336534@qq.com</a><a href="https://github.com/zx490336534">GitHub</a>
+    </nav>
+  </footer>
+  <dialog id="search-dialog" aria-labelledby="search-title">
+    <div class="search-heading"><h2 id="search-title">搜索文章</h2><form method="dialog"><button>关闭</button></form></div>
+    <label class="visually-hidden" for="article-search">搜索标题、分类、标签或小节</label>
+    <input id="article-search" type="search" placeholder="搜标题、分类、标签或小节…" autocomplete="off" maxlength="100" autofocus>
+    <p id="search-status" role="status"></p>
+    <ol id="search-results"></ol>
+  </dialog>
+</body>
+</html>
