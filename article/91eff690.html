@@ -8,7 +8,11 @@
   <meta name="description" content="29-网络知识通常说的网络，都是在TCP/IP协议族的基础上运作的，HTTP协议，只是这个协议族中的一个。 TCP协议：通过数据发送者和接收者相互回应对方发来的确认信息，可靠的进行数据传输 IP协议：指定数据发送的ip信息，以及通过路由转发数据 TCP数据的组成 源地址：发起方的ip地址 目的地址：接收方的域名或者ip地址 数据：包封装 源端口：每建立一个连">
   <meta property="og:title" content="性能测试入门与实践 · 第 29 篇｜网络性能排查：端口、连接数与文件描述符 · 测试游记">
   <meta property="og:description" content="29-网络知识通常说的网络，都是在TCP/IP协议族的基础上运作的，HTTP协议，只是这个协议族中的一个。 TCP协议：通过数据发送者和接收者相互回应对方发来的确认信息，可靠的进行数据传输 IP协议：指定数据发送的ip信息，以及通过路由转发数据 TCP数据的组成 源地址：发起方的ip地址 目的地址：接收方的域名或者ip地址 数据：包封装 源端口：每建立一个连">
+  <meta property="og:type" content="article">
   <meta property="og:url" content="https://www.zhongxin.website/article/91eff690.html">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="性能测试入门与实践 · 第 29 篇｜网络性能排查：端口、连接数与文件描述符 · 测试游记">
+  <meta name="twitter:description" content="29-网络知识通常说的网络，都是在TCP/IP协议族的基础上运作的，HTTP协议，只是这个协议族中的一个。 TCP协议：通过数据发送者和接收者相互回应对方发来的确认信息，可靠的进行数据传输 IP协议：指定数据发送的ip信息，以及通过路由转发数据 TCP数据的组成 源地址：发起方的ip地址 目的地址：接收方的域名或者ip地址 数据：包封装 源端口：每建立一个连">
   <link rel="canonical" href="https://www.zhongxin.website/article/91eff690.html">
   <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
   <link rel="icon" href="/images/avatar.jpeg">
@@ -16,13 +20,12 @@
   <link rel="stylesheet" href="/css/blog.css?v=topic-discovery-20261127">
   <script src="/js/blog.js?v=code-fold-20261126" defer></script>
   <script id="site-analytics" src="/js/site-analytics.js" data-website-id="1b24a540-f89e-43de-bf0f-d783133d4a28" defer></script>
-  <script src="/js/public-counts.js?v=4" defer></script>
 
 <meta name="robots" content="max-image-preview:large">
 <meta property="og:image" content="https://www.zhongxin.website/images/article-covers/91eff690.webp">
 <meta name="giscus:backlink" content="https://www.zhongxin.website/article/91eff690.html">
 <script src="/js/comments.js?v=4" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"性能测试入门与实践 · 第 29 篇｜网络性能排查：端口、连接数与文件描述符","description":"29-网络知识通常说的网络，都是在TCP/IP协议族的基础上运作的，HTTP协议，只是这个协议族中的一个。 TCP协议：通过数据发送者和接收者相互回应对方发来的确认信息，可靠的进行数据传输 IP协议：指定数据发送的ip信息，以及通过路由转发数据 TCP数据的组成 源地址：发起方的ip地址 目的地址：接收方的域名或者ip地址 数据：包封装 源端口：每建立一个连","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/91eff690.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/91eff690.html"},"author":{"@type":"Person","name":"听白","@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/"},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"datePublished":"2021-06-24T20:39:00+08:00","image":"https://www.zhongxin.website/images/article-covers/91eff690.webp","articleSection":["测试与质量","性能与监控","系统与性能监控"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"测试与质量","item":"https://www.zhongxin.website/categories/testing/"},{"@type":"ListItem","position":3,"name":"性能与监控","item":"https://www.zhongxin.website/categories/testing/performance/"},{"@type":"ListItem","position":4,"name":"系统与性能监控","item":"https://www.zhongxin.website/categories/testing/performance/monitoring/"},{"@type":"ListItem","position":5,"name":"性能测试入门与实践 · 第 29 篇｜网络性能排查：端口、连接数与文件描述符","item":"https://www.zhongxin.website/article/91eff690.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"性能测试入门与实践 · 第 29 篇｜网络性能排查：端口、连接数与文件描述符","description":"29-网络知识通常说的网络，都是在TCP/IP协议族的基础上运作的，HTTP协议，只是这个协议族中的一个。 TCP协议：通过数据发送者和接收者相互回应对方发来的确认信息，可靠的进行数据传输 IP协议：指定数据发送的ip信息，以及通过路由转发数据 TCP数据的组成 源地址：发起方的ip地址 目的地址：接收方的域名或者ip地址 数据：包封装 源端口：每建立一个连","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/91eff690.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/91eff690.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"datePublished":"2021-06-24T20:39:00+08:00","dateModified":"2021-06-24T20:39:00+08:00","image":"https://www.zhongxin.website/images/article-covers/91eff690.webp","articleSection":["测试与质量","性能与监控","系统与性能监控"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"测试与质量","item":"https://www.zhongxin.website/categories/testing/"},{"@type":"ListItem","position":3,"name":"性能与监控","item":"https://www.zhongxin.website/categories/testing/performance/"},{"@type":"ListItem","position":4,"name":"系统与性能监控","item":"https://www.zhongxin.website/categories/testing/performance/monitoring/"},{"@type":"ListItem","position":5,"name":"性能测试入门与实践 · 第 29 篇｜网络性能排查：端口、连接数与文件描述符","item":"https://www.zhongxin.website/article/91eff690.html"}]}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
@@ -50,7 +53,6 @@
         <div class="entry-meta"><span class="post-author"><a href="/about/" rel="author">听白</a></span><time itemprop="datePublished" datetime="2021-06-24T20:39:00+08:00">2021-06-24</time>
           <span class="post-category" hidden><a href="/categories/%E6%80%A7%E8%83%BD%E6%B5%8B%E8%AF%95/">性能测试</a></span>
           <span class="read-time">约 9 分钟</span>
-          <span class="public-counter" data-public-count="reads" data-article-path="/article/91eff690.html" hidden><span>累计阅读</span> <strong></strong></span>
           <a href="#comments" data-jump-comments>评论</a><a class="series-progress" href="/series/performance-testing/#chapter-29">性能测试入门与实践 · 第 29/31 篇</a></div>
         <nav class="article-path" aria-label="文章分类"><a href="/categories/">分类</a> <span aria-hidden="true">/</span> <a href="/categories/testing/">测试与质量</a> <span aria-hidden="true">/</span> <a href="/categories/testing/performance/">性能与监控</a> <span aria-hidden="true">/</span> <a href="/categories/testing/performance/monitoring/">系统与性能监控</a></nav>
       </div>
