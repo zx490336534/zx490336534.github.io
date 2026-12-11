@@ -54,6 +54,9 @@ EVIDENCE = {
 # Dates are the exact created_at values of the named public GitHub Release assets,
 # not the post's publication date, release tag date, or site rebuild time.
 WATCH = {
+    "d139d32f": None,
+    "e4409899": None,
+    "freehand-agent-harness": None,
     # Release-hosted pilot: require verified metadata from the current video manifest.
     "wechat-05f8aeba680641": None,
     "promptfoo-agent-regression": (
@@ -261,7 +264,8 @@ def video_watch(post, root, site):
         raise ValueError(f"字幕与观看页章节不匹配：{post.path}")
     nav, sections, clips = [], [], []
     for i, ((seconds, label), lines) in enumerate(zip(chapters, transcript), 1):
-        time = f"{seconds//60}:{seconds%60:02}"
+        minute, second = divmod(int(seconds), 60)
+        time = f"{minute}:{second:02d}"
         nav.append(f'<li><a href="?t={seconds}" data-watch-offset="{seconds}">{time} {escape(label)}</a> '
                    f'<a href="#chapter-{i}" aria-label="阅读{escape(label)}的文字稿">文字稿</a></li>')
         end = chapters[i][0] if i < len(chapters) else media["duration"]

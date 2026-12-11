@@ -2,7 +2,7 @@
 (() => {
   const video = document.querySelector('.watch-page video');
   if (!video) return;
-  const offset = (value) => /^\d{1,5}$/.test(value ?? '') ? Number(value) : null;
+  const offset = (value) => /^\d{1,5}(?:\.\d{1,3})?$/.test(value ?? '') ? Number(value) : null;
   function seek(seconds) {
     const apply = () => {
       if (Number.isFinite(video.duration) && seconds < video.duration) video.currentTime = seconds;

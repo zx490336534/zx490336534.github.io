@@ -268,6 +268,7 @@ def main():
     assert "/article/kitaru-agent-replay-regression.html" in recommendations["/article/promptfoo-agent-regression.html"]
     assert "/article/temporal-agent-recovery.html" in recommendations["/article/agent-ui-testing.html"]
     print(f"OK: {len(published_categories)} distinct category landing pages; {len(recommendations)} next-read sections, {sum(map(len, recommendations.values()))} topical links.")
+    manifest = json.loads((ROOT / "scripts" / "article_videos.json").read_text())
     for slug in WATCH:
         markup = page(watch_path(slug))
         source_url = markup.select_one("video source")["src"]
@@ -283,7 +284,12 @@ def main():
         art = page(f"/article/{slug}.html")
         assert art.select_one(".article-video video source")["src"] == source_url
         assert art.select_one(".watch-link a")["href"] == watch_path(slug)
-        assert len(markup.select(".watch-transcript section")) == 5
+        entry = manifest[f"/article/{slug}.html"]
+        chapters = entry["watch"]["chapters"] if "watch" in entry else WATCH[slug][2]
+        assert len(markup.select(".watch-transcript section")) == len(chapters), slug
+        assert [(clip["startOffset"], clip["name"]) for clip in data["hasPart"]] == [
+            (start, label) for start, label in chapters
+        ], slug
 
     home = page("/")
     assert len(home.select("h1")) == 1 and all(word in home.title.string for word in ("测试游记", "AI Agent", "自动化"))
@@ -425,7 +431,7 @@ def main():
         v = json.loads(watch.select_one('script[type="application/ld+json"]').string)["@graph"][0]
         assert {a["href"] for a in watch.select("[data-watch-offset]")} == {c["url"].removeprefix(SITE + watch_path(slug)) for c in v["hasPart"]}
         clips = v["hasPart"]
-        assert len(clips) == 5 and len({c["startOffset"] for c in clips}) == 5
+        assert clips and len({c["startOffset"] for c in clips}) == len(clips)
         total = expected[f"/article/{slug}.html"]["duration"]
         assert v["duration"] == f"PT{total}S"
         assert clips[0]["startOffset"] == 0
