@@ -8,7 +8,11 @@
   <meta name="description" content="用户表的创建">
   <meta property="og:title" content="Django 接口管理平台 · 第 04 篇｜创建用户表并执行数据库迁移 · 测试游记">
   <meta property="og:description" content="用户表的创建">
+  <meta property="og:type" content="article">
   <meta property="og:url" content="https://www.zhongxin.website/article/wechat-bcb3a84e72bdf7.html">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Django 接口管理平台 · 第 04 篇｜创建用户表并执行数据库迁移 · 测试游记">
+  <meta name="twitter:description" content="用户表的创建">
   <link rel="canonical" href="https://www.zhongxin.website/article/wechat-bcb3a84e72bdf7.html">
   <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
   <link rel="icon" href="/images/avatar.jpeg">
@@ -16,13 +20,12 @@
   <link rel="stylesheet" href="/css/blog.css?v=topic-discovery-20261127">
   <script src="/js/blog.js?v=code-fold-20261126" defer></script>
   <script id="site-analytics" src="/js/site-analytics.js" data-website-id="1b24a540-f89e-43de-bf0f-d783133d4a28" defer></script>
-  <script src="/js/public-counts.js?v=4" defer></script>
 
 <meta name="robots" content="max-image-preview:large">
 <meta property="og:image" content="https://www.zhongxin.website/images/article-covers/wechat-bcb3a84e72bdf7.webp">
 <meta name="giscus:backlink" content="https://www.zhongxin.website/article/wechat-bcb3a84e72bdf7.html">
 <script src="/js/comments.js?v=4" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"Django 接口管理平台 · 第 04 篇｜创建用户表并执行数据库迁移","description":"用户表的创建","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/wechat-bcb3a84e72bdf7.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/wechat-bcb3a84e72bdf7.html"},"author":{"@type":"Person","name":"zx钟","@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/"},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"datePublished":"2019-02-27T22:03:38+08:00","image":"https://www.zhongxin.website/images/article-covers/wechat-bcb3a84e72bdf7.webp","articleSection":["测试与质量","测试平台与工具"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"测试与质量","item":"https://www.zhongxin.website/categories/testing/"},{"@type":"ListItem","position":3,"name":"测试平台与工具","item":"https://www.zhongxin.website/categories/testing/platforms/"},{"@type":"ListItem","position":4,"name":"Django 接口管理平台 · 第 04 篇｜创建用户表并执行数据库迁移","item":"https://www.zhongxin.website/article/wechat-bcb3a84e72bdf7.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"Django 接口管理平台 · 第 04 篇｜创建用户表并执行数据库迁移","description":"用户表的创建","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/wechat-bcb3a84e72bdf7.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/wechat-bcb3a84e72bdf7.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"datePublished":"2019-02-27T22:03:38+08:00","dateModified":"2019-02-27T22:03:38+08:00","image":"https://www.zhongxin.website/images/article-covers/wechat-bcb3a84e72bdf7.webp","articleSection":["测试与质量","测试平台与工具"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"测试与质量","item":"https://www.zhongxin.website/categories/testing/"},{"@type":"ListItem","position":3,"name":"测试平台与工具","item":"https://www.zhongxin.website/categories/testing/platforms/"},{"@type":"ListItem","position":4,"name":"Django 接口管理平台 · 第 04 篇｜创建用户表并执行数据库迁移","item":"https://www.zhongxin.website/article/wechat-bcb3a84e72bdf7.html"}]}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
@@ -50,7 +53,6 @@
         <div class="entry-meta"><span class="post-author"><a href="/about/" rel="author">zx钟</a></span><time itemprop="datePublished" datetime="2019-02-27T22:03:38+08:00">2019-02-27</time>
           <span class="post-category" hidden><a href="/categories/%E5%85%AC%E4%BC%97%E5%8F%B7/">公众号</a></span>
           <span class="read-time">约 6 分钟</span>
-          <span class="public-counter" data-public-count="reads" data-article-path="/article/wechat-bcb3a84e72bdf7.html" hidden><span>累计阅读</span> <strong></strong></span>
           <a href="#comments" data-jump-comments>评论</a><a class="series-progress" href="/series/django-api-platform/#chapter-4">Django 接口管理平台 · 第 4/16 篇</a></div>
         <nav class="article-path" aria-label="文章分类"><a href="/categories/">分类</a> <span aria-hidden="true">/</span> <a href="/categories/testing/">测试与质量</a> <span aria-hidden="true">/</span> <a href="/categories/testing/platforms/">测试平台与工具</a></nav>
       </div>
