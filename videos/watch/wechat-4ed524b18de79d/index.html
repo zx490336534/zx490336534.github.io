@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>微信小程序自动化 · 第 01 篇｜安装 pytest-mini 并运行微信小程序用例｜视频讲解 · 测试游记</title>
+  <meta name="description" content="实跑原文版本 pytest-mini 0.1.19：安装、收集、真实页面对象点击，并在 Allure 里展开故意失败的截图。用自制 Chromium 页面代替设备层，未连接微信开发者工具或真机。">
+  <meta property="og:title" content="微信小程序自动化 · 第 01 篇｜安装 pytest-mini 并运行微信小程序用例｜视频讲解 · 测试游记">
+  <meta property="og:description" content="实跑原文版本 pytest-mini 0.1.19：安装、收集、真实页面对象点击，并在 Allure 里展开故意失败的截图。用自制 Chromium 页面代替设备层，未连接微信开发者工具或真机。">
+  <meta property="og:url" content="https://www.zhongxin.website/videos/watch/wechat-4ed524b18de79d/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="微信小程序自动化 · 第 01 篇｜安装 pytest-mini 并运行微信小程序用例｜视频讲解 · 测试游记">
+  <meta name="twitter:description" content="实跑原文版本 pytest-mini 0.1.19：安装、收集、真实页面对象点击，并在 Allure 里展开故意失败的截图。用自制 Chromium 页面代替设备层，未连接微信开发者工具或真机。">
+  <link rel="canonical" href="https://www.zhongxin.website/videos/watch/wechat-4ed524b18de79d/">
+  <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
+  <link rel="icon" href="/images/avatar.jpeg">
+  <script src="/js/appearance.js"></script>
+  <link rel="stylesheet" href="/css/blog.css?v=code-fold-20261126">
+  <script src="/js/blog.js?v=code-fold-20261126" defer></script>
+  <script id="site-analytics" src="/js/site-analytics.js" data-website-id="1b24a540-f89e-43de-bf0f-d783133d4a28" defer></script>
+  <meta property="og:type" content="video.other">
+<meta property="og:image" content="https://www.zhongxin.website/videos/article-posters/wechat-4ed524b18de79d.webp">
+<script src="/js/video-chapters.js" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"VideoObject","name":"微信小程序自动化 · 第 01 篇｜安装 pytest-mini 并运行微信小程序用例｜视频讲解","description":"实跑原文版本 pytest-mini 0.1.19：安装、收集、真实页面对象点击，并在 Allure 里展开故意失败的截图。用自制 Chromium 页面代替设备层，未连接微信开发者工具或真机。","thumbnailUrl":["https://www.zhongxin.website/videos/article-posters/wechat-4ed524b18de79d.webp"],"uploadDate":"2026-12-11","duration":"PT53S","contentUrl":"https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-remaster-20261211-0120/wechat-4ed524b18de79d-xiaoxiao.mp4","inLanguage":"zh-CN","url":"https://www.zhongxin.website/videos/watch/wechat-4ed524b18de79d/","hasPart":[{"@type":"Clip","name":"一次点击，两种结果","startOffset":0,"endOffset":5.036,"url":"https://www.zhongxin.website/videos/watch/wechat-4ed524b18de79d/?t=0"},{"@type":"Clip","name":"安装并确认收集","startOffset":5.036,"endOffset":14.632,"url":"https://www.zhongxin.website/videos/watch/wechat-4ed524b18de79d/?t=5.036"},{"@type":"Clip","name":"说清设备边界","startOffset":14.632,"endOffset":27.468,"url":"https://www.zhongxin.website/videos/watch/wechat-4ed524b18de79d/?t=14.632"},{"@type":"Clip","name":"实际点击并校验","startOffset":27.468,"endOffset":35.432,"url":"https://www.zhongxin.website/videos/watch/wechat-4ed524b18de79d/?t=27.468"},{"@type":"Clip","name":"打开失败证据","startOffset":35.432,"endOffset":43.084,"url":"https://www.zhongxin.website/videos/watch/wechat-4ed524b18de79d/?t=35.432"},{"@type":"Clip","name":"报告不是绿灯","startOffset":43.084,"endOffset":53,"url":"https://www.zhongxin.website/videos/watch/wechat-4ed524b18de79d/?t=43.084"}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="wordmark" href="/">测试游记</a>
+      <nav aria-label="主导航"><a href="/">首页</a><a href="/archives/">归档</a><a href="/categories/">分类</a><a href="/series/">系列</a><a href="/videos/" aria-current="location">视频</a><a href="/lab/">工具与课程</a><a href="/about/">关于</a></nav>
+      <div class="masthead-actions">
+        <label class="visually-hidden" for="site-appearance">外观</label>
+        <select id="site-appearance" class="site-appearance" hidden>
+          <option value="system">外观 · 系统</option>
+          <option value="light">外观 · 浅色</option>
+          <option value="dark">外观 · 深色</option>
+        </select>
+        <button type="button" data-open-search class="search-trigger">搜索 <kbd>⌘/Ctrl K</kbd></button>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="wrap"><article class="watch-page">
+      <header><p class="article-path"><a href="/videos/">视频讲解目录</a></p><h1>微信小程序自动化 · 第 01 篇｜安装 pytest-mini 并运行微信小程序用例：视频讲解</h1></header>
+      <video controls playsinline preload="metadata" width="1280" height="720" poster="/videos/article-posters/wechat-4ed524b18de79d.webp"
+         aria-label="微信小程序自动化 · 第 01 篇｜安装 pytest-mini 并运行微信小程序用例">
+        <source src="https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-remaster-20261211-0120/wechat-4ed524b18de79d-xiaoxiao.mp4" type="video/mp4">
+        <track kind="captions" srclang="zh-CN" label="简体中文" src="/videos/article-captions/wechat-4ed524b18de79d-xiaoxiao.vtt">
+      </video>
+      <p>实跑原文版本 pytest-mini 0.1.19：安装、收集、真实页面对象点击，并在 Allure 里展开故意失败的截图。用自制 Chromium 页面代替设备层，未连接微信开发者工具或真机。 <a href="/article/wechat-4ed524b18de79d.html">查看图文原文 →</a> · <a href="https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-remaster-20261211-0120/wechat-4ed524b18de79d-xiaoxiao.mp4">下载视频</a> · <a href="https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-remaster-20261211-0120/wechat-4ed524b18de79d-source.tar.gz">下载可编辑源码</a></p>
+      <nav aria-label="视频章节"><h2>视频章节</h2><ol><li><a href="?t=0" data-watch-offset="0">0:00 一次点击，两种结果</a> <a href="#chapter-1" aria-label="阅读一次点击，两种结果的文字稿">文字稿</a></li><li><a href="?t=5.036" data-watch-offset="5.036">0:05 安装并确认收集</a> <a href="#chapter-2" aria-label="阅读安装并确认收集的文字稿">文字稿</a></li><li><a href="?t=14.632" data-watch-offset="14.632">0:14 说清设备边界</a> <a href="#chapter-3" aria-label="阅读说清设备边界的文字稿">文字稿</a></li><li><a href="?t=27.468" data-watch-offset="27.468">0:27 实际点击并校验</a> <a href="#chapter-4" aria-label="阅读实际点击并校验的文字稿">文字稿</a></li><li><a href="?t=35.432" data-watch-offset="35.432">0:35 打开失败证据</a> <a href="#chapter-5" aria-label="阅读打开失败证据的文字稿">文字稿</a></li><li><a href="?t=43.084" data-watch-offset="43.084">0:43 报告不是绿灯</a> <a href="#chapter-6" aria-label="阅读报告不是绿灯的文字稿">文字稿</a></li></ol></nav>
+      <div class="watch-transcript" aria-labelledby="transcript-title"><h2 id="transcript-title">文字稿</h2>
+        <section id="chapter-1"><h3>0:00 一次点击，两种结果</h3><p>点了同一个控件，一个用例通过。</p><p>另一个为什么红了？</p></section><section id="chapter-2"><h3>0:05 安装并确认收集</h3><p>这是博客里的 pytest-mini 0.1.19。</p><p>我用独立环境安装，先让 pytest 收集用例，</p><p>确认插件已经加载。</p></section><section id="chapter-3"><h3>0:14 说清设备边界</h3><p>原文需要小程序项目和微信开发者工具。</p><p>这里没有连开发者工具。</p><p>我们用自制的浏览器页面代替设备层，</p><p>页面对象和插件仍是真实代码。</p></section><section id="chapter-4"><h3>0:27 实际点击并校验</h3><p>定位写在页面对象里，</p><p>用例只说检查什么。</p><p>真实点击以后，页面出现了测试回执。</p></section><section id="chapter-5"><h3>0:35 打开失败证据</h3><p>第二条也拿到了回执。</p><p>我故意让断言失败。</p><p>插件自动保存这次浏览器的截图。</p></section><section id="chapter-6"><h3>0:43 报告不是绿灯</h3><p>看 Allure 报告，一个通过，一个失败。</p><p>测试执行完，不代表全部通过。</p><p>要看断言和失败现场。</p></section>
+      </div>
+    </article></main>
+  <footer class="wrap footer">
+    <a class="footer-brand" href="/">测试游记<span>听白的技术博客</span></a>
+    <nav aria-label="页脚导航">
+      <a href="/archives/">文章归档</a><a href="/series/">系列阅读</a><a href="/tags/">标签</a><a href="/lab/">工具与课程</a><a href="/atom.xml">RSS</a>
+    </nav>
+    <nav class="footer-contact" aria-label="联系方式">
+      <a href="mailto:490336534@qq.com">490336534@qq.com</a><a href="https://github.com/zx490336534">GitHub</a>
+    </nav>
+  </footer>
+  <dialog id="search-dialog" aria-labelledby="search-title">
+    <div class="search-heading"><h2 id="search-title">搜索文章</h2><form method="dialog"><button>关闭</button></form></div>
+    <label class="visually-hidden" for="article-search">搜索标题、分类、标签或小节</label>
+    <input id="article-search" type="search" placeholder="搜标题、分类、标签或小节…" autocomplete="off" maxlength="100" autofocus>
+    <p id="search-status" role="status"></p>
+    <ol id="search-results"></ol>
+  </dialog>
+</body>
+</html>

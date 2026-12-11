@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>性能测试入门与实践 · 第 21 篇｜部署 Zabbix 采集服务器指标并接入 Grafana｜视频讲解 · 测试游记</title>
+  <meta name="description" content="补充实测：用真正的 Zabbix Agent 读取受控文件，让 Prometheus 保存实验样本，再在 Grafana 对照心跳、缺值和真实零。不是原文的 Zabbix Server 或插件安装演示；部署步骤以原文为准。">
+  <meta property="og:title" content="性能测试入门与实践 · 第 21 篇｜部署 Zabbix 采集服务器指标并接入 Grafana｜视频讲解 · 测试游记">
+  <meta property="og:description" content="补充实测：用真正的 Zabbix Agent 读取受控文件，让 Prometheus 保存实验样本，再在 Grafana 对照心跳、缺值和真实零。不是原文的 Zabbix Server 或插件安装演示；部署步骤以原文为准。">
+  <meta property="og:url" content="https://www.zhongxin.website/videos/watch/3fb58e39/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="性能测试入门与实践 · 第 21 篇｜部署 Zabbix 采集服务器指标并接入 Grafana｜视频讲解 · 测试游记">
+  <meta name="twitter:description" content="补充实测：用真正的 Zabbix Agent 读取受控文件，让 Prometheus 保存实验样本，再在 Grafana 对照心跳、缺值和真实零。不是原文的 Zabbix Server 或插件安装演示；部署步骤以原文为准。">
+  <link rel="canonical" href="https://www.zhongxin.website/videos/watch/3fb58e39/">
+  <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
+  <link rel="icon" href="/images/avatar.jpeg">
+  <script src="/js/appearance.js"></script>
+  <link rel="stylesheet" href="/css/blog.css?v=code-fold-20261126">
+  <script src="/js/blog.js?v=code-fold-20261126" defer></script>
+  <script id="site-analytics" src="/js/site-analytics.js" data-website-id="1b24a540-f89e-43de-bf0f-d783133d4a28" defer></script>
+  <meta property="og:type" content="video.other">
+<meta property="og:image" content="https://www.zhongxin.website/videos/article-posters/3fb58e39.webp">
+<script src="/js/video-chapters.js" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"VideoObject","name":"性能测试入门与实践 · 第 21 篇｜部署 Zabbix 采集服务器指标并接入 Grafana｜视频讲解","description":"补充实测：用真正的 Zabbix Agent 读取受控文件，让 Prometheus 保存实验样本，再在 Grafana 对照心跳、缺值和真实零。不是原文的 Zabbix Server 或插件安装演示；部署步骤以原文为准。","thumbnailUrl":["https://www.zhongxin.website/videos/article-posters/3fb58e39.webp"],"uploadDate":"2026-12-11","duration":"PT65S","contentUrl":"https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-remaster-20261211-0120/3fb58e39-xiaoxiao.mp4","inLanguage":"zh-CN","url":"https://www.zhongxin.website/videos/watch/3fb58e39/","hasPart":[{"@type":"Clip","name":"心跳正常，图上为什么空了","startOffset":0.0,"endOffset":10.1,"url":"https://www.zhongxin.website/videos/watch/3fb58e39/?t=0.0"},{"@type":"Clip","name":"这次实际采集链路","startOffset":10.1,"endOffset":25.4,"url":"https://www.zhongxin.website/videos/watch/3fb58e39/?t=10.1"},{"@type":"Clip","name":"样本缺失","startOffset":25.4,"endOffset":41.4,"url":"https://www.zhongxin.website/videos/watch/3fb58e39/?t=25.4"},{"@type":"Clip","name":"真实零值","startOffset":41.4,"endOffset":52.0,"url":"https://www.zhongxin.website/videos/watch/3fb58e39/?t=41.4"},{"@type":"Clip","name":"独立复核","startOffset":52.0,"endOffset":65,"url":"https://www.zhongxin.website/videos/watch/3fb58e39/?t=52.0"}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="wordmark" href="/">测试游记</a>
+      <nav aria-label="主导航"><a href="/">首页</a><a href="/archives/">归档</a><a href="/categories/">分类</a><a href="/series/">系列</a><a href="/videos/" aria-current="location">视频</a><a href="/lab/">工具与课程</a><a href="/about/">关于</a></nav>
+      <div class="masthead-actions">
+        <label class="visually-hidden" for="site-appearance">外观</label>
+        <select id="site-appearance" class="site-appearance" hidden>
+          <option value="system">外观 · 系统</option>
+          <option value="light">外观 · 浅色</option>
+          <option value="dark">外观 · 深色</option>
+        </select>
+        <button type="button" data-open-search class="search-trigger">搜索 <kbd>⌘/Ctrl K</kbd></button>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="wrap"><article class="watch-page">
+      <header><p class="article-path"><a href="/videos/">视频讲解目录</a></p><h1>性能测试入门与实践 · 第 21 篇｜部署 Zabbix 采集服务器指标并接入 Grafana：视频讲解</h1></header>
+      <video controls playsinline preload="metadata" width="1280" height="720" poster="/videos/article-posters/3fb58e39.webp"
+         aria-label="性能测试入门与实践 · 第 21 篇｜部署 Zabbix 采集服务器指标并接入 Grafana">
+        <source src="https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-remaster-20261211-0120/3fb58e39-xiaoxiao.mp4" type="video/mp4">
+        <track kind="captions" srclang="zh-CN" label="简体中文" src="/videos/article-captions/3fb58e39-xiaoxiao.vtt">
+      </video>
+      <p>补充实测：用真正的 Zabbix Agent 读取受控文件，让 Prometheus 保存实验样本，再在 Grafana 对照心跳、缺值和真实零。不是原文的 Zabbix Server 或插件安装演示；部署步骤以原文为准。 <a href="/article/3fb58e39.html">查看图文原文 →</a> · <a href="https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-remaster-20261211-0120/3fb58e39-xiaoxiao.mp4">下载视频</a> · <a href="https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-remaster-20261211-0120/3fb58e39-source.tar.gz">下载可编辑源码</a></p>
+      <nav aria-label="视频章节"><h2>视频章节</h2><ol><li><a href="?t=0.0" data-watch-offset="0.0">0:00 心跳正常，图上为什么空了</a> <a href="#chapter-1" aria-label="阅读心跳正常，图上为什么空了的文字稿">文字稿</a></li><li><a href="?t=10.1" data-watch-offset="10.1">0:10 这次实际采集链路</a> <a href="#chapter-2" aria-label="阅读这次实际采集链路的文字稿">文字稿</a></li><li><a href="?t=25.4" data-watch-offset="25.4">0:25 样本缺失</a> <a href="#chapter-3" aria-label="阅读样本缺失的文字稿">文字稿</a></li><li><a href="?t=41.4" data-watch-offset="41.4">0:41 真实零值</a> <a href="#chapter-4" aria-label="阅读真实零值的文字稿">文字稿</a></li><li><a href="?t=52.0" data-watch-offset="52.0">0:52 独立复核</a> <a href="#chapter-5" aria-label="阅读独立复核的文字稿">文字稿</a></li></ol></nav>
+      <div class="watch-transcript" aria-labelledby="transcript-title"><h2 id="transcript-title">文字稿</h2>
+        <section id="chapter-1"><h3>0:00 心跳正常，图上为什么空了</h3><p>文件不见了，曲线断了。重新建一个空文件，才出现零。</p><p>这两种状态可不一样，但绿线一直没有变。</p></section><section id="chapter-2"><h3>0:10 这次实际采集链路</h3><p>这是本地对照实验：真实的 Zabbix Agent 读取同一个测试文件。</p><p>我们另用 Prometheus 存样本，再到 Grafana 看图。</p><p>这不是原文的 Zabbix Server 和插件安装演示。</p></section><section id="chapter-3"><h3>0:25 样本缺失</h3><p>先看文件从一百二十八增加到三百八十四字节。</p><p>删掉文件以后，采集端明确说取不到文件，字节数留空。</p><p>第二行表示有没有拿到样本，第三行才是 Agent 心跳。</p></section><section id="chapter-4"><h3>0:41 真实零值</h3><p>新建空文件，再查。这次是实实在在的零字节，采集也恢复了。</p><p>写入六十四字节后，曲线重新向上。</p></section><section id="chapter-5"><h3>0:52 独立复核</h3><p>我们同时从文件本身核对：不存在，是缺值；存在且为空，才是零。</p><p>看监控时，别用零补掉缺值，也别用心跳证明每项都采得到。</p></section>
+      </div>
+    </article></main>
+  <footer class="wrap footer">
+    <a class="footer-brand" href="/">测试游记<span>听白的技术博客</span></a>
+    <nav aria-label="页脚导航">
+      <a href="/archives/">文章归档</a><a href="/series/">系列阅读</a><a href="/tags/">标签</a><a href="/lab/">工具与课程</a><a href="/atom.xml">RSS</a>
+    </nav>
+    <nav class="footer-contact" aria-label="联系方式">
+      <a href="mailto:490336534@qq.com">490336534@qq.com</a><a href="https://github.com/zx490336534">GitHub</a>
+    </nav>
+  </footer>
+  <dialog id="search-dialog" aria-labelledby="search-title">
+    <div class="search-heading"><h2 id="search-title">搜索文章</h2><form method="dialog"><button>关闭</button></form></div>
+    <label class="visually-hidden" for="article-search">搜索标题、分类、标签或小节</label>
+    <input id="article-search" type="search" placeholder="搜标题、分类、标签或小节…" autocomplete="off" maxlength="100" autofocus>
+    <p id="search-status" role="status"></p>
+    <ol id="search-results"></ol>
+  </dialog>
+</body>
+</html>
