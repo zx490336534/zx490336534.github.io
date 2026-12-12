@@ -4,7 +4,7 @@ const { chromium } = require('playwright-core');
 const pageUrl = new URL('/tools/test-cases/', process.argv[2]);
 const gateway = 'https://draft-test.invalid/v1';
 const summary = '已生成邀请测试用例。';
-const success = { summary, cases: [{ id: 'one', category: '邀请', priority: 'P1', topic: '已撤销的邀请失效',
+const success = { summary, cases: [{ id: 'one', basis: '已撤销的邀请不能加入团队', category: '邀请', priority: 'P1', topic: '已撤销的邀请失效',
   precondition: '存在邀请', steps: '撤销并打开邀请', expected: '拒绝加入' }] };
 const draftA = '会话甲：已撤销的邀请不能加入团队。';
 const draftB = '会话乙：删除成员后收回访问权限。';
@@ -30,7 +30,10 @@ async function verify(browser, blocked) {
     const url = new URL(route.request().url());
     if (url.href === gateway + '/chat/completions') {
       if (pending) await pending;
-      const response = fail ? { error: { message: '模拟模型拒绝请求' } } : { choices: [{ message: { content: JSON.stringify(success) } }] };
+      const requirement = JSON.parse(route.request().postDataJSON().messages.at(-1).content).requirement;
+      const result = requirement === draftB ? { summary, cases: [{ id: 'two', basis: '删除成员后收回访问权限',
+        category: '成员', priority: 'P1', topic: '删除成员后回收权限', precondition: '成员可访问', steps: '删除成员', expected: '不能再访问' }] } : success;
+      const response = fail ? { error: { message: '模拟模型拒绝请求' } } : { choices: [{ message: { content: JSON.stringify(result) } }] };
       return route.fulfill({ status: fail ? 400 : 200, json: response });
     }
     if (route.request().method() === 'GET' && url.origin === pageUrl.origin &&
@@ -50,6 +53,7 @@ async function verify(browser, blocked) {
   };
   async function rename(title) {
     await button('历史').tap();
+    await page.locator('summary[aria-label="更多操作 新会话"]').first().tap();
     await button('重命名 新会话').first().tap();
     await page.getByRole('textbox', { name: '会话名称' }).fill(title);
     await button('保存名称').tap();
@@ -63,10 +67,13 @@ async function verify(browser, blocked) {
   }
   try {
     await page.goto(pageUrl.href);
+    await button('AI 对话').tap();
     await field.fill(draftA);
     await assertDraft(draftA);
     await rename('草稿甲');
     await button('新建会话').tap();
+    await page.getByRole('button', { name: '使用邀请示例' }).waitFor();
+    await button('AI 对话').tap();
     await assertDraft('');
     await field.fill(draftB);
     await rename('草稿乙');
@@ -81,6 +88,7 @@ async function verify(browser, blocked) {
     await assertDraft('');
     await select('草稿甲');
     await page.reload();
+    await button('AI 对话').tap();
     await assertDraft(blocked ? '' : draftA);
     if (blocked) return;
 

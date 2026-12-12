@@ -6,9 +6,10 @@ import tempfile
 from pathlib import Path
 
 
-BASE = "f4de4e1e45c3766e10880c0aacbcae6271cede69"  # v0.2.3
+BASE = "f700c332a103d507a50d85b6fefd7f7e27e38013"  # v0.4.1
 HERE = Path(__file__).resolve().parent
 PAGE = HERE.parents[1] / "tools/test-cases/index.html"
+STYLE = re.compile(r'^  <style>.*?</style>', re.S | re.M)
 APP = re.compile(r'(<div id="root"></div>\s*<noscript>[^<]*</noscript>\s*<script>)(.*?)(</script>)', re.S)
 
 
@@ -25,11 +26,19 @@ def main():
         subprocess.run(["pnpm", "install", "--frozen-lockfile"], cwd=source, check=True)
         subprocess.run(["node", "scripts/build-html.mjs"], cwd=source, check=True)
         built = (source / "dist/next-ai-test-cases.html").read_text(encoding="utf-8")
+    style = STYLE.search(built)
+    if not style or len(STYLE.findall(original)) != 1:
+        raise ValueError("Expected one embedded workspace stylesheet")
+    shell = re.sub(r'  <meta name="generator" content="next-ai-test-cases [^"]+">\n', '', original)
+    generator = re.search(r'<meta name="generator" content="next-ai-test-cases [^"]+">', built)
+    if not generator:
+        raise ValueError("Missing workspace version")
+    updated = STYLE.sub(lambda _: '  ' + generator[0] + '\n' + style[0], shell)
     bundle = APP.search(built)
     if not bundle or len(APP.findall(original)) != 1:
         raise ValueError("Expected one embedded workspace script")
     # The surrounding page carries blog navigation, analytics and the search-engine description.
-    updated = APP.sub(lambda match: match[1] + bundle[2] + match[3], original)
+    updated = APP.sub(lambda match: match[1] + bundle[2] + match[3], updated)
     if updated != original:
         PAGE.write_text(updated, encoding="utf-8")
 
