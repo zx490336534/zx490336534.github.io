@@ -13,11 +13,12 @@ async function main() {
     function mock(route) {
       const request = route.request();
       const url = new URL(request.url());
-      if (url.origin === base.origin) return route.continue();
-      if (request.resourceType() === 'media' && url.hostname === 'github.com') {
+      if (request.resourceType() === 'media' && url.pathname.endsWith('.mp4') &&
+          (url.hostname === 'github.com' || url.origin === base.origin)) {
         requested.push(url.pathname);
         return route.fulfill({ body: fixture, contentType: 'video/mp4' });
       }
+      if (url.origin === base.origin) return route.continue();
       return route.abort();
     }
     await desktop.route('**/*', mock);
@@ -38,6 +39,11 @@ async function main() {
       return new URL(location.href).searchParams.get('episode') === second && v === window.seriesPlayer && v.readyState >= 2;
     }, second);
     assert.equal(await desktop.locator('[data-player-article]').getAttribute('href'), await entries.nth(1).getAttribute('data-article'));
+    // The 1.25s clip can finish while Chrome opens the article in a new tab.
+    await desktop.locator('video').evaluate(v => {
+      if (v.paused) throw new Error('Next did not start the second episode');
+      v.pause();
+    });
     const original = desktop.locator('[data-player-article]');
     assert.equal(await original.getAttribute('target'), '_blank');
     assert.equal(await original.getAttribute('rel'), 'noopener');
@@ -48,15 +54,16 @@ async function main() {
     assert.ok(new URL(desktop.url()).pathname.startsWith('/videos/series/'));
     await openedArticle.close();
 
-    const secondSource = new URL(await entries.nth(1).getAttribute('data-src')).pathname;
+    const secondSource = new URL(await entries.nth(1).getAttribute('data-src'), base).pathname;
     assert.ok(requested.includes(secondSource), 'must actually load the selected file');
     // An actual 1.25s native MP4 ends, yielding the next video on the same element.
     const third = await entries.nth(2).getAttribute('data-player-episode');
+    await desktop.locator('video').evaluate(v => v.play());
     await desktop.waitForFunction(third => {
       const v = document.querySelector('video');
       return new URL(location.href).searchParams.get('episode') === third && v === window.seriesPlayer && v.readyState >= 2;
     }, third);
-    assert.ok(requested.includes(new URL(await entries.nth(2).getAttribute('data-src')).pathname));
+    assert.ok(requested.includes(new URL(await entries.nth(2).getAttribute('data-src'), base).pathname));
     await desktop.locator('[data-autonext]').uncheck();
     await desktop.locator('video').evaluate(v => { v.pause(); v.dispatchEvent(new Event('ended')); });
     assert.equal(new URL(desktop.url()).searchParams.get('episode'), third);

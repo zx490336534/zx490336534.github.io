@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>实现 JWT 登录并生成用户令牌｜视频讲解 · 测试游记</title>
+  <meta name="description" content="用真实 Django 与 SimpleJWT 验证错误凭据、资源身份、访问令牌过期和刷新后恢复。">
+  <meta property="og:title" content="实现 JWT 登录并生成用户令牌｜视频讲解 · 测试游记">
+  <meta property="og:description" content="用真实 Django 与 SimpleJWT 验证错误凭据、资源身份、访问令牌过期和刷新后恢复。">
+  <meta property="og:type" content="video.other">
+  <meta property="og:site_name" content="测试游记">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:url" content="https://www.zhongxin.website/videos/watch/wechat-8a24afcf0727ca/">
+  <meta property="og:image" content="https://www.zhongxin.website/videos/article-posters/wechat-8a24afcf0727ca.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="实现 JWT 登录并生成用户令牌｜视频讲解 · 测试游记">
+  <meta name="twitter:description" content="用真实 Django 与 SimpleJWT 验证错误凭据、资源身份、访问令牌过期和刷新后恢复。">
+  <meta name="twitter:image" content="https://www.zhongxin.website/videos/article-posters/wechat-8a24afcf0727ca.webp">
+  <link rel="canonical" href="https://www.zhongxin.website/videos/watch/wechat-8a24afcf0727ca/">
+  <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
+  <link rel="icon" href="/images/trail.svg" type="image/svg+xml">
+  <script src="/js/appearance.js"></script>
+  <link rel="stylesheet" href="/css/blog.css?v=20261212-watch">
+  <script src="/js/blog.js?v=20261212" defer></script>
+  <script id="site-analytics" src="/js/site-analytics.js" data-website-id="1b24a540-f89e-43de-bf0f-d783133d4a28" defer></script>
+  <meta property="og:video" content="https://www.zhongxin.website/videos/article-media/wechat-8a24afcf0727ca-xiaoxiao.mp4">
+<meta property="og:video:type" content="video/mp4">
+<meta name="robots" content="max-image-preview:large, max-video-preview:-1">
+<script src="/js/video-chapters.js" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"VideoObject","@id":"https://www.zhongxin.website/videos/watch/wechat-8a24afcf0727ca/#video","name":"实现 JWT 登录并生成用户令牌｜视频讲解","mainEntityOfPage":"https://www.zhongxin.website/videos/watch/wechat-8a24afcf0727ca/","isBasedOn":"https://www.zhongxin.website/article/wechat-8a24afcf0727ca.html","publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"description":"用真实 Django 与 SimpleJWT 验证错误凭据、资源身份、访问令牌过期和刷新后恢复。","thumbnailUrl":["https://www.zhongxin.website/videos/article-posters/wechat-8a24afcf0727ca.webp"],"uploadDate":"2026-12-11","duration":"PT100S","contentUrl":"https://www.zhongxin.website/videos/article-media/wechat-8a24afcf0727ca-xiaoxiao.mp4","inLanguage":"zh-CN","url":"https://www.zhongxin.website/videos/watch/wechat-8a24afcf0727ca/","hasPart":[{"@type":"Clip","name":"登录不是验收","startOffset":0,"endOffset":17.1,"url":"https://www.zhongxin.website/videos/watch/wechat-8a24afcf0727ca/?t=0"},{"@type":"Clip","name":"先核对错误凭据","startOffset":17.1,"endOffset":34.167,"url":"https://www.zhongxin.website/videos/watch/wechat-8a24afcf0727ca/?t=17.1"},{"@type":"Clip","name":"把访问令牌用对地方","startOffset":34.167,"endOffset":51.8,"url":"https://www.zhongxin.website/videos/watch/wechat-8a24afcf0727ca/?t=34.167"},{"@type":"Clip","name":"区分短期访问与刷新","startOffset":51.8,"endOffset":68.0,"url":"https://www.zhongxin.website/videos/watch/wechat-8a24afcf0727ca/?t=51.8"},{"@type":"Clip","name":"刷新之后回读结果","startOffset":68.0,"endOffset":83.933,"url":"https://www.zhongxin.website/videos/watch/wechat-8a24afcf0727ca/?t=68.0"},{"@type":"Clip","name":"写成有证据的回归","startOffset":83.933,"endOffset":100,"url":"https://www.zhongxin.website/videos/watch/wechat-8a24afcf0727ca/?t=83.933"}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="wordmark" href="/">测试游记</a>
+      <nav aria-label="主导航"><a href="/">首页</a><a href="/archives/">归档</a><a href="/categories/">分类</a><a href="/series/">系列</a><a href="/videos/" aria-current="location">视频</a><a href="/lab/">工具与课程</a><a href="/about/">关于</a></nav>
+      <div class="masthead-actions">
+        <label class="visually-hidden" for="site-appearance">外观</label>
+        <select id="site-appearance" class="site-appearance" hidden>
+          <option value="system">外观 · 系统</option>
+          <option value="light">外观 · 浅色</option>
+          <option value="dark">外观 · 深色</option>
+        </select>
+        <button type="button" data-open-search class="search-trigger" hidden>搜索 <kbd>⌘/Ctrl K</kbd></button>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="wrap"><article class="watch-page">
+      <header><p class="article-path"><a href="/videos/">视频讲解目录</a></p><h1>实现 JWT 登录并生成用户令牌｜视频讲解</h1></header>
+      <video id="video" controls playsinline preload="metadata" width="1280" height="720" poster="/videos/article-posters/wechat-8a24afcf0727ca.webp"
+         aria-label="实现 JWT 登录并生成用户令牌">
+        <source src="/videos/article-media/wechat-8a24afcf0727ca-xiaoxiao.mp4" type="video/mp4">
+        <track kind="captions" srclang="zh-CN" label="简体中文" src="/videos/article-captions/wechat-8a24afcf0727ca-xiaoxiao.vtt">
+      </video>
+      <p>用真实 Django 与 SimpleJWT 验证错误凭据、资源身份、访问令牌过期和刷新后恢复。</p>
+      <div class="watch-resources"><a href="/article/wechat-8a24afcf0727ca.html">阅读图文原文</a><a href="/videos/article-media/wechat-8a24afcf0727ca-xiaoxiao.mp4" download>下载视频</a></div>
+      <nav aria-label="视频章节"><h2>视频章节</h2><ol><li><a href="?t=0" data-watch-offset="0">0:00 登录不是验收</a> <a href="#chapter-1" aria-label="阅读登录不是验收的文字稿">文字稿</a></li><li><a href="?t=17.1" data-watch-offset="17.1">0:17 先核对错误凭据</a> <a href="#chapter-2" aria-label="阅读先核对错误凭据的文字稿">文字稿</a></li><li><a href="?t=34.167" data-watch-offset="34.167">0:34 把访问令牌用对地方</a> <a href="#chapter-3" aria-label="阅读把访问令牌用对地方的文字稿">文字稿</a></li><li><a href="?t=51.8" data-watch-offset="51.8">0:51 区分短期访问与刷新</a> <a href="#chapter-4" aria-label="阅读区分短期访问与刷新的文字稿">文字稿</a></li><li><a href="?t=68.0" data-watch-offset="68.0">1:08 刷新之后回读结果</a> <a href="#chapter-5" aria-label="阅读刷新之后回读结果的文字稿">文字稿</a></li><li><a href="?t=83.933" data-watch-offset="83.933">1:23 写成有证据的回归</a> <a href="#chapter-6" aria-label="阅读写成有证据的回归的文字稿">文字稿</a></li></ol></nav>
+      <div class="watch-transcript" aria-labelledby="transcript-title"><h2 id="transcript-title">文字稿</h2>
+        <section id="chapter-1"><h3>0:00 登录不是验收</h3><p>拿到了令牌，不等于登录链路已经测完。</p><p>今天用本地 Django 和真实的 Simple JWT，跟一条请求走完登录、访问、到期和刷新。</p><p>整个演示使用虚构账号，画面不展示任何令牌。</p></section><section id="chapter-2"><h3>0:17 先核对错误凭据</h3><p>我们先提交错误密码，接口返回四零一，并且没有发任何令牌。</p><p>再用正确凭据登录，接口返回二零零，同时提供访问令牌和刷新令牌。</p><p>这里仅记录字段是否出现，不记录值。</p></section><section id="chapter-3"><h3>0:34 把访问令牌用对地方</h3><p>接着请求受保护的个人资料接口。</p><p>什么凭据都不传，服务返回四零一。</p><p>携带访问令牌重试，返回二零零，并且返回的用户正是刚才登录的那个。</p><p>只看成功码，不核对身份，仍然不够。</p></section><section id="chapter-4"><h3>0:51 区分短期访问与刷新</h3><p>为了让变化在短片里看得见，实验把访问令牌的有效期压到三秒。</p><p>在到期之后重用原来的访问令牌，服务返回四零一；</p><p>这时应该刷新，而不是拿刷新令牌直接访问业务接口。</p></section><section id="chapter-5"><h3>1:08 刷新之后回读结果</h3><p>刷新接口接受未过期的刷新令牌，返回一个新的访问令牌。</p><p>用它重新请求同一条个人资料接口，返回二零零，用户身份和登录时一致。</p><p>旧访问令牌没有被重新激活。</p><p>把这条链路拆成清楚的回归断言：错误凭据不发令牌，正确访问返回目标身份，过期得到拒绝，刷新之后业务请求恢复。</p></section><section id="chapter-6"><h3>1:23 写成有证据的回归</h3><p>三秒只是演示设置，不是生产建议。</p></section>
+      </div>
+    </article></main>
+  <footer class="wrap footer">
+    <a class="footer-brand" href="/">测试游记<span>听白的技术博客</span></a>
+    <nav aria-label="页脚导航">
+      <a href="/archives/">文章归档</a><a href="/series/">系列阅读</a><a href="/tags/">标签</a><a href="/lab/">工具与课程</a><a href="/atom.xml">RSS</a>
+    </nav>
+    <nav class="footer-contact" aria-label="联系方式">
+      <a href="mailto:490336534@qq.com">490336534@qq.com</a><a href="https://github.com/zx490336534">GitHub</a>
+    </nav>
+  </footer>
+  <dialog id="search-dialog" aria-labelledby="search-title">
+    <div class="search-heading"><h2 id="search-title">搜索文章</h2><form method="dialog"><button>关闭</button></form></div>
+    <label class="visually-hidden" for="article-search">搜索标题、分类、标签或小节</label>
+    <input id="article-search" type="search" placeholder="搜标题、分类、标签或小节…" autocomplete="off" maxlength="100" autofocus>
+    <p id="search-status" role="status"></p>
+    <ol id="search-results"></ol>
+  </dialog>
+</body>
+</html>

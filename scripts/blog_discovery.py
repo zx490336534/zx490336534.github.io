@@ -68,6 +68,31 @@ EVIDENCE = {
 # Dates are the exact created_at values of the named public GitHub Release assets,
 # not the post's publication date, release tag date, or site rebuild time.
 WATCH = {
+    "34a48abe": None,
+    "8a8ca739": None,
+    "fea5375c": None,
+    "kitaru-agent-replay-regression": None,
+    "mcp-gateway-name-collision": None,
+    "pi-agent-four-tools": None,
+    "temporal-agent-recovery": None,
+    "traffic-replay-diff-report": None,
+    "wechat-0b8be30d136af6": None,
+    "wechat-0dfda89fb1308d": None,
+    "wechat-19a1e9c6913bbd": None,
+    "wechat-22d251b2e73ad4": None,
+    "wechat-285cca9b54720c": None,
+    "wechat-2f87333a4bad01": None,
+    "wechat-3c59806901e099": None,
+    "wechat-3e149d6ca19aba": None,
+    "wechat-48b4c16be62430": None,
+    "wechat-60ccc04bb12498": None,
+    "wechat-64860df972dac7": None,
+    "wechat-8a24afcf0727ca": None,
+    "wechat-9221048d88b8d6": None,
+    "wechat-b1bcc0bd35b2e8": None,
+    "wechat-bd925d2b69be2d": None,
+    "wechat-c62eefa259965b": None,
+    "wechat-d41d5dcfd90fdd": None,
     "wechat-b827a65e9ce216": None,
     "1334bf77": None,
     "wechat-2bf112d121a436": None,
@@ -109,7 +134,6 @@ WATCH = {
     "d139d32f": None,
     "e4409899": None,
     "freehand-agent-harness": None,
-    # Release-hosted pilot: require verified metadata from the current video manifest.
     "wechat-05f8aeba680641": None,
     "promptfoo-agent-regression": (
         "2026-11-25T08:37:53Z", "用 Promptfoo 验证排队状态：固定反例、本地模拟接口和发布回归的区别。",
@@ -231,10 +255,10 @@ def series_evidence():
       <li><a href="/article/skill-regression-testing.html#evidence-title">改完 Skill，怎么查旧任务有没有退步？</a> 用一份周报检查「待验收」有没有被写成「已解决」。</li>
       <li><a href="/article/freehand-agent-harness.html#evidence-title">精简 Agent 框架，哪些模型反而会掉分？</a> 对照 Freehand 论文里的两组结果。</li>
       <li><a href="/article/promptfoo-agent-regression.html#evidence-title">用 Promptfoo 测「排队中却说已完成」</a>：固定样本先验证断言，再把同一条规则接到本地模拟接口。 <a href="/videos/watch/promptfoo-agent-regression/">看排队状态的断言演示 ↗</a></li>
-      <li><a href="/article/kitaru-agent-replay-regression.html#evidence-title">用 Kitaru 回放「声称只转人工，实际尝试退款」</a>：对照工具轨迹，检查面向用户的回复有没有掩盖不该发生的动作。</li>
+      <li><a href="/article/kitaru-agent-replay-regression.html#evidence-title">用 Kitaru 回放「声称只转人工，实际尝试退款」</a>：对照工具轨迹，检查面向用户的回复有没有掩盖不该发生的动作。 <a href="/videos/watch/kitaru-agent-replay-regression/">看工具记录和回放判定 ↗</a></li>
       <li><a href="/article/llm-judge-empty-output.html#evidence-title">用正反样本核对 AI 裁判的评分</a>：把空输出单列，避免把运行失败混进评分一致率。 <a href="/videos/watch/llm-judge-empty-output/">看空输出如何改变一致率 ↗</a></li>
       <li><a href="/article/agent-ui-testing.html#evidence-title">测试 UI「保存成功」后的真实状态</a>：不只看提示，刷新页面后还要核验结果是否保留。 <a href="/videos/watch/agent-ui-testing/">看保存后回读对照 ↗</a></li>
-      <li><a href="/article/temporal-agent-recovery.html#evidence-title">测试 Agent 中断恢复后有没有重复写入</a>：回放和重试都可能发生，最后用业务结果核对有没有重复执行。</li>
+      <li><a href="/article/temporal-agent-recovery.html#evidence-title">测试 Agent 中断恢复后有没有重复写入</a>：回放和重试都可能发生，最后用业务结果核对有没有重复执行。 <a href="/videos/watch/temporal-agent-recovery/">看回执丢失后的重试过程 ↗</a></li>
     </ul>
     <p><a href="/tools/test-cases/">打开测试用例生成器与脑图编辑器 →</a> · <a href="/about/#selected-work">查看代表作品和验证方式 →</a></p>
   </section>"""
@@ -332,15 +356,19 @@ def verified_watch(post):
 
 def editorial_source_url(media, slug):
     # A source download must be the specific editable companion of the hosted video.
-    if "editable_source" not in media:
-        return ""
     prefix = r"https://github\.com/zx490336534/zx490336534\.github\.io/releases/download/article-videos-remaster-[0-9]{8}-[0-9]{4}/"
-    src, actual = media.get("src"), media["editable_source"]
+    src, actual = media.get("src"), media.get("editable_source")
     video_name = slug + "-xiaoxiao.mp4"
+    if "release_src" in media:
+        if src != "/videos/article-media/" + video_name:
+            raise ValueError(f"镜像文件名与原视频不符：{slug}")
+        src = media["release_src"]
+    elif "editable_source" not in media:
+        return ""
     if (not isinstance(src, str) or not re.fullmatch(prefix + re.escape(video_name), src)
-            or actual != src[:-len(video_name)] + slug + "-source.tar.gz"):
+            or ("editable_source" in media and actual != src[:-len(video_name)] + slug + "-source.tar.gz")):
         raise ValueError(f"可编辑源码必须来自同一经过验证的视频批次：{slug}")
-    return actual
+    return actual or ""
 
 
 def video_watch(post, root, site):
@@ -369,7 +397,11 @@ def video_watch(post, root, site):
         sections.append(f'<section id="chapter-{i}"><h3>{time} {escape(label)}</h3>{paragraphs}</section>')
     video = {
         "@type": "VideoObject",
-        "name": post.display_title + "｜视频讲解",
+        "@id": site + path + "#video",
+        "name": post.title + "｜视频讲解",
+        "mainEntityOfPage": site + path,
+        "isBasedOn": site + post.path,
+        "publisher": author_metadata(site),
         "description": description,
         "thumbnailUrl": [site + media["poster"]],
         "uploadDate": published,
@@ -380,21 +412,26 @@ def video_watch(post, root, site):
         "hasPart": clips,
     }
     source_url = editorial_source_url(media, slug)
-    source_link = f' · <a href="{escape(source_url)}">下载可编辑源码</a>' if source_url else ""
+    source_link = f'<a href="{escape(source_url)}">下载可编辑源码</a>' if source_url else ""
+    download = escape(media.get("release_src", media["src"]))
     body = f"""<article class="watch-page">
-      <header><p class="article-path"><a href="/videos/">视频讲解目录</a></p><h1>{escape(post.display_title)}：视频讲解</h1></header>
-      <video controls playsinline preload="metadata" width="1280" height="720" poster="{escape(media["poster"])}"
-         aria-label="{escape(post.display_title)}">
+      <header><p class="article-path"><a href="/videos/">视频讲解目录</a></p><h1>{escape(post.title)}｜视频讲解</h1></header>
+      <video id="video" controls playsinline preload="metadata" width="1280" height="720" poster="{escape(media["poster"])}"
+         aria-label="{escape(post.title)}">
         <source src="{escape(media["src"])}" type="video/mp4">
         <track kind="captions" srclang="zh-CN" label="简体中文" src="{escape(media["captions"])}">
       </video>
-      <p>{escape(description)} <a href="{post.path}">查看图文原文 →</a> · <a href="{escape(media["src"])}">下载视频</a>{source_link}</p>
+      <p>{escape(description)}</p>
+      <div class="watch-resources"><a href="{post.path}">阅读图文原文</a><a href="{download}" download>下载视频</a>{source_link}</div>
       <nav aria-label="视频章节"><h2>视频章节</h2><ol>{''.join(nav)}</ol></nav>
       <div class="watch-transcript" aria-labelledby="transcript-title"><h2 id="transcript-title">文字稿</h2>
         {''.join(sections)}
       </div>
     </article>"""
-    head = '<script src="/js/video-chapters.js" defer></script>\n' + json_ld(video)
+    head = (f'<meta property="og:video" content="{escape(video["contentUrl"])}">\n'
+            '<meta property="og:video:type" content="video/mp4">\n'
+            '<meta name="robots" content="max-image-preview:large, max-video-preview:-1">\n'
+            '<script src="/js/video-chapters.js" defer></script>\n' + json_ld(video))
     return path, body, description, head
 
 
@@ -423,6 +460,7 @@ def sitemap_topics(catalog):
 
 SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
 VIDEO_SITEMAP_NS = "http://www.google.com/schemas/sitemap-video/1.1"
+SITEMAP_INDEX_PATH = "/sitemap-index.xml"
 SITEMAP_PATH = "/sitemap.xml"
 VIDEO_SITEMAP_PATH = "/sitemap-videos.xml"
 
@@ -455,6 +493,13 @@ def sitemap_xml(root):
     return '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(root, encoding="unicode") + "\n"
 
 
+def sitemap_index(site):
+    root = ET.Element("sitemapindex", xmlns=SITEMAP_NS)
+    for path in (SITEMAP_PATH, VIDEO_SITEMAP_PATH):
+        ET.SubElement(ET.SubElement(root, "sitemap"), "loc").text = site + path
+    return sitemap_xml(root)
+
+
 def sitemap(posts, series, site, catalog, course_paths, playlists):
     paths = {
         "/", "/archives/", "/series/", "/categories/", "/about/", "/lab/", "/videos/", TOOL_PATH, "/tools/spec-collab/",
@@ -485,7 +530,7 @@ def video_sitemap(posts, site):
         ET.SubElement(url, "loc").text = site + watch_path(slug)
         node = ET.SubElement(url, f"{{{VIDEO_SITEMAP_NS}}}video")
         for key, value in [
-            ("thumbnail_loc", site + media["poster"]), ("title", post.display_title + "｜视频讲解"),
+            ("thumbnail_loc", site + media["poster"]), ("title", post.title + "｜视频讲解"),
             ("description", description), ("content_loc", video_source_url(media, site)),
             ("duration", str(media["duration"])), ("publication_date", published),
         ]:
@@ -528,6 +573,7 @@ def llms_txt(posts, site):
         "## 订阅与索引",
         "",
         f"- [Atom 订阅]({site}/atom.xml)",
+        f"- [站点地图索引]({site}{SITEMAP_INDEX_PATH})",
         f"- [站点地图]({site}/sitemap.xml)",
         f"- [视频站点地图]({site}/sitemap-videos.xml)",
         "",

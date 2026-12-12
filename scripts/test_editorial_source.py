@@ -8,6 +8,17 @@ class EditorialSource(unittest.TestCase):
     def test_paired_exact(self):
         src=self.base+'demo-xiaoxiao.mp4'; sidecar=self.base+'demo-source.tar.gz'
         self.assertEqual(editorial_source_url({'src':src,'editable_source':sidecar},'demo'),sidecar)
+    def test_local_mirror_keeps_original_pair(self):
+        release = self.base + "demo-xiaoxiao.mp4"
+        mirror = {"src": "/videos/article-media/demo-xiaoxiao.mp4", "release_src": release}
+        self.assertEqual(editorial_source_url(mirror, "demo"), "")
+        mirror["editable_source"] = self.base + "demo-source.tar.gz"
+        self.assertEqual(editorial_source_url(mirror, "demo"), mirror["editable_source"])
+        for bad in ({"src": "/videos/article-media/other-xiaoxiao.mp4"},
+                    {"release_src": release.replace("0112", "0111")}, {"release_src": "https://example.com/video.mp4"}):
+            with self.assertRaises(ValueError):
+                editorial_source_url(mirror | bad, "demo")
+
     def test_reject_unpaired_or_unsafe(self):
         good=self.base+'demo-xiaoxiao.mp4'; sidecar=self.base+'demo-source.tar.gz'
         for a,b in [(good,self.base+'other-source.tar.gz'),(good,sidecar+'?x=1'),

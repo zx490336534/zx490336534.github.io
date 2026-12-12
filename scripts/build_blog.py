@@ -332,6 +332,8 @@ def update_resource_head_tags():
 def shell(title, path, content, description=DESCRIPTION, extra_head="", *, canonical_path=None, noindex=False, image=""):
     is_article = path.startswith("/article/")
     style_version = "20261212-guides" if is_article else "20261212"
+    if path.startswith("/videos/watch/"):
+        style_version = "20261212-watch"
     title_tag = discovery.HOME_TITLE if path == "/" else f"{title} · {NAME}"
     nav = [
         ("首页", "/"), ("归档", "/archives/"), ("分类", "/categories/"),
@@ -703,6 +705,8 @@ def article_video(post):
 
 # Keep the published headline and historical links when clarifying older search titles.
 SEARCH_TITLES = {
+    "agent-ui-testing": "AI 做 UI 自动化测试：为什么提示保存成功，刷新后数据却丢了？",
+    "pi-agent-four-tools": "Pi Agent 的四个默认工具怎么用？从失败单测到回归验证",
     "freehand-agent-harness": "Freehand 论文对照实验：精简 Agent Harness 对得分和成本的影响",
     "skill-regression-testing": "Skill 回归测试：改完 SKILL.md 或更换模型后怎么验证",
     "temporal-agent-recovery": "Temporal 如何恢复中断的 Agent 任务并避免重复写入",
@@ -818,7 +822,8 @@ def article(post, older, newer, series_position=None, follow_up=None):
             f'<figure class="article-cover"><img src="{html(post.display_cover)}" alt=""{cover_attrs} decoding="async"></figure>'
         )
     stem = Path(post.path).stem
-    watch_link = (f'<p class="watch-link"><a href="{discovery.watch_path(stem)}">打开独立观看页和文字稿 →</a></p>'
+    watch_link = (f'<span class="watch-link"><a href="{discovery.watch_path(stem)}">'
+                  f'看视频与文字稿（{video_series.clock(post.video["duration"])}）</a></span>'
                   if stem in discovery.WATCH else "")
     # Keep the public demo outside the source article body and before the video.
     tool_link = ('<p class="watch-link"><a href="/tools/test-cases/">打开测试用例脑图工作台（当前单文件版） →</a><br>上文介绍的是早期架构方案。当前工具把会话保存在此浏览器中；手动编辑脑图、导出 CSV 或 XMind 不需要模型网关，只有 AI 生成和修改需要配置网关。</p>'
@@ -853,7 +858,7 @@ def article(post, older, newer, series_position=None, follow_up=None):
         <div class="entry-meta"><span class="post-author">{author}</span><time itemprop="datePublished" datetime="{html(post.published)}">{html(post.day)}</time>
           <span class="post-category" hidden>{original_categories}</span>
           <span class="read-time">{reading_time(post)}</span>
-          <a href="#comments" data-jump-comments>评论</a>{position_link(series_position)}</div>
+          <a href="#comments" data-jump-comments>评论</a>{watch_link}{position_link(series_position)}</div>
         <nav class="article-path" aria-label="文章分类"><a href="/categories/">分类</a> <span aria-hidden="true">/</span> {trail}</nav>
       </div>
     </header>
@@ -861,7 +866,7 @@ def article(post, older, newer, series_position=None, follow_up=None):
       {outline}
       <div class="article-main">
         {correction}{discovery.evidence_card(post) or geo.card(post)}
-        <div class="post-body" id="article-text">{post.body}</div>{tool_link}{article_video(post)}{watch_link}
+        <div class="post-body" id="article-text">{post.body}</div>{tool_link}{article_video(post)}
         {source}
         <div class="post-tags" aria-label="文章标签">{tags}</div>
         <div class="legacy-tags" hidden>{original_tags}</div>
@@ -1138,13 +1143,14 @@ def main():
     for post in posts:
         if Path(post.path).stem in discovery.WATCH:
             path, content, description, head = discovery.video_watch(post, ROOT, SITE)
-            write(path, shell(post.display_title + "｜视频讲解", path, content, description, head, image=post.video["poster"]))
+            write(path, shell(post.title + "｜视频讲解", path, content, description, head, image=post.video["poster"]))
     playlists, memberships = video_series.make_playlists(posts, series, positions)
     content, description, markup, cover = video_series.library(posts, playlists, memberships, SITE)
     write("/videos/", shell("视频系列", "/videos/", content, description, markup, image=cover))
     for playlist in playlists:
         content, description, markup = video_series.player(playlist, SITE)
         write(playlist.path, shell(playlist.title + "｜视频系列", playlist.path, content, description, markup, image=playlist.episodes[0].video["poster"]))
+    write(discovery.SITEMAP_INDEX_PATH, discovery.sitemap_index(SITE))
     write(discovery.SITEMAP_PATH, discovery.sitemap(posts, series, SITE, catalog, public_course_paths(), playlists))
     write(discovery.VIDEO_SITEMAP_PATH, discovery.video_sitemap(posts, SITE))
     lab = (

@@ -15,7 +15,7 @@ import xml.etree.ElementTree as ET
 from bs4 import BeautifulSoup
 from blog_discovery import (
     AUTHOR_ALIASES, AUTHOR_NAME, AUTHOR_PATH, EDITORIAL_LASTMOD, EVIDENCE, SERIES_PATH,
-    SITEMAP_PATH, VIDEO_SITEMAP_PATH, WATCH, caption_cues, watch_path,
+    SITEMAP_INDEX_PATH, SITEMAP_PATH, VIDEO_SITEMAP_PATH, WATCH, caption_cues, watch_path,
 )
 from blog_geo import GUIDES, NOTES, HARD_RISK, SENSITIVE_LINE, SENSITIVE_TOPIC, compact, fragments, safe
 from blog_portfolio import dimensions
@@ -75,6 +75,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline", help="Git revision used to verify article body and video preservation")
     args = parser.parse_args()
+    root = ET.parse(target(SITEMAP_INDEX_PATH)).getroot()
+    assert root.tag == f'{{{NS["map"]}}}sitemapindex'
+    assert [node.text for node in root.findall("map:sitemap/map:loc", NS)] == [
+        SITE + SITEMAP_PATH, SITE + VIDEO_SITEMAP_PATH]
     sitemap = ET.parse(target(SITEMAP_PATH))
     videos = ET.parse(target(VIDEO_SITEMAP_PATH))
     web_urls = sitemap.findall("map:url", NS)
@@ -108,8 +112,8 @@ def main():
         links = page(path).select('.series-start-links a[href^="/videos/"]')
         assert [link["href"] for link in links] == ([expected] if expected in playlist_paths else []), path
     case_watch = page(SERIES_PATH).select('.editorial-evidence a[href^="/videos/watch/"]')
-    # This guide curates three clips; future independent watch pages need no link here.
-    case_watch_slugs = ("promptfoo-agent-regression", "llm-judge-empty-output", "agent-ui-testing")
+    case_watch_slugs = ("promptfoo-agent-regression", "kitaru-agent-replay-regression",
+                        "llm-judge-empty-output", "agent-ui-testing", "temporal-agent-recovery")
     assert set(case_watch_slugs) <= WATCH.keys()
     assert [link["href"] for link in case_watch] == [watch_path(slug) for slug in case_watch_slugs]
     assert all(page(link["href"]).select_one("main video") for link in case_watch)
@@ -127,7 +131,7 @@ def main():
     assert all(loc.text == SITE + p for loc, p in zip(sitemap.findall("map:url/map:loc", NS), paths))
     robots = (ROOT / "robots.txt").read_text()
     assert {line for line in robots.splitlines() if line.startswith("Sitemap:")} == {
-        f"Sitemap: {SITE}{SITEMAP_PATH}", f"Sitemap: {SITE}{VIDEO_SITEMAP_PATH}"
+        f"Sitemap: {SITE}{SITEMAP_INDEX_PATH}", f"Sitemap: {SITE}{SITEMAP_PATH}", f"Sitemap: {SITE}{VIDEO_SITEMAP_PATH}"
     }
     assert "Disallow: /" not in robots
     articles = list((ROOT / "article").glob("*.html"))
@@ -326,7 +330,15 @@ def main():
             assert old_body.decode_contents() == original_body.decode_contents(), path
             for panel in [*previous.select(".article-video > .video-transcript"), *transcripts]:
                 panel.decompose()
-            assert str(previous.select_one(".article-video")) == str(markup.select_one(".article-video")), path
+            # A migrated recording keeps its original download URL on its watch page.
+            old_video, new_video = previous.select_one(".article-video"), markup.select_one(".article-video")
+            if old_video and new_video and old_video.source["src"] != new_video.source["src"]:
+                old_src = old_video.source["src"]
+                assert page(watch_path(article.stem)).select_one(f'a[href="{old_src}"]'), path
+                assert new_video.source["src"] == "/videos/article-media/" + Path(old_src).name, path
+                old_video.source["src"] = new_video.source["src"]
+                old_video.select_one(".article-video-download a")["href"] = new_video.source["src"]
+            assert str(old_video) == str(new_video), path
             # Responsive variants may add size hints, while the original cover must stay identical.
             old_cover = previous.select_one(".article-cover img")
             if old_cover and not old_cover.has_attr("width"):
@@ -352,6 +364,11 @@ def main():
         cap = markup.select_one("video track")["src"]
         data = json.loads(markup.select_one('script[type="application/ld+json"]').string)["@graph"][0]
         assert data["@type"] == "VideoObject" and data["contentUrl"] == absolute_source
+        assert source_url == f"/videos/article-media/{slug}-xiaoxiao.mp4" and target(source_url).is_file(), slug
+        assert data["mainEntityOfPage"] == SITE + watch_path(slug) and data["@id"] == data["url"] + "#video"
+        assert data["isBasedOn"] == SITE + f"/article/{slug}.html"
+        assert len(markup.select("main video")) == 1 and markup.select_one("main video#video[controls]")
+        assert markup.select_one('meta[property="og:video"]')["content"] == absolute_source
         sitemap_entry = next(entry for entry in video_urls if entry.findtext("map:loc", namespaces=NS) == SITE + watch_path(slug))
         assert sitemap_entry.findtext("video:video/video:publication_date", namespaces=NS) == data["uploadDate"]
         assert sitemap_entry.findtext("video:video/video:content_loc", namespaces=NS) == absolute_source
@@ -359,8 +376,12 @@ def main():
         assert [p.get_text(strip=True) for p in markup.select(".watch-transcript section p")] == cues, slug
         art = page(f"/article/{slug}.html")
         assert art.select_one(".article-video video source")["src"] == source_url
-        assert art.select_one(".watch-link a")["href"] == watch_path(slug)
+        assert art.select_one(".article-header .watch-link a")["href"] == watch_path(slug)
+        assert data["name"] == markup.h1.get_text(strip=True) == sitemap_entry.findtext("video:video/video:title", namespaces=NS)
+        assert data["description"] == sitemap_entry.findtext("video:video/video:description", namespaces=NS)
         entry = manifest[f"/article/{slug}.html"]
+        if "release_src" in entry:
+            assert markup.select_one(f'a[href="{entry["release_src"]}"]'), slug
         chapters = entry["watch"]["chapters"] if "watch" in entry else WATCH[slug][2]
         assert len(markup.select(".watch-transcript section")) == len(chapters), slug
         assert [(clip["startOffset"], clip["name"]) for clip in data["hasPart"]] == [
