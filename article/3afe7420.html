@@ -82,11 +82,11 @@
 <h3 id="HTTP请求-路径"><a class="headerlink" href="#HTTP请求-路径" title="HTTP请求-路径"></a>HTTP请求-路径</h3><p><img alt="路径" decoding="async" height="478" loading="lazy" src="/images/blog-media/fb4fceebb8177888f2df.webp" width="1059"/></p>
 <p id="passage-f776615a0b2e">不要在这个地址中写<code>domain</code>和<code>端口</code>信息，只写路径信息</p>
 <p id="passage-07e2aa90fd54">不要忘记开头的<code>/</code></p>
-<p id="passage-bcff4fdf2341">前后的空格要删除。如果没有删除，请求的时候会多<code>%20</code></p>
+<p id="passage-bcff4fdf2341">前后的空格要删除。如果没有删除，请求时会多<code>%20</code></p>
 <h3 id="HTTP请求-内容编码"><a class="headerlink" href="#HTTP请求-内容编码" title="HTTP请求-内容编码"></a>HTTP请求-内容编码</h3><p><img alt="内容编码" decoding="async" height="478" loading="lazy" src="/images/blog-media/48599c12283703caf515.webp" width="1059"/></p>
 <p id="passage-ecc0d9dc859c">默认<code>utf-8</code></p>
 <p id="passage-b216a011ab5c">只对<strong>请求体</strong>进行编码，对<strong>响应体</strong>无效</p><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="上排把图案压成一串印记，下排用放大镜从另一串印记辨认出形状，两排互不相连。" decoding="async" height="734" loading="lazy" src="/images/article-figures/3afe7420-request-body-encode-and-response-decode-separate.webp" width="1100"/><figcaption>请求体编码决定发出的文字如何变成字节；响应解码决定收到的字节如何显示成文字。改一边的设置不会自动修好另一边。</figcaption></figure>
-<p id="passage-c5d5d1f44957">http请求的四部分：</p>
+<p id="passage-c5d5d1f44957">一条 HTTP 请求可以拆成四个部分。</p>
 <ul>
 <li id="passage-6d863ce6320b">请求行</li>
 <li id="passage-95f263eaa60c">请求头 request-header</li>
@@ -118,19 +118,19 @@
 <p id="passage-3d5a400fffb5">打开<code>/apache-jmeter-5.1.1/bin/jmeter.properties</code></p>
 <p id="passage-a69c2f43a88d">找到</p>
 <figure class="highlight plain"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/><span class="line">2</span><br/></pre></td><td class="code"><pre id="passage-bfe75f4b5e5f"><span class="line"># The encoding to be used if none is provided (default ISO-8859-1)</span><br/><span class="line">#sampleresult.default.encoding=ISO-8859-1</span><br/></pre></td></tr></tbody></table></figure>
-<p id="passage-33e69b729f75">根据响应信息中的编码修改<code>sampleresult.default.encoding</code>值。修改后保存重启Jmeter</p>
+<p id="passage-33e69b729f75">根据响应信息中的编码修改<code>sampleresult.default.encoding</code>值。修改后保存重启 JMeter</p>
 <p id="passage-b2f930ab63f3">查看方法：</p>
 <p id="passage-60b1fd2da331">请求相应地址后查看<code>网页源代码</code>在头部找到「meta-content」</p>
 <figure class="highlight html"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/><span class="line">2</span><br/><span class="line">3</span><br/><span class="line">4</span><br/><span class="line">5</span><br/><span class="line">6</span><br/><span class="line">7</span><br/></pre></td><td class="code"><pre id="passage-11d475469579"><span class="line"><span class="tag">&lt;<span class="name">meta</span> <span class="attr">http-equiv</span>=<span class="string">"X-UA-Compatible"</span> <span class="attr">content</span>=<span class="string">"IE=edge,chrome=1"</span>&gt;</span></span><br/><span class="line"><span class="tag">&lt;<span class="name">meta</span> <span class="attr">http-equiv</span>=<span class="string">"content-type"</span> <span class="attr">content</span>=<span class="string">"text/html;charset=utf-8"</span>&gt;</span></span><br/><span class="line"><span class="tag">&lt;<span class="name">meta</span> <span class="attr">content</span>=<span class="string">"always"</span> <span class="attr">name</span>=<span class="string">"referrer"</span>&gt;</span></span><br/><span class="line"><span class="tag">&lt;<span class="name">meta</span> <span class="attr">name</span>=<span class="string">"theme-color"</span> <span class="attr">content</span>=<span class="string">"#2932e1"</span>&gt;</span></span><br/><span class="line"><span class="tag">&lt;<span class="name">link</span> <span class="attr">rel</span>=<span class="string">"shortcut icon"</span> <span class="attr">href</span>=<span class="string">"/favicon.ico"</span> <span class="attr">type</span>=<span class="string">"image/x-icon"</span> /&gt;</span></span><br/><span class="line"><span class="tag">&lt;<span class="name">link</span> <span class="attr">rel</span>=<span class="string">"icon"</span> <span class="attr">sizes</span>=<span class="string">"any"</span> <span class="attr">mask</span> <span class="attr">href</span>=<span class="string">"//www.baidu.com/img/baidu_85beaf5496f291521eb75ba38eacbd87.svg"</span>&gt;</span></span><br/><span class="line"><span class="tag">&lt;<span class="name">link</span> <span class="attr">rel</span>=<span class="string">"search"</span> <span class="attr">type</span>=<span class="string">"application/opensearchdescription+xml"</span> <span class="attr">href</span>=<span class="string">"/content-search.xml"</span> <span class="attr">title</span>=<span class="string">"百度搜索"</span> /&gt;</span></span><br/></pre></td></tr></tbody></table></figure>
 <p id="passage-51e9af1cdbf3">可以看出上面这段代码的编码为<code>utf-8</code></p>
 <h3 id="HTTP请求-自动重定向"><a class="headerlink" href="#HTTP请求-自动重定向" title="HTTP请求-自动重定向"></a>HTTP请求-自动重定向</h3><p><img alt="重定向" decoding="async" height="478" loading="lazy" src="/images/blog-media/4f902d64840a0c3070a2.webp" width="1059"/></p>
 <p><img alt="自动重定向" decoding="async" height="957" loading="lazy" src="/images/blog-media/5128b92f7f5d0bb740cb.webp" width="1080"/></p>
-<p id="passage-c9720d536116">都是重定向。HTTP响应码都是300系列</p>
+<p id="passage-c9720d536116">都是重定向。HTTP 响应码都是300系列</p>
 <p id="passage-c816ee51485b">没有中间过程，无法进行中间数据提取</p>
 <h3 id="HTTP请求-跟随重定向"><a class="headerlink" href="#HTTP请求-跟随重定向" title="HTTP请求-跟随重定向"></a>HTTP请求-跟随重定向</h3><p><img alt="跟随重定向" decoding="async" height="960" loading="lazy" src="/images/blog-media/763d1c3e275b432f9f10.webp" width="1080"/></p>
 <p id="passage-10ab11928295">默认勾选</p>
 <p id="passage-d725d4b6fb6f">可以提取中间过程，用于后续关联</p>
-<p id="passage-051e43d51194">从图中可以看到，它将每次跳转都展示给了我们，可以展开查看每次跳转情况</p><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="上排只保留终点的金色圆片；下排保留蓝、绿、金三块，既有中间记录也有同一个终点。" decoding="async" height="734" loading="lazy" src="/images/article-figures/3afe7420-redirect-final-record-versus-intermediate-records.webp" width="1100"/><figcaption>同一次模拟跳转可以只展示最终结果，也可以保留逐步记录。终点一样，并不意味着观察报告里留下的细节一样。</figcaption></figure>
+<p id="passage-051e43d51194">从图中可以看到，每次重定向都有单独的记录。逐条展开，就能看清请求是怎么跳转的。</p><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="上排只保留终点的金色圆片；下排保留蓝、绿、金三块，既有中间记录也有同一个终点。" decoding="async" height="734" loading="lazy" src="/images/article-figures/3afe7420-redirect-final-record-versus-intermediate-records.webp" width="1100"/><figcaption>同一次模拟跳转可以只展示最终结果，也可以保留逐步记录。终点一样，并不意味着观察报告里留下的细节一样。</figcaption></figure>
 <h3 id="HTTP请求-使用KeepAlive"><a class="headerlink" href="#HTTP请求-使用KeepAlive" title="HTTP请求-使用KeepAlive"></a>HTTP请求-使用KeepAlive</h3><p><img alt="使用KeepAlive" decoding="async" height="478" loading="lazy" src="/images/blog-media/d73e18d6bed4a03e012c.webp" width="1059"/></p>
 <p id="passage-9746315532cc">默认都是长连接</p>
 <h3 id="HTTP请求-消息体数据"><a class="headerlink" href="#HTTP请求-消息体数据" title="HTTP请求-消息体数据"></a>HTTP请求-消息体数据</h3><p id="passage-f9e986dbf14a">参数-消息体数据是互斥的，写了之后无法写另一个</p>

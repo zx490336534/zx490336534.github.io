@@ -67,7 +67,7 @@
       <div class="article-main">
         <section class="reading-guide" data-reading-kind="reviewed" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">SQLite 与 SQLAlchemy 各承担什么职责？</h2><p class="takeaway">SQLite 保存数据，SQLAlchemy 用模型表达表结构和字段。核对映射时可以把模型与实际建表结果对照。</p><p class="reading-scope">对照原文<a href="#%E5%AE%9A%E4%B9%89%E8%A1%A8%E7%BB%93%E6%9E%84%EF%BC%8C%E8%AE%BE%E8%AE%A1%E8%A1%A8">定义表结构，设计表</a> <small>速读更新于 <time datetime="2026-12-12">2026-12-12</time></small></p></section>
         <div class="post-body" id="article-text"><h2 id="Flask-数据库和模型-十"><a class="headerlink" href="#Flask-数据库和模型-十" title="Flask(数据库和模型 十)"></a>Flask(数据库和模型 十)</h2><h2 id="使用原生SQL来进行sqlite的使用"><a class="headerlink" href="#使用原生SQL来进行sqlite的使用" title="使用原生SQL来进行sqlite的使用"></a>使用原生SQL来进行sqlite的使用</h2><h3 id="sqlite的好处"><a class="headerlink" href="#sqlite的好处" title="sqlite的好处"></a>sqlite的好处</h3><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="一本合上的薄册子旁是打开的同款册子，里面收着三张表格卡。" decoding="async" height="734" loading="lazy" src="/images/article-figures/9ce49263-sqlite-single-local-file-multiple-tables.webp" width="1100"/><figcaption>SQLite 通常把一个数据库保存在本地文件中，一个文件可以有多张表。这个本地例子可以直接打开文件，不需要先连接独立的数据库服务器。</figcaption></figure><ol>
-<li id="passage-7173e7c0464f">sqlite3 开箱即用</li>
+<li id="passage-7173e7c0464f">sqlite3 开箱即用，可以先拿它试着操作数据库。</li>
 <li id="passage-d1e380bea6ce">小巧，功能还比较强大，百万级别</li>
 <li id="passage-b0f05a890758">不需要联网</li>
 <li id="passage-12f377698e9c">测试平台<span id="more"></span>
@@ -80,15 +80,15 @@
 </blockquote>
 <p><img alt="ORM" decoding="async" height="454" loading="lazy" src="/images/blog-media/a1b1cefe70ccbb9e8816.webp" width="855"/></p>
 <h3 id="好处"><a class="headerlink" href="#好处" title="好处"></a>好处</h3><ol>
-<li id="passage-c8c2b198e62b">避免SQL注入</li>
+<li id="passage-c8c2b198e62b">避免 SQL 注入</li>
 <li id="passage-1cb9ad91a274">无需为各个不同的数据写不同的查询语句</li>
 </ol>
 <h3 id="坏处"><a class="headerlink" href="#坏处" title="坏处"></a>坏处</h3><ol>
-<li id="passage-fb4cb12171fb">每个具体的语法不一样，但是SQL语句是通用的</li>
+<li id="passage-fb4cb12171fb">每个具体的语法不一样，但是 SQL 语句是通用的</li>
 <li id="passage-72ccfa5b3838">学习成本较高</li>
 </ol>
 <h3 id="建表"><a class="headerlink" href="#建表" title="建表"></a>建表</h3><ul>
-<li id="passage-05fe5051040d">手工建表：先创建，再根据表结构写代码</li>
+<li id="passage-05fe5051040d">手工建表时，先在数据库中建好表，再对照表结构编写代码。</li>
 <li id="passage-b8850c71109e">ORM：先写代码，通过代码自动创建表结构</li>
 </ul>
 <h2 id="ORM数据库创建步骤"><a class="headerlink" href="#ORM数据库创建步骤" title="ORM数据库创建步骤"></a>ORM数据库创建步骤</h2><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="左边的两格托盘经过中间的三格设计图后变成三格，原来的两块蓝色积木仍保留在右边。" decoding="async" height="734" loading="lazy" src="/images/article-figures/9ce49263-planned-model-shape-change.webp" width="1100"/><figcaption>首次建表和修改已有表不是一回事。已有记录时，先明确要加哪一列、现有记录该保留什么，再用迁移记录这次结构变化。</figcaption></figure><h3 id="安装"><a class="headerlink" href="#安装" title="安装"></a>安装</h3><figure class="highlight shell"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/></pre></td><td class="code"><pre id="passage-718546309010"><span class="line"><span class="meta">$</span><span class="bash"> pip install flask-sqlalchemy</span></span><br/></pre></td></tr></tbody></table></figure>
@@ -114,7 +114,7 @@
 <h3 id="创建表"><a class="headerlink" href="#创建表" title="创建表"></a>创建表</h3><figure class="highlight python"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/><span class="line">2</span><br/><span class="line">3</span><br/><span class="line">4</span><br/></pre></td><td class="code"><pre id="passage-8753f9c4f4a0"><span class="line"><span class="function"><span class="keyword">def</span> <span class="title">create_all</span>():</span></span><br/><span class="line">    <span class="keyword">return</span> db.create_all()</span><br/><span class="line"></span><br/><span class="line">create_all()</span><br/></pre></td></tr></tbody></table></figure>
 <h3 id="运行"><a class="headerlink" href="#运行" title="运行"></a>运行</h3><p id="passage-61ddc03fc432">创建一个<code>demo</code>数据库</p>
 <p><img alt="创建库" decoding="async" height="1112" loading="lazy" src="/images/blog-media/a6d89bd85179aee313a4.webp" width="1080"/></p>
-<p id="passage-f2e865ecbd9d">运行之后就在我们本地的mysql数据中创建了<code>user</code>表</p>
+<p id="passage-f2e865ecbd9d">运行之后就在我们本地的 MySQL 数据中创建了<code>user</code>表</p>
 <p><img alt="创建后" decoding="async" height="746" loading="lazy" src="/images/blog-media/413486082bb0faec162c.webp" width="1080"/></p>
 <h3 id="其他方式创建"><a class="headerlink" href="#其他方式创建" title="其他方式创建"></a>其他方式创建</h3><h4 id="命令行"><a class="headerlink" href="#命令行" title="命令行"></a>命令行</h4><figure class="highlight shell"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/><span class="line">2</span><br/><span class="line">3</span><br/></pre></td><td class="code"><pre id="passage-6e990ff4ee38"><span class="line"><span class="meta">$</span><span class="bash"> flask shell</span></span><br/><span class="line"><span class="meta">&gt;</span><span class="bash">&gt;&gt; from app import db</span></span><br/><span class="line"><span class="meta">&gt;</span><span class="bash">&gt;&gt; db.create()</span></span><br/></pre></td></tr></tbody></table></figure>
 <h4 id="migrate"><a class="headerlink" href="#migrate" title="migrate"></a>migrate</h4><figure class="highlight shell"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/></pre></td><td class="code"><pre id="passage-8f0d859632d8"><span class="line"><span class="meta">$</span><span class="bash"> pip install flask-migrate</span></span><br/></pre></td></tr></tbody></table></figure>

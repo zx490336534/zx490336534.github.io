@@ -100,7 +100,7 @@
 <figure class="highlight shell"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/><span class="line">2</span><br/><span class="line">3</span><br/><span class="line">4</span><br/><span class="line">5</span><br/></pre></td><td class="code"><pre id="passage-246a2d57a564"><span class="line">from projects.serializer import ProjectModelSerializer</span><br/><span class="line">from projects.models import Projects</span><br/><span class="line">p = Projects.objects.get(id=1)</span><br/><span class="line">ProjectModelSerializer(p).data</span><br/><span class="line">Out[5]: {'id': 1, 'name': '测试游记', 'interfaces_set': ['Interfaces object (1)', 'Interfaces object (2)'], 'tester': 'zx', 'programer': 'zhong', 'publish_app': '公众号', 'desc': '666'}</span><br/></pre></td></tr></tbody></table></figure>
 <p><img alt="反向指定" decoding="async" height="279" loading="lazy" src="/images/blog-media/a081e4739f0be7709fd5.webp" width="1080"/></p>
 <h2 id="优化视图-请求"><a class="headerlink" href="#优化视图-请求" title="优化视图-请求"></a>优化视图-请求</h2><figure class="highlight python"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/></pre></td><td class="code"><pre id="passage-424e4f31b069"><span class="line"><span class="keyword">from</span> rest_framework.views <span class="keyword">import</span> APIView</span><br/></pre></td></tr></tbody></table></figure>
-<p id="passage-543390ca2ccb">当视图继承<code>APIView</code>之后，请求实例方法中的第二个参数<code>request</code>为<code>Request对象</code>，是对Django中的<code>HttpRequest对象</code>进行的拓展</p>
+<p id="passage-543390ca2ccb">当视图继承<code>APIView</code>之后，请求实例方法中的第二个参数<code>request</code>为<code>Request对象</code>，是对 Django 中的<code>HttpRequest对象</code>进行的拓展</p>
 <p><img alt="Request对象" decoding="async" height="818" loading="lazy" src="/images/blog-media/0540ac34e73c9d2db5e1.webp" width="1080"/></p>
 <h3 id="发送json"><a class="headerlink" href="#发送json" title="发送json"></a>发送json</h3><p id="passage-95fc05c8a807"><code>http :8000/project/ &lt; projects.json</code></p>
 <p><img alt="request.data" decoding="async" height="626" loading="lazy" src="/images/blog-media/bc60c4683ffcfeecd693.webp" width="1080"/></p>
@@ -109,7 +109,7 @@
 <p><img alt="request.data" decoding="async" height="626" loading="lazy" src="/images/blog-media/953dd16b521c6a845798.webp" width="1080"/></p>
 <p><img alt="request.POST" decoding="async" height="626" loading="lazy" src="/images/blog-media/eb3a3133475db5f81f37.webp" width="1080"/></p>
 <h3 id="Request"><a class="headerlink" href="#Request" title="Request"></a>Request</h3><ul>
-<li id="passage-72676e1de55e">对Django中的HttpRequest进行拓展</li>
+<li id="passage-72676e1de55e">在 Django 的 HttpRequest 基础上做了扩展。</li>
 </ul>
 <blockquote id="passage-0f14154b73f8">
 <p id="passage-596de4ed0a8a">根据请求头中的Content-Type自动进行解析</p>
@@ -131,7 +131,7 @@
 <p id="passage-267eedfdc869">获取查询字符串参数</p>
 </blockquote>
 <ul>
-<li id="passage-e71dbcc48eb4">支持Django.request中所有的对象和方法</li>
+<li id="passage-e71dbcc48eb4">Django.request 原有的对象和方法仍然可以使用。</li>
 </ul>
 <h2 id="优化视图-渲染"><a class="headerlink" href="#优化视图-渲染" title="优化视图-渲染"></a>优化视图-渲染</h2><figure class="highlight python"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/></pre></td><td class="code"><pre id="passage-a638bb8112fe"><span class="line"><span class="keyword">from</span> rest_framework.response <span class="keyword">import</span> Response</span><br/></pre></td></tr></tbody></table></figure>
 <p id="passage-ec76cd642e26"><code>LearnDjango/settings.py</code>中添加：</p>

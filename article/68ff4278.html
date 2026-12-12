@@ -67,7 +67,7 @@
       <div class="article-main">
         <section class="reading-guide" data-reading-kind="reviewed" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">rebase 为什么会改变提交历史？</h2><p class="takeaway">它把分支上的改动依次重放到新的起点，形成新的提交。已经共享的历史要先确认其他协作者的依赖。</p><p class="reading-scope">对照原文<a href="#%E5%8F%98%E5%9F%BA">变基</a> <small>速读更新于 <time datetime="2026-12-12">2026-12-12</time></small></p></section>
         <div class="post-body" id="article-text"><h2 id="Git基础知识-八-–变基"><a class="headerlink" href="#Git基础知识-八-–变基" title="Git基础知识(八)–变基"></a>Git基础知识(八)–变基</h2><p><img alt="变基图示" decoding="async" height="790" loading="lazy" src="/images/blog-media/b50a67c0e167477f3584.webp" width="1080"/></p>
-<h2 id="变基"><a class="headerlink" href="#变基" title="变基"></a>变基</h2><p id="passage-d75165b0bf4d">在 Git 中整合来自不同分支的修改主要有两种方法：</p>
+<h2 id="变基"><a class="headerlink" href="#变基" title="变基"></a>变基</h2><p id="passage-d75165b0bf4d">在 Git 里，要把不同分支上的改动合到一起，主要有两种做法。</p>
 <ul>
 <li id="passage-7e96bb4cb6d4">merge </li>
 <li id="passage-e0f6e6aa0c68">rebase</li>
@@ -85,7 +85,7 @@
 <figure class="highlight shell"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/><span class="line">2</span><br/></pre></td><td class="code"><pre id="passage-e07bfe160ec1"><span class="line"><span class="meta">$</span><span class="bash"> git checkout master</span> </span><br/><span class="line"><span class="meta">$</span><span class="bash"> git merge experiment</span></span><br/></pre></td></tr></tbody></table></figure>
 <p><img alt="rebase2" decoding="async" height="320" loading="lazy" src="/images/blog-media/f8f493467872828d8b3f.webp" width="1080"/></p>
 <h3 id="两者差别"><a class="headerlink" href="#两者差别" title="两者差别"></a>两者差别</h3><p id="passage-4d038796f7d3">这两种整合方法的最终结果<code>没有任何区别</code>，但是<strong>变基使得提交历史更加整洁</strong>。</p>
-<p id="passage-02999b368419">你在查看一个经过变基的分支的历史记录时会发现，尽管实际的开发工作是并行的，但它们看上去就像是串行的一样，提交历史是一条直线没有分叉。</p>
+<p id="passage-02999b368419">两个人原本可以在不同分支上同时开发。变基后再看提交历史，这些提交却排在一条直线上，看起来就像是先后完成的。</p>
 <h3 id="挑拣变基"><a class="headerlink" href="#挑拣变基" title="挑拣变基"></a>挑拣变基</h3><p id="passage-f3343b8957fa">现在需要将client里面的内容(C8，C9)变基到master分支的C6后。</p>
 <p><img alt="挑拣变基" decoding="async" height="599" loading="lazy" src="/images/blog-media/eeadf5a1845135a30883.webp" width="1080"/></p>
 <figure class="highlight shell"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/><span class="line">2</span><br/><span class="line">3</span><br/></pre></td><td class="code"><pre id="passage-761a0a5c43e3"><span class="line"><span class="meta">$</span><span class="bash"> git rebase --onto master server client</span></span><br/><span class="line"><span class="meta">$</span><span class="bash"> git checkout master</span> </span><br/><span class="line"><span class="meta">$</span><span class="bash"> git merge client</span></span><br/></pre></td></tr></tbody></table></figure>
@@ -97,8 +97,8 @@
 <h2 id="变基风险"><a class="headerlink" href="#变基风险" title="变基风险"></a>变基风险</h2><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="两张工作台共享一段提交记录，其中一张另有一段不同序列" decoding="async" height="591" loading="lazy" src="/images/article-figures/68ff4278-shared-history-may-diverge.webp" width="1050"/><figcaption>如果别人已基于旧提交继续工作，改变共享历史会让双方看到不同的提交链。先确认历史是否已被别人使用。</figcaption></figure><p id="passage-d902aa0ed96e">注意⚠️：<strong>不要对在你的仓库外有副本的分支执行变基。</strong></p>
 <p id="passage-7d319961445c">变基操作的实质是<code>丢弃一些现有的提交,然后相应地新建一些内容一样但实际上不同的提交</code>。</p>
 <p id="passage-2d6be3b2bda4">如果有人拉取了一个分支并在此基础上进行开发，但是该分支被你执行了变更。</p>
-<p id="passage-31e70c167c74">那么当那个人提交的时候就需要处理<code>额外的合并工作</code>（将相同的内容又合并一次，并生成了一个新的提交）。</p>
-<p id="passage-891e04acec1e">不过这个情况可以使用变基来解决，Git能分辨哪些提交已经存在，并且会基于此处进行后续不同内容的整合。</p>
+<p id="passage-31e70c167c74">那么当那个人提交时就需要处理<code>额外的合并工作</code>（将相同的内容又合并一次，并生成了一个新的提交）。</p>
+<p id="passage-891e04acec1e">这种情况可以用变基来处理。Git 能识别哪些提交已经存在，再把剩下的改动整合进来。</p>
 <h2 id="变基原则"><a class="headerlink" href="#变基原则" title="变基原则"></a>变基原则</h2><ul>
 <li id="passage-6ec9bced5564"><p id="passage-19f910857809"><strong>只对尚未推送或分享给别人的本地修改执行变基操作清理历史。</strong></p>
 </li>

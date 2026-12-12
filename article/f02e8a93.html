@@ -71,7 +71,7 @@
 <p><img alt="生成" decoding="async" height="688" loading="lazy" src="/images/blog-media/1e5e24348249c7eeb9f5.webp" width="1080"/></p>
 <figure class="highlight groovy"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/><span class="line">2</span><br/><span class="line">3</span><br/></pre></td><td class="code"><pre id="passage-7d9b87e8277c"><span class="line">parameters {</span><br/><span class="line">  booleanParam <span class="attr">defaultValue:</span> <span class="literal">false</span>, <span class="attr">description:</span> <span class="string">'布尔值参数'</span>, <span class="attr">name:</span> <span class="string">'FLAG'</span></span><br/><span class="line">}</span><br/></pre></td></tr></tbody></table></figure>
 <ul>
-<li id="passage-583a4e0326f7">defaultValue:默认值</li>
+<li id="passage-583a4e0326f7">defaultValue 用来指定参数的默认值。</li>
 <li id="passage-1ee5d77709ec">description:描述信息</li>
 <li id="passage-8d851a2f9633">name:参数名<span id="more"></span>
 使用方法：<code>${params.FLAG}</code></li>
@@ -102,7 +102,7 @@
 <h3 id="Extended-Choice-Parameter"><a class="headerlink" href="#Extended-Choice-Parameter" title="Extended Choice Parameter"></a>Extended Choice Parameter</h3><p id="passage-8f4641d9063d">一个实现复杂的参数化选择的插件</p>
 <p id="passage-1975fd9c51e6"><a href="https://wiki.jenkins.io/display/JENKINS/Extended+Choice+Parameter+plugin" rel="noopener" target="_blank">https://wiki.jenkins.io/display/JENKINS/Extended+Choice+Parameter+plugin</a></p>
 <p><img alt="插件安装" decoding="async" height="688" loading="lazy" src="/images/blog-media/1dd654c2ea55586a4f88.webp" width="1080"/></p>
-<p id="passage-27d906d94670">使用官网的一个例子：</p>
+<p id="passage-27d906d94670">拿官网的一个例子，看看这些参数在流水线里怎么写。</p>
 <figure class="highlight groovy"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/><span class="line">2</span><br/><span class="line">3</span><br/><span class="line">4</span><br/><span class="line">5</span><br/><span class="line">6</span><br/><span class="line">7</span><br/><span class="line">8</span><br/><span class="line">9</span><br/><span class="line">10</span><br/><span class="line">11</span><br/><span class="line">12</span><br/><span class="line">13</span><br/><span class="line">14</span><br/><span class="line">15</span><br/><span class="line">16</span><br/><span class="line">17</span><br/><span class="line">18</span><br/><span class="line">19</span><br/><span class="line">20</span><br/><span class="line">21</span><br/><span class="line">22</span><br/><span class="line">23</span><br/><span class="line">24</span><br/><span class="line">25</span><br/><span class="line">26</span><br/></pre></td><td class="code"><pre id="passage-b3018a1b126c"><span class="line"><span class="keyword">import</span> org.boon.Boon;</span><br/><span class="line"> </span><br/><span class="line"><span class="keyword">def</span> jsonEditorOptions = Boon.fromJson(/{</span><br/><span class="line">        <span class="symbol">disable_edit_json:</span> <span class="literal">true</span>,</span><br/><span class="line">        <span class="symbol">disable_properties:</span> <span class="literal">true</span>,</span><br/><span class="line">        <span class="symbol">no_additional_properties:</span> <span class="literal">true</span>,</span><br/><span class="line">        <span class="symbol">disable_collapse:</span> <span class="literal">true</span>,</span><br/><span class="line">        <span class="symbol">disable_array_add:</span> <span class="literal">true</span>,</span><br/><span class="line">        <span class="symbol">disable_array_delete:</span> <span class="literal">true</span>,</span><br/><span class="line">        <span class="symbol">disable_array_reorder:</span> <span class="literal">true</span>,</span><br/><span class="line">        <span class="symbol">theme:</span> <span class="string">"bootstrap2"</span>,</span><br/><span class="line">        <span class="symbol">iconlib:</span><span class="string">"fontawesome4"</span>,</span><br/><span class="line">        <span class="symbol">schema:</span> {</span><br/><span class="line">          <span class="string">"title"</span>: <span class="string">"Color Picker"</span>,</span><br/><span class="line">          <span class="string">"type"</span>: <span class="string">"object"</span>,</span><br/><span class="line">          <span class="string">"properties"</span>: {</span><br/><span class="line">            <span class="string">"color"</span>: {</span><br/><span class="line">              <span class="string">"type"</span>: <span class="string">"string"</span>,</span><br/><span class="line">              <span class="string">"format"</span>: <span class="string">"color"</span></span><br/><span class="line">            }</span><br/><span class="line">          }</span><br/><span class="line">        },</span><br/><span class="line">        <span class="symbol">startval:</span> {</span><br/><span class="line">            <span class="attr">color :</span><span class="string">"red"</span></span><br/><span class="line">        }</span><br/><span class="line">}/);</span><br/></pre></td></tr></tbody></table></figure>
 <p><img alt="颜色选择" decoding="async" height="678" loading="lazy" src="/images/blog-media/e1436b9ba53bae0bf46b.webp" width="1080"/></p>
 <p id="passage-e990547c8742">完整流水线</p>
@@ -120,7 +120,7 @@
 <p id="passage-a4c8851c293f">点一下<code> In-Process Script Approval</code>再点一下<code>Approve</code></p>
 <p><img alt="应用" decoding="async" height="688" loading="lazy" src="/images/blog-media/e66e1a3eb370dc2be08d.webp" width="1080"/></p>
 <p><img alt="查看" decoding="async" height="577" loading="lazy" src="/images/blog-media/70a44e0c7cfea083050d.webp" width="1080"/></p>
-<h2 id="最后"><a class="headerlink" href="#最后" title="最后"></a>最后</h2><p id="passage-a56c857f0bab">到此Jenkins as code的常用部分都简单过了一遍</p>
+<h2 id="最后"><a class="headerlink" href="#最后" title="最后"></a>最后</h2><p id="passage-a56c857f0bab">到此 Jenkins as code的常用部分都简单过了一遍</p>
 <p id="passage-071c6e6a2874">下面推荐一些插件</p>
 <ul>
 <li id="passage-6b057cdb3829">凭证管理：HashiCorp Vault</li>
@@ -128,7 +128,7 @@
 <li id="passage-2b8be9c20c2c">可视化构建：Build Monitor View</li>
 <li id="passage-e6c118f9bc88">自动化部署：Ansible</li>
 <li id="passage-e9db08263759">通知：Email Extension，集成钉钉机器人，HTTP Request</li>
-<li id="passage-b584905d4e57">Jenkins备份：Periodic Backup</li>
+<li id="passage-b584905d4e57">Jenkins 备份：Periodic Backup</li>
 </ul></div><section class="article-video" aria-labelledby="article-video-title">
           <header class="article-video-header">
             <h2 id="article-video-title">本文视频讲解</h2>

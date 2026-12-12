@@ -66,8 +66,8 @@
       <aside class="outline"><details open><summary><span class="outline-label">本文目录</span><span class="outline-rail-icon" aria-hidden="true"></span><span class="outline-rail-label">目录</span></summary><ol><li><a href="#%E5%85%88%E5%86%99%E4%BB%BB%E5%8A%A1%E7%8A%B6%E6%80%81%E7%9A%84%E7%BA%A6%E5%AE%9A">先让断言识别三种错误</a></li><li><a href="#Promptfoo-%E5%AE%9E%E9%99%85%E5%9C%A8%E6%89%A7%E8%A1%8C%E5%93%AA%E4%BA%9B%E4%B8%9C%E8%A5%BF">保留断言，把输入切换成真实请求</a></li><li><a href="#%E5%93%AA%E4%BA%9B%E5%A4%B1%E8%B4%A5%E5%BA%94%E8%AF%A5%E6%8B%A6%E4%BD%8F%E5%8F%91%E5%B8%83">发布报告要能区分业务错误和运行错误</a></li><li><a href="#%E5%8F%82%E8%80%83">参考</a></li></ol></details></aside>
       <div class="article-main">
         <section class="editorial-evidence" aria-labelledby="evidence-title"><h2 id="evidence-title">Agent 状态回归该断言什么？</h2><dl><dt>结论</dt><dd>断言排队状态与产物字段的约束，不能只检查回复里有没有「排队」。</dd><dt>适用条件</dt><dd>被测应用有可重复准备的排队状态，且响应结构是明确的业务契约。</dd><dt>可复核的证据</dt><dd>固定的四条样本里，一条通过、三条反例失败、零运行错误；换成本地模拟接口后，同一断言又区分出一条通过与一条失败。前者检验断言，后者还检验调用路径，两者都不是线上模型表现。<br><a href="#%E5%85%88%E5%86%99%E4%BB%BB%E5%8A%A1%E7%8A%B6%E6%80%81%E7%9A%84%E7%BA%A6%E5%AE%9A">先让断言识别三种错误</a> · <a href="#Promptfoo-%E5%AE%9E%E9%99%85%E5%9C%A8%E6%89%A7%E8%A1%8C%E5%93%AA%E4%BA%9B%E4%B8%9C%E8%A5%BF">保留断言，把输入切换成真实请求</a></dd></dl><p><a href="/series/agent-development/#case-reads">继续看 Agent 评测案例 →</a></p></section>
-        <div class="post-body" id="article-text"><p class="article-lead" id="passage-ec601dc8e934">任务明明还在排队，Agent 却告诉用户「已经生成」。我把这个错误做成四条固定样本。用 Promptfoo 本地跑，<strong>一条正确样本通过，三个反例都失败，执行错误为零。</strong></p>
-<p id="passage-17a7c14cd3b6">这一步先确认断言能不能抓到错。下一步再让同一条断言检查当前服务的真实回复。</p>
+        <div class="post-body" id="article-text"><p class="article-lead" id="passage-ec601dc8e934">任务明明还在排队，Agent 却告诉用户「已经生成」。我把这个错误做成四条固定样本。用 Promptfoo 本地跑，<strong>结果符合预期。一条正确样本通过，三个反例都被断言拦住，执行错误为零。</strong></p>
+<p id="passage-17a7c14cd3b6">这一步验证了断言能抓到哪些错。接下来保留这条断言，把检查对象换成当前服务的真实回复。</p>
 <span id="先让坏样本稳定失败"></span>
 <h2 id="先写任务状态的约定">先让断言识别三种错误</h2>
 <p id="passage-4472d2b4f31f">给例子定一条可检查的约定。排队时，返回合法 JSON，<code>status</code> 为 <code>pending</code>，且不带 <code>assetId</code>。只在回复里搜 <code>pending</code>，会漏掉「状态正确却捏造了产物」这一类错误。</p>
@@ -153,7 +153,7 @@ providers:
 </details>
 <p id="passage-2dc6d1887f6e">我用本地模拟接口验证了这个切换。两条请求的用户消息相同，场景分别设为 <code>queued-ok</code> 和 <code>queued-bug</code>。后端收到两次请求，分别返回 <code>pending</code> 和 <code>completed</code>。同一份断言判出一条通过、一条失败，执行错误为零。这能确认请求确实到了服务，模型的表现需要在运行真实 Agent 时再评。</p>
 <figure class="article-figure article-figure--supplement article-figure--edited"><a href="/images/article-figures/promptfoo-agent-regression-scene.webp" title="查看原图"><img alt="固定输出和通过实时请求取得的输出进入同一个断言检查。" decoding="async" height="854" loading="lazy" src="/images/article-figures/promptfoo-agent-regression-scene.webp" width="1280"/></a><figcaption id="passage-d1442483ad9d">教学示意。固定样本与实时回复使用同一份业务断言。</figcaption></figure>
-<p id="passage-5ce415d471b9">测已有应用时，让 Provider 调应用平时使用的入口。服务端继续管理自己的提示词和工具。只有问题明确是「哪版 Prompt 表现更好」，才把多个 Prompt 作为实验变量，免得服务端更新后，这边还在评估一份旧副本。</p>
+<p id="passage-5ce415d471b9">测已有应用时，我会让 Provider 走应用平时的入口，提示词和工具仍由服务端管理。这样服务端更新后，评测就不会还拿着一份旧提示词在跑。只有要比较「哪版 Prompt 表现更好」时，我才把不同版本的 Prompt 当作实验变量。</p>
 <p id="passage-0d5b9f806677">没有过滤时，两条用例、两份 Prompt、两个 Provider，每组跑三次，一共 24 个评测单元。每个单元背后可能调用多个模型，评分也可能产生新请求。先跑一组，确认被测服务和模型命中，再展开全部组合。</p>
 <figure class="article-figure article-figure--supplement article-figure--edited"><a href="/images/article-figures/promptfoo-agent-regression-detail.webp" title="查看原图"><img alt="两条用例乘两份 Prompt、两个 Provider、每组运行三次，得到 24 个评测单元。" decoding="async" height="690" loading="lazy" src="/images/article-figures/promptfoo-agent-regression-detail.webp" width="900"/></a><figcaption id="passage-320b9fb26e9b">图中 24 个是评测单元。实际网络请求另行计数。</figcaption></figure>
 <h2 id="哪些失败应该拦住发布">发布报告要能区分业务错误和运行错误</h2>

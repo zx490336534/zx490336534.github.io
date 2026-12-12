@@ -68,7 +68,7 @@
         <section class="reading-guide" data-reading-kind="reviewed" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">Jenkins 环境变量的值来自哪里？</h2><p class="takeaway">先查构建内置变量，再核对自定义变量的作用范围。脚本运行时看到的值取决于当前任务和阶段。</p><p class="reading-scope">对照原文<a href="#Jenkins%E5%86%85%E7%BD%AE%E5%8F%98%E9%87%8F">Jenkins内置变量</a> <small>速读更新于 <time datetime="2026-12-12">2026-12-12</time></small></p></section>
         <div class="post-body" id="article-text"><span id="Jenkins-五"></span><h2 id="环境变量"><a class="headerlink" href="#环境变量" title="环境变量"></a>环境变量</h2><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="左侧机器盖出一张运行标记，右侧手动选择一枚虚构橙色开关。" decoding="async" height="457" loading="lazy" src="/images/article-figures/3f7b6567-jenkins-built-in-metadata-vs-user-defined-value.webp" width="1400"/><figcaption>内置变量由平台提供，例如当次运行标识；自定义变量由流程声明者指定，例如是否生成摘要。两类值来源不同，不应互相冒充。</figcaption></figure><p id="passage-70b15c11b4c3">环境变量可以分为：</p>
 <ul>
-<li id="passage-bc810cfe476d">Jenkins内置变量</li>
+<li id="passage-bc810cfe476d">Jenkins 自带的环境变量</li>
 <li id="passage-275f0de46414">自定义变量</li>
 </ul>
 <h3 id="Jenkins内置变量"><a class="headerlink" href="#Jenkins内置变量" title="Jenkins内置变量"></a>Jenkins内置变量</h3><blockquote id="passage-1e552595bdd6">
@@ -86,7 +86,7 @@
 <p id="passage-ab75a5eb4b8f">几个常用的变量</p>
 <ul>
 <li id="passage-fe54e92e36d5"><strong>BUILD_NUMBER</strong>：构建号</li>
-<li id="passage-019116cab197"><strong>BUILD_URL</strong>：构建页面URL</li>
+<li id="passage-019116cab197"><strong>BUILD_URL</strong>：构建页面 URL</li>
 </ul>
 <blockquote id="passage-8992582220c4">
 <p id="passage-24aee5a2a568">使用sh ‘printenv’可以打印env变量的属性值</p>
@@ -102,7 +102,7 @@
 <p id="passage-ac3af0a82f6e">☑️勾选Environment variables（环境变量）复选框</p>
 <p><img alt="系统设置" decoding="async" height="688" loading="lazy" src="/images/blog-media/3575647d19d99aeba9aa.webp" width="1080"/></p>
 <p><img alt="设置自定义全局变量" decoding="async" height="688" loading="lazy" src="/images/blog-media/b447a956a2da798a92ed.webp" width="1080"/></p>
-<h4 id="测试"><a class="headerlink" href="#测试" title="测试"></a>测试</h4><p id="passage-9003fb13d687">通过一个简单的echo来查看自定义环境变量是否生效</p>
+<h4 id="测试"><a class="headerlink" href="#测试" title="测试"></a>测试</h4><p id="passage-9003fb13d687">自定义环境变量写好后，用一条简单的 echo 命令就能检查它有没有生效。</p>
 <figure class="highlight groovy"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/><span class="line">2</span><br/><span class="line">3</span><br/><span class="line">4</span><br/><span class="line">5</span><br/><span class="line">6</span><br/><span class="line">7</span><br/><span class="line">8</span><br/><span class="line">9</span><br/><span class="line">10</span><br/><span class="line">11</span><br/><span class="line">12</span><br/></pre></td><td class="code"><pre id="passage-54d4c912d964"><span class="line">pipeline{</span><br/><span class="line">   agent any</span><br/><span class="line">   stages{</span><br/><span class="line">      stage(<span class="string">'Example'</span>){</span><br/><span class="line">         steps{</span><br/><span class="line">            script{</span><br/><span class="line">               echo <span class="string">"${env.g_name}"</span></span><br/><span class="line">            }</span><br/><span class="line">         }</span><br/><span class="line">      }</span><br/><span class="line">   }</span><br/><span class="line">}</span><br/></pre></td></tr></tbody></table></figure>
 <p id="passage-607c24c13462">从图中可以看到，输出的内容为刚定义的内容</p>
 <p><img alt="测试结果" decoding="async" height="688" loading="lazy" src="/images/blog-media/e096a26d7ebe7c6cb23d.webp" width="1080"/></p></div><section class="article-video" aria-labelledby="article-video-title">

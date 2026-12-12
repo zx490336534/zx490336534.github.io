@@ -66,7 +66,7 @@
       <aside class="outline"><details open><summary><span class="outline-label">本文目录</span><span class="outline-rail-icon" aria-hidden="true"></span><span class="outline-rail-label">目录</span></summary><ol><li><a href="#%E7%94%A8%E5%90%8C%E4%B8%80%E4%B8%AAtoken%E5%81%9A%E6%80%A7%E8%83%BD%E6%B5%8B%E8%AF%95%EF%BC%8C%E5%92%8C1000%E4%B8%AAtoken%E9%9A%8F%E6%9C%BA%E5%8F%96%E4%B8%80%E4%B8%AA%E5%81%9A%E6%80%A7%E8%83%BD%E6%B5%8B%E8%AF%95%EF%BC%8C%E5%AF%B9%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%80%A7%E8%83%BD%E6%8C%87%E6%A0%87%E4%B8%80%E6%A0%B7%E5%90%97%EF%BC%9F">用同一个token做性能测试，和1000个token随机取一个做性能测试，对服务器性能指标一样吗？</a></li><li><a href="#%E7%B3%BB%E7%BB%9F%E6%98%AF%E5%90%A6%E5%85%81%E8%AE%B8%E4%B8%80%E4%B8%AA%E8%B4%A6%E5%8F%B7%E8%A2%AB%E5%90%8C%E6%97%B6%E7%99%BB%E5%BD%95%E5%A4%9A%E6%AC%A1%EF%BC%9F">系统是否允许一个账号被同时登录多次？</a></li><li><a href="#%E6%9C%89%E6%B2%A1%E6%9C%89%E7%BC%93%E5%AD%98%E6%9C%BA%E5%88%B6%EF%BC%88%E6%95%B0%E6%8D%AE%E5%BA%93%E7%BC%93%E5%AD%98%EF%BC%89">有没有缓存机制（数据库缓存）</a></li><li><a href="#%E9%80%A0%E5%A4%9A%E4%B8%AA%E8%B4%A6%E5%8F%B7%E8%BF%9B%E8%A1%8C%E6%80%A7%E8%83%BD%E6%B5%8B%E8%AF%95">造多个账号进行性能测试</a></li><li><a href="#%E7%9B%B4%E6%8E%A5%E4%BD%BF%E7%94%A8%E6%95%B0%E6%8D%AE%E5%BA%93%E4%B8%AD%E6%95%B0%E6%8D%AE%E8%BF%9B%E8%A1%8C%E6%80%A7%E8%83%BD%E6%B5%8B%E8%AF%95">直接使用数据库中数据进行性能测试</a></li><li><a href="#%E6%95%B0%E6%8D%AE%E8%BF%9E%E6%8E%A5">数据连接</a></li><li><a href="#%E6%95%B0%E6%8D%AE%E5%BA%93%E6%9F%A5%E8%AF%A2">数据库查询</a></li><li><a href="#%E5%BE%AA%E7%8E%AF%E8%AE%BE%E7%BD%AE%E5%B1%9E%E6%80%A7">循环设置属性</a></li><li><a href="#%E6%9F%A5%E7%9C%8B%E5%B1%9E%E6%80%A7%E8%AE%BE%E7%BD%AE%E6%83%85%E5%86%B5">查看属性设置情况</a></li><li><a href="#%E4%BD%BF%E7%94%A8%E6%95%B0%E6%8D%AE%E5%BA%93%E4%B8%AD%E8%AF%BB%E5%8F%96%E5%88%B0%E7%9A%84%E5%86%85%E5%AE%B9">使用数据库中读取到的内容</a></li><li><a href="#%E5%B0%8F%E7%BB%93">小结</a></li><li><a href="#%E7%9B%91%E6%8E%A7">监控</a></li><li><a href="#ServerAgent-%E7%9B%91%E6%8E%A7%E7%A1%AC%E4%BB%B6">ServerAgent 监控硬件</a></li></ol></details></aside>
       <div class="article-main">
         <section class="reading-guide" data-reading-kind="reviewed" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">多人压测为什么不宜一直复用同一用户？</h2><p class="takeaway">会话互斥或缓存命中可能改变负载特征。从测试库准备多组数据，按业务实际分配给并发用户。</p><p class="reading-scope">对照原文<a href="#%E7%9B%B4%E6%8E%A5%E4%BD%BF%E7%94%A8%E6%95%B0%E6%8D%AE%E5%BA%93%E4%B8%AD%E6%95%B0%E6%8D%AE%E8%BF%9B%E8%A1%8C%E6%80%A7%E8%83%BD%E6%B5%8B%E8%AF%95">直接使用数据库中数据进行性能测试</a> <small>速读更新于 <time datetime="2026-12-12">2026-12-12</time></small></p></section>
-        <div class="post-body" id="article-text"><span id="18-读取数据库数据进行性能测试"></span><h2 id="用同一个token做性能测试，和1000个token随机取一个做性能测试，对服务器性能指标一样吗？"><a class="headerlink" href="#用同一个token做性能测试，和1000个token随机取一个做性能测试，对服务器性能指标一样吗？" title="用同一个token做性能测试，和1000个token随机取一个做性能测试，对服务器性能指标一样吗？"></a>用同一个token做性能测试，和1000个token随机取一个做性能测试，对服务器性能指标一样吗？</h2><h3 id="系统是否允许一个账号被同时登录多次？"><a class="headerlink" href="#系统是否允许一个账号被同时登录多次？" title="系统是否允许一个账号被同时登录多次？"></a>系统是否允许一个账号被同时登录多次？</h3><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="左边的三块画像卡有相同的圆纹，右边三块空白画像卡的形状标记各不相同。" decoding="async" height="734" loading="lazy" src="/images/article-figures/d51793d9-synthetic-profile-repeat-versus-variation.webp" width="1100"/><figcaption>用匿名合成画像做纸面比较时，反复使用同一份样本与使用不同样本是两个不同场景。记录结论时应写清是哪一种，不要把它们当作同一组结果。</figcaption></figure><p id="passage-37ff291624b8">如果有互踢功能，那是不能使用同一个账号</p>
+        <div class="post-body" id="article-text"><span id="18-读取数据库数据进行性能测试"></span><h2 id="用同一个token做性能测试，和1000个token随机取一个做性能测试，对服务器性能指标一样吗？"><a class="headerlink" href="#用同一个token做性能测试，和1000个token随机取一个做性能测试，对服务器性能指标一样吗？" title="用同一个token做性能测试，和1000个token随机取一个做性能测试，对服务器性能指标一样吗？"></a>用同一个token做性能测试，和1000个token随机取一个做性能测试，对服务器性能指标一样吗？</h2><h3 id="系统是否允许一个账号被同时登录多次？"><a class="headerlink" href="#系统是否允许一个账号被同时登录多次？" title="系统是否允许一个账号被同时登录多次？"></a>系统是否允许一个账号被同时登录多次？</h3><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="左边的三块画像卡有相同的圆纹，右边三块空白画像卡的形状标记各不相同。" decoding="async" height="734" loading="lazy" src="/images/article-figures/d51793d9-synthetic-profile-repeat-versus-variation.webp" width="1100"/><figcaption>用匿名合成画像做纸面比较时，反复使用同一份样本与使用不同样本是两个不同场景。记录结论时应写清是哪一种，不要把它们当作同一组结果。</figcaption></figure><p id="passage-37ff291624b8">如果同一账号再次登录会把前一个会话挤下线，压测时就不能让多个用户共用同一个账号。</p>
 <h3 id="有没有缓存机制（数据库缓存）"><a class="headerlink" href="#有没有缓存机制（数据库缓存）" title="有没有缓存机制（数据库缓存）"></a>有没有缓存机制（数据库缓存）</h3><p id="passage-0d87fdb63af9">如果有，不能使用同一个账号</p>
 <h3 id="造多个账号进行性能测试"><a class="headerlink" href="#造多个账号进行性能测试" title="造多个账号进行性能测试"></a>造多个账号进行性能测试</h3><ol>
 <li id="passage-812eb41fd1d5">尽可能在运行过程中，造足够量的账号</li>
@@ -86,18 +86,18 @@
 <h4 id="发起http请求"><a class="headerlink" href="#发起http请求" title="发起http请求"></a>发起http请求</h4><p><img alt="发起请求" decoding="async" height="336" loading="lazy" src="/images/blog-media/7508150bce299e535d24.webp" width="699"/></p>
 <h4 id="查看结果"><a class="headerlink" href="#查看结果" title="查看结果"></a>查看结果</h4><p><img alt="查看结果" decoding="async" height="645" loading="lazy" src="/images/blog-media/b0e1f2a4c386bae63909.webp" width="838"/></p>
 <h3 id="小结"><a class="headerlink" href="#小结" title="小结"></a>小结</h3><ol>
-<li id="passage-c1fcb6852e8c"><p id="passage-4354b6e34fc6">线程1:从本地sqlite数据库中获取数据，设置为属性</p>
+<li id="passage-c1fcb6852e8c"><p id="passage-4354b6e34fc6">线程1:从本地 SQLite 数据库中获取数据，设置为属性</p>
 </li>
-<li id="passage-5c9adf6fdef1"><p id="passage-d5780540ab25">线程2:从属性中，直接获取值，进行性能测试</p>
+<li id="passage-5c9adf6fdef1"><p id="passage-d5780540ab25">线程 2 直接读取属性中的值，再用它做性能测试。</p>
 </li>
 </ol>
 <h2 id="监控"><a class="headerlink" href="#监控" title="监控"></a>监控</h2><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="左边用不同花纹表示模拟样本，右边另有一本记录观察结果的深蓝册子。" decoding="async" height="734" loading="lazy" src="/images/article-figures/d51793d9-keep-offline-fixture-and-observation-separate.webp" width="1100"/><figcaption>复盘合成场景时，把样本说明和观测记录分开：前者交代比较了什么，后者只记录观察到了什么。两者都要保留，才能判断结论适用于哪种场景。</figcaption></figure><blockquote id="passage-0129c2cbec71">
 <p id="passage-a63e2b9d4949">监控被测服务器的软件、硬件资源，收集这些资源的使用情况的数据，用于后续的性能分析</p>
 </blockquote>
 <h3 id="ServerAgent-监控硬件"><a class="headerlink" href="#ServerAgent-监控硬件" title="ServerAgent 监控硬件"></a>ServerAgent 监控硬件</h3><ul>
-<li id="passage-bfc4b1f19e10"><p id="passage-d2bab9bbc640">可用于监控Linux和Windows</p>
+<li id="passage-bfc4b1f19e10"><p id="passage-d2bab9bbc640">可用于监控 Linux 和 Windows</p>
 </li>
-<li id="passage-f8ddeabcae40"><p id="passage-cb12546b9f97">可以和Jmeter直接集成</p>
+<li id="passage-f8ddeabcae40"><p id="passage-cb12546b9f97">可以和 JMeter 直接集成</p>
 </li>
 </ul>
 <h4 id="安装"><a class="headerlink" href="#安装" title="安装"></a>安装</h4><ol>
@@ -142,7 +142,7 @@
 </ul>
 <figure class="highlight shell"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/><span class="line">2</span><br/><span class="line">3</span><br/><span class="line">4</span><br/><span class="line">5</span><br/></pre></td><td class="code"><pre id="passage-67610e46b637"><span class="line">[root@vircent7 ~]# systemctl status firewalld</span><br/><span class="line">● firewalld.service - firewalld - dynamic firewall daemon</span><br/><span class="line">   Loaded: loaded (/usr/lib/systemd/system/firewalld.service; disabled; vendor preset: enabled)</span><br/><span class="line">   Active: inactive (dead)</span><br/><span class="line">     Docs: man:firewalld(1)</span><br/></pre></td></tr></tbody></table></figure>
 <ol start="3">
-<li id="passage-f41d324fced7">如果是云服务器，一定要去web管理台 安全策略中开放端口</li>
+<li id="passage-f41d324fced7">如果是云服务器，一定要去 Web 管理台 安全策略中开放端口</li>
 </ol></div><section class="article-video" aria-labelledby="article-video-title">
           <header class="article-video-header">
             <h2 id="article-video-title">本文视频讲解</h2>

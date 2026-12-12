@@ -74,7 +74,7 @@
 <span id="more"></span>
 <p id="passage-ab4635b10de3">从代码中可以看出自带了<code>save</code>操作</p>
 <h3 id="r-retrieve"><a class="headerlink" href="#r-retrieve" title="r(retrieve)"></a>r(retrieve)</h3><ul>
-<li id="passage-3e4529a55746">获取一个数据表的所有数据</li>
+<li id="passage-3e4529a55746">查询一张表里的全部记录。</li>
 </ul>
 <blockquote id="passage-0b2d6d294c12">
 <p id="passage-d835d033ef9c">返回所有记录组成的模型和对象集合(queryset查询集)</p>
@@ -112,7 +112,7 @@
 <figure class="highlight python"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/></pre></td><td class="code"><pre id="passage-28dedf96403e"><span class="line">Projects.objects.<span class="built_in">filter</span>(leader__contains=<span class="string">'zx'</span>)</span><br/></pre></td></tr></tbody></table></figure>
 <p id="passage-cc640d23dbeb">使用<code>leader__contains</code>获取符合条件的查询集「模糊查询」</p>
 <p><img alt="leader__contains" decoding="async" height="801" loading="lazy" src="/images/blog-media/02b88b65994dadc75bcc.webp" width="1080"/></p>
-<p id="passage-ed5b6690d6bb">还有一些其他的操作，可以根据名称或SQL常识进行使用</p>
+<p id="passage-ed5b6690d6bb">还有一些常用操作，可以把方法名和熟悉的 SQL 写法对照起来看。</p>
 <p id="passage-699704d84876">以<code>i</code>开头(不是单词的一部分，例如<code>in</code>，<code>is</code>等)表示「忽略大小写」</p>
 <p><img alt="其他" decoding="async" height="722" loading="lazy" src="/images/blog-media/15806c217dcaf26e0dd3.webp" width="1010"/></p>
 <p><img alt="其他2" decoding="async" height="722" loading="lazy" src="/images/blog-media/aa20e3dcec6e01794f62.webp" width="1010"/></p>
@@ -126,7 +126,7 @@
 <figure class="highlight python"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/></pre></td><td class="code"><pre id="passage-0a8f3fd05f2a"><span class="line">Projects.objects.<span class="built_in">filter</span>(interfaces__name=<span class="string">'登录接口'</span>)</span><br/></pre></td></tr></tbody></table></figure>
 <p><img alt="查询" decoding="async" height="622" loading="lazy" src="/images/blog-media/5ae6b5053acfa7ae5d0b.webp" width="1080"/></p>
 <p id="passage-7676023cbd32">通过<code>interfaces</code>的<code>name</code>「登录接口」来找到关联表中的具体内容</p>
-<p id="passage-0b127b83dfa2">查看SQL语句</p>
+<p id="passage-0b127b83dfa2">查看 SQL 语句</p>
 <figure class="highlight python"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/><span class="line">2</span><br/><span class="line">3</span><br/></pre></td><td class="code"><pre id="passage-e86a12082ee0"><span class="line"><span class="keyword">from</span> django.db <span class="keyword">import</span> connection</span><br/><span class="line">print(connection.queries[-<span class="number">1</span>])</span><br/><span class="line">{<span class="string">'sql'</span>: <span class="string">"SELECT `tb_projects`.`id`, `tb_projects`.`name`, `tb_projects`.`leader`, `tb_projects`.`tester`, `tb_projects`.`programer`, `tb_projects`.`publish_app`, `tb_projects`.`desc` FROM `tb_projects` INNER JOIN `tb_interfaces` ON (`tb_projects`.`id` = `tb_interfaces`.`project_id`) WHERE `tb_interfaces`.`name` = '登录接口'  LIMIT 21"</span>, <span class="string">'time'</span>: <span class="string">'0.001'</span>}</span><br/></pre></td></tr></tbody></table></figure>
 <h4 id="比较查询"><a class="headerlink" href="#比较查询" title="比较查询"></a>比较查询</h4><figure class="highlight python"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/></pre></td><td class="code"><pre id="passage-633b616c1fd3"><span class="line">Projects.objects.<span class="built_in">filter</span>(id__gt=<span class="number">2</span>)</span><br/></pre></td></tr></tbody></table></figure>
 <p><img alt="比较查询" decoding="async" height="766" loading="lazy" src="/images/blog-media/0d3336f51a9d3bf2b926.webp" width="1080"/></p>

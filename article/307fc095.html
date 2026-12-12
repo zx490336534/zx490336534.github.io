@@ -69,16 +69,16 @@
         <div class="post-body" id="article-text"><span id="17-混合场景设计"></span><h2 id="面向目标的场景"><a class="headerlink" href="#面向目标的场景" title="面向目标的场景"></a>面向目标的场景</h2><ul>
 <li id="passage-5e014410234b">Target Rate：TPS</li>
 <li id="passage-dab49d9a8490">Ramp Up Time：启动时间</li>
-<li id="passage-1ef25aeea811">Ramp-Up Steps Count：启动步长 总共可以调整的次数，如果少于总次数可以达到目标，那么后面剩余的次数就不会再调整。如果所有的调整次数都用完了，也无法达到目标，就是无法实现目标</li>
+<li id="passage-1ef25aeea811">Ramp-Up Steps Count 限定了启动期间最多可以调整多少次。提前达到目标，剩下的次数就用不上了。如果次数用完仍未达标，说明这一轮调整没能达到目标。</li>
 </ul>
 <blockquote id="passage-89f4052575b0">
 <p id="passage-c9327cb8bae0">调整次数，调整的是「并发用户数」</p>
 </blockquote>
-<p id="passage-8a1e3b4055c5">在这个场景中，完全没有设置「并发用户数」的地方，是通过自动调整并发用户数来实现的</p>
+<p id="passage-8a1e3b4055c5">这个场景里找不到手动设置「并发用户数」的地方，因为并发用户数会自动调整。</p>
 <p><img alt="bzm - Arrivals Thread Group" decoding="async" height="491" loading="lazy" src="/images/blog-media/676aa2dd0405cbb3e656.webp" width="1053"/></p>
 <span id="more"></span>
 <h2 id="混合场景"><a class="headerlink" href="#混合场景" title="混合场景"></a>混合场景</h2><h3 id="错误的混合场景"><a class="headerlink" href="#错误的混合场景" title="错误的混合场景"></a>错误的混合场景</h3><ol>
-<li id="passage-6ada17156a57"><p id="passage-f84a6c014f7c">一个线程组中，挂载多个接口，向服务器发起请求。但是这种严格意义上来说，属于伪混合场景</p>
+<li id="passage-6ada17156a57"><p id="passage-f84a6c014f7c">在一个线程组下放多个接口，依次向服务器发请求。看起来一次测了多种业务，严格来说却只算「伪混合场景」。</p>
 </li>
 <li id="passage-d81fe1226c6b"><p id="passage-d9a56da03384">加吞吐量控制器当作混合场景：完全不知道如何做性能测试的思路</p>
 </li>
@@ -88,7 +88,7 @@
 <h3 id="真正的混合场景"><a class="headerlink" href="#真正的混合场景" title="真正的混合场景"></a>真正的混合场景</h3><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="青色和琥珀色票片代表两种活动，在各自的格子里数量不同，上方把两类放到同一份样本中。" decoding="async" height="734" loading="lazy" src="/images/article-figures/307fc095-fictional-activity-mix-composition.webp" width="1100"/><figcaption>混合场景先要说清楚样本里有哪些活动，每种各占多少。把两类活动放在同一份记录里，不等于它们出现得一样多。</figcaption></figure><p id="passage-82615cf2337e">不同数量的并发用户，向服务器发起不同的接口请求</p>
 <p id="passage-a67b8cc0ba05">因为并发用户数量设置，是要使用线程组的。所以「不同数量的并发用户」需要使用多个线程组</p>
 <p><img alt="多个线程组" decoding="async" height="120" loading="lazy" src="/images/blog-media/9b56379413fed7254657.webp" width="108"/></p>
-<h3 id="难点"><a class="headerlink" href="#难点" title="难点"></a>难点</h3><p id="passage-12a3afcc81c4">jmeter中，写脚本，最难的技术点，是跨线程组传参</p>
+<h3 id="难点"><a class="headerlink" href="#难点" title="难点"></a>难点</h3><p id="passage-12a3afcc81c4">JMeter 中，写脚本，最难的技术点，是跨线程组传参</p>
 <blockquote id="passage-bcdbf560ca31">
 <p id="passage-bf78255c67fa">用户定义变量：全局变量，可以跨线程组。在启动时获取一次，在运行过程中不会动态获取值</p>
 <p id="passage-9031276579c0">用户参数：局部变量，不能直接跨线程组</p>
@@ -105,8 +105,8 @@
 <p id="passage-d920eb10abc5">系统属性：</p>
 </blockquote>
 <ul>
-<li id="passage-72d3802fbdd1">前面线程组中的接口参数值，设置为jmeter的属性</li>
-<li id="passage-b603aed49f0b">后面的线程组，获取jmeter属性值</li>
+<li id="passage-72d3802fbdd1">前面线程组中的接口参数值，设置为 JMeter 的属性</li>
+<li id="passage-b603aed49f0b">后面的线程组，获取 JMeter 属性值</li>
 <li id="passage-8414503baafe">线程组设置不同的并发用户数 </li>
 </ul>
 <ol start="2">
@@ -116,7 +116,7 @@
 <p><img alt="事务控制器" decoding="async" height="195" loading="lazy" src="/images/blog-media/b2bfba905e69b62e304a.webp" width="964"/></p>
 <p><img alt="HTTP请求" decoding="async" height="477" loading="lazy" src="/images/blog-media/2b7e0e9f1de0d88d1a6d.webp" width="1071"/></p>
 <p><img alt="用户参数" decoding="async" height="236" loading="lazy" src="/images/blog-media/694f03b3bf2d5c985c17.webp" width="881"/></p>
-<p id="passage-08c2c32e456d">使用JSON取样器将返回内容进行提取</p>
+<p id="passage-08c2c32e456d">使用 JSON 取样器将返回内容进行提取</p>
 <p><img alt="JSON取样器" decoding="async" height="281" loading="lazy" src="/images/blog-media/0f20faff833ac8e0393b.webp" width="1080"/></p>
 <p id="passage-f7e7d393db71">编写两个「调试取样器」进行属性的设置</p>
 <figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/><span class="line">2</span><br/></pre></td><td class="code"><pre id="passage-ddfcb3297f23"><span class="line">${__setProperty(pro_mobile,${gmobile},)}</span><br/><span class="line">${__setProperty(pro_gqid,${gqid},)}</span><br/></pre></td></tr></tbody></table></figure>
@@ -124,10 +124,10 @@
 <p><img alt="设置gqid" decoding="async" height="227" loading="lazy" src="/images/blog-media/c5322cf7da8578459023.webp" width="767"/></p>
 <p id="passage-0ff90873a7e5">运行一次查看「属性显示」</p>
 <p><img alt="image-20210509104547525" decoding="async" height="613" loading="lazy" src="/images/blog-media/c80f8378a0f3cc4c51f5.webp" width="1080"/></p>
-<h3 id="线程2：登录"><a class="headerlink" href="#线程2：登录" title="线程2：登录"></a>线程2：登录</h3><p id="passage-e2da71658b7c">在HTTP请求中电话号码和gqid设置为</p>
+<h3 id="线程2：登录"><a class="headerlink" href="#线程2：登录" title="线程2：登录"></a>线程2：登录</h3><p id="passage-e2da71658b7c">在 HTTP 请求中电话号码和gqid设置为</p>
 <figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/><span class="line">2</span><br/></pre></td><td class="code"><pre id="passage-e540a948d032"><span class="line">${__property(pro_mobile,,)}</span><br/><span class="line">${__property(pro_gqid,,)}</span><br/></pre></td></tr></tbody></table></figure>
 <p><img alt="HTTP请求" decoding="async" height="386" loading="lazy" src="/images/blog-media/6c13264baafb5b581829.webp" width="1080"/></p>
-<h3 id="问题"><a class="headerlink" href="#问题" title="问题"></a>问题</h3><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="左边两张观察卡都连到同一份样本，右边的样本则与各自的观察卡一一对应。" decoding="async" height="734" loading="lazy" src="/images/article-figures/307fc095-shared-sample-can-confuse-observation.webp" width="1100"/><figcaption>用合成数据复盘时，要分清每条结果对应哪份样本。如果多个观察项误用了同一份记录，就可能把数据串用误看成业务结果。</figcaption></figure><p id="passage-52346df0bc37">由于Jmeter中线程数同时运行的，所以会出现获取到的值为上一次的值</p>
+<h3 id="问题"><a class="headerlink" href="#问题" title="问题"></a>问题</h3><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="左边两张观察卡都连到同一份样本，右边的样本则与各自的观察卡一一对应。" decoding="async" height="734" loading="lazy" src="/images/article-figures/307fc095-shared-sample-can-confuse-observation.webp" width="1100"/><figcaption>用合成数据复盘时，要分清每条结果对应哪份样本。如果多个观察项误用了同一份记录，就可能把数据串用误看成业务结果。</figcaption></figure><p id="passage-52346df0bc37">由于 JMeter 中线程数同时运行的，所以会出现获取到的值为上一次的值</p>
 <p id="passage-4f33a9b28d15">当并发数量增加后，会出现多个请求使用了同一个属性</p>
 <h3 id="解决方法"><a class="headerlink" href="#解决方法" title="解决方法"></a>解决方法</h3><p id="passage-18e6fb8cba6a">属性名称设置时携带「线程号」</p>
 <figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/><span class="line">2</span><br/><span class="line">3</span><br/><span class="line">4</span><br/><span class="line">5</span><br/><span class="line">6</span><br/><span class="line">7</span><br/><span class="line">8</span><br/><span class="line">9</span><br/></pre></td><td class="code"><pre id="passage-41e84a89b47f"><span class="line">${__setProperty(pro_mobile_${__threadNum},${gmobile},)}</span><br/><span class="line">${__setProperty(pro_gqid_${__threadNum},${gqid},)}</span><br/><span class="line"></span><br/><span class="line">登录接口</span><br/><span class="line">{</span><br/><span class="line">    <span class="string">"mobile"</span>: <span class="string">"${__property(pro_mobile_${__threadNum},,)}"</span>,</span><br/><span class="line">    <span class="string">"gqid"</span>:<span class="string">"${__property(pro_gqid_${__threadNum},,)}"</span>,</span><br/><span class="line">    <span class="string">"password"</span>: <span class="string">"123456"</span></span><br/><span class="line">}</span><br/></pre></td></tr></tbody></table></figure>

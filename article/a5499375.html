@@ -67,9 +67,9 @@
       <div class="article-main">
         <section class="reading-guide" data-reading-kind="reviewed" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">进程间通信、协程和线程池各解决什么问题？</h2><p class="takeaway">进程间通信传递数据，协程组织可暂停的任务，线程池复用工作线程。选用前先分清数据边界与等待方式。</p><p class="reading-scope">对照原文<a href="#%E8%BF%9B%E7%A8%8B%E4%B9%8B%E9%97%B4%E9%80%9A%E4%BF%A1">进程之间通信</a> <small>速读更新于 <time datetime="2026-12-12">2026-12-12</time></small></p></section>
         <div class="post-body" id="article-text"><span id="测试开发进阶-十"></span><h2 id="进程之间通信"><a class="headerlink" href="#进程之间通信" title="进程之间通信"></a>进程之间通信</h2><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="两个隔开的进程工作区，中间由放着信封的队列连接，各自的本地工作对象仍在区内。" decoding="async" height="512" loading="lazy" src="/images/article-figures/a5499375-process-message-queue.webp" width="768"/><figcaption>跨进程通信并不需要两个进程共用普通变量。这里通过显式传入的 multiprocessing.Queue 把消息从生产进程交给消费进程。</figcaption></figure><p id="passage-2e8a4f13b76b">进程之间通信：<code>使用队列</code></p>
-<p id="passage-a1218fe80a8e">queue模块中的队列，只能用于一个进程中，各个线程之间进行通信</p>
+<p id="passage-a1218fe80a8e">queue 模块提供的队列用于同一个进程内的线程间通信。</p>
 <p id="passage-de9955b2ef51">进程模块中的Queue:可以用于多个进程之间进行通信</p>
-<p id="passage-25bdd76c5a75">⚠️注意点：使用的时候要使用参数传递到各个进程任务中</p>
+<p id="passage-25bdd76c5a75">⚠️注意点：使用时要使用参数传递到各个进程任务中</p>
 <span id="more"></span>
 <figure class="highlight python"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/></pre></td><td class="code"><pre id="passage-216fccef6b40"><span class="line"><span class="keyword">from</span> multiprocessing <span class="keyword">import</span> Queue</span><br/></pre></td></tr></tbody></table></figure>
 <figure class="highlight python"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/><span class="line">2</span><br/><span class="line">3</span><br/><span class="line">4</span><br/><span class="line">5</span><br/><span class="line">6</span><br/><span class="line">7</span><br/><span class="line">8</span><br/><span class="line">9</span><br/><span class="line">10</span><br/><span class="line">11</span><br/><span class="line">12</span><br/><span class="line">13</span><br/><span class="line">14</span><br/><span class="line">15</span><br/><span class="line">16</span><br/><span class="line">17</span><br/><span class="line">18</span><br/><span class="line">19</span><br/><span class="line">20</span><br/><span class="line">21</span><br/><span class="line">22</span><br/></pre></td><td class="code"><pre id="passage-77c10aa22565"><span class="line"><span class="keyword">from</span> multiprocessing <span class="keyword">import</span> Process, Queue</span><br/><span class="line"></span><br/><span class="line">q = Queue()</span><br/><span class="line"><span class="keyword">for</span> i <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">5</span>):</span><br/><span class="line">    q.put(i)</span><br/><span class="line"></span><br/><span class="line"></span><br/><span class="line"><span class="function"><span class="keyword">def</span> <span class="title">work1</span>(<span class="params">q</span>):</span></span><br/><span class="line">    <span class="keyword">while</span> <span class="keyword">not</span> q.empty():</span><br/><span class="line">        print(<span class="string">f'work1获取数据<span class="subst">{q.get()}</span>'</span>)</span><br/><span class="line"></span><br/><span class="line"></span><br/><span class="line"><span class="function"><span class="keyword">def</span> <span class="title">work2</span>(<span class="params">q</span>):</span></span><br/><span class="line">    <span class="keyword">while</span> <span class="keyword">not</span> q.empty():</span><br/><span class="line">        print(<span class="string">f'work2获取数据<span class="subst">{q.get()}</span>'</span>)</span><br/><span class="line"></span><br/><span class="line"></span><br/><span class="line"><span class="keyword">if</span> __name__ == <span class="string">'__main__'</span>:</span><br/><span class="line">    p1 = Process(target=work1, args=(q,))</span><br/><span class="line">    p2 = Process(target=work2, args=(q,))</span><br/><span class="line">    p1.start()</span><br/><span class="line">    p2.start()</span><br/></pre></td></tr></tbody></table></figure>
@@ -78,8 +78,8 @@
 </blockquote>
 <h2 id="协程"><a class="headerlink" href="#协程" title="协程"></a>协程</h2><ul>
 <li id="passage-b58d450fd153">协程，又称微线程</li>
-<li id="passage-a0323ea8e071">协程是python中另外一种实现多任务的方式，只不过比线程更小，占用更小执行单元（理解为需要的资源）</li>
-<li id="passage-4be2c75ae04c">它自带CPU上下文，这样只要在合适的时间，我们就可以把一个协程切换到另一个协程，只要这个过程保存或恢复CPU上下文那么程序还是可以运行的</li>
+<li id="passage-a0323ea8e071">协程是 Python 中另外一种实现多任务的方式，只不过比线程更小，占用更小执行单元（理解为需要的资源）</li>
+<li id="passage-4be2c75ae04c">协程保留了自己的 CPU 上下文。切换时，先保存当前协程的上下文，再恢复另一个协程的上下文，程序就能从上次暂停的地方继续运行。</li>
 </ul>
 <p id="passage-02c520493d59"><code>通俗的理解</code></p>
 <blockquote id="passage-663055806547">
@@ -144,8 +144,8 @@
 <li id="passage-02426648f2af">进程切换需要的资源最大，效率很低</li>
 <li id="passage-088fde7a377a">线程切换需要的资源一般，效率一般（在不考虑GIL的情况下）</li>
 <li id="passage-d39ac81187fd">协程切换任务资源很小，效率高</li>
-<li id="passage-15ece0ef730a">多进程，多线程根据cpu核数不同可能是并行的，但是协程是在一个线程中的，所以是并发</li>
-<li id="passage-8bb54a26b042">在启用 GIL 的 CPython 中，同一进程内的多个线程不能同时执行 Python 字节码</li>
+<li id="passage-15ece0ef730a">多进程，多线程根据 CPU 核数不同可能是并行的，但是协程是在一个线程中的，所以是并发</li>
+<li id="passage-8bb54a26b042">在启用了 GIL 的 CPython 里，同一进程中的多个线程无法同时执行 Python 字节码。</li>
 </ul></div><section class="article-video" aria-labelledby="article-video-title">
           <header class="article-video-header">
             <h2 id="article-video-title">本文视频讲解</h2>

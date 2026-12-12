@@ -68,15 +68,15 @@
         <section class="reading-guide" data-reading-kind="reviewed" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">REST API 的路径、方法与状态码各说明什么？</h2><p class="takeaway">路径标识资源，请求方法表达要进行的操作，状态码说明处理结果。设计时需要把三者放在一起看。</p><p class="reading-scope">对照原文<a href="#%E8%AE%BE%E8%AE%A1%E8%A7%84%E5%88%99">设计规则</a> <small>速读更新于 <time datetime="2026-12-12">2026-12-12</time></small></p></section>
         <div class="post-body" id="article-text"><span id="测试开发进阶-二十四"></span><p id="passage-435a065421fd">欢迎关注我的公众号「测试游记」</p>
 <h2 id="REST-API"><a class="headerlink" href="#REST-API" title="REST API"></a>REST API</h2><p id="passage-8154b4136c32">参考资料：<a href="https://restfulapi.net/" rel="noopener" target="_blank">https://restfulapi.net/</a></p>
-<p id="passage-bcdc6f95875a">一种开发理念「是设计风格 而不是标准」</p>
+<p id="passage-bcdc6f95875a">REST 是一种设计风格，没有规定一套必须照搬的标准。</p>
 <blockquote id="passage-bd47b91dfb3f">
 <p id="passage-7d8fe122ed38">REST is an acronym for <strong>RE</strong>presentational <strong>S</strong>tate <strong>T</strong>ransfer.</p>
 </blockquote>
 <span id="more"></span>
 <p id="passage-5ff9627ff132">每一个URL代表一种「<strong>资源</strong>」</p>
-<p id="passage-dedf2ca4400b">具体要对资源做什么操作，要体现在请求方式上，而不是URL上</p>
+<p id="passage-dedf2ca4400b">具体要对资源做什么操作，要体现在请求方式上，而不是 URL 上</p>
 <ul>
-<li id="passage-c4c69723a940">json格式数据</li>
+<li id="passage-c4c69723a940">JSON 格式数据</li>
 <li id="passage-d9ea085d9f78">text文本</li>
 <li id="passage-4f85e2d8a4a7">图片，视频等</li>
 </ul>
@@ -114,10 +114,10 @@
 <p id="passage-4016a0066f7f">例如：</p>
 <figure class="highlight shell"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/><span class="line">2</span><br/></pre></td><td class="code"><pre id="passage-f46b97621bde"><span class="line">?page=2&amp;size=10 指定页数，条数</span><br/><span class="line">?sort=name		 指定排序</span><br/></pre></td></tr></tbody></table></figure>
 <h4 id="域名"><a class="headerlink" href="#域名" title="域名"></a>域名</h4><p id="passage-b673a6066544">尽量使用专用域名</p>
-<p id="passage-e20d95126a6f">前后端分离之后，前后端都有一个域名</p>
+<p id="passage-e20d95126a6f">在这个前后端分开的项目里，前端和后端各有一个域名。</p>
 <p id="passage-decc715ff24a">例如<code>http://api.xxx.xxx</code></p>
 <h4 id="版本"><a class="headerlink" href="#版本" title="版本"></a>版本</h4><ul>
-<li id="passage-f8c416210417">在url中呈现版本号</li>
+<li id="passage-f8c416210417">在 URL 中呈现版本号</li>
 </ul>
 <figure class="highlight shell"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/></pre></td><td class="code"><pre id="passage-562ebbc01b27"><span class="line">http://api.xxx.xxx/app/0.1</span><br/></pre></td></tr></tbody></table></figure>
 <ul>
@@ -175,7 +175,7 @@
 <figure class="highlight shell"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/><span class="line">2</span><br/><span class="line">3</span><br/><span class="line">4</span><br/><span class="line">5</span><br/><span class="line">6</span><br/><span class="line">7</span><br/><span class="line">8</span><br/><span class="line">9</span><br/><span class="line">10</span><br/><span class="line">11</span><br/><span class="line">12</span><br/><span class="line">13</span><br/><span class="line">14</span><br/><span class="line">15</span><br/><span class="line">16</span><br/><span class="line">17</span><br/><span class="line">18</span><br/><span class="line">19</span><br/><span class="line">20</span><br/><span class="line">21</span><br/><span class="line">22</span><br/><span class="line">23</span><br/><span class="line">24</span><br/><span class="line">25</span><br/><span class="line">26</span><br/><span class="line">27</span><br/><span class="line">28</span><br/><span class="line">29</span><br/><span class="line">30</span><br/><span class="line">31</span><br/><span class="line">32</span><br/><span class="line">33</span><br/><span class="line">34</span><br/><span class="line">35</span><br/><span class="line">36</span><br/><span class="line">37</span><br/><span class="line">38</span><br/><span class="line">39</span><br/><span class="line">40</span><br/><span class="line">41</span><br/><span class="line">42</span><br/><span class="line">43</span><br/><span class="line">44</span><br/></pre></td><td class="code"><pre id="passage-dcd1f56d2cc6"><span class="line"><span class="meta">$</span><span class="bash"> http http://127.0.0.1:8000/project/</span></span><br/><span class="line">zhongxindeMacBook-Pro:~ zhongxin$ http http://127.0.0.1:8000/project/</span><br/><span class="line">HTTP/1.1 200 OK</span><br/><span class="line">Content-Length: 650</span><br/><span class="line">Content-Type: application/json</span><br/><span class="line">Date: Fri, 11 Oct 2019 13:02:56 GMT</span><br/><span class="line">Server: WSGIServer/0.2 CPython/3.7.1</span><br/><span class="line">Vary: Origin</span><br/><span class="line">X-Frame-Options: SAMEORIGIN</span><br/><span class="line"></span><br/><span class="line">[</span><br/><span class="line">    {</span><br/><span class="line">        "desc": "666",</span><br/><span class="line">        "leader": "zx_94",</span><br/><span class="line">        "name": "测试游记",</span><br/><span class="line">        "programer": "zhong",</span><br/><span class="line">        "publish_app": "公众号",</span><br/><span class="line">        "tester": "zx"</span><br/><span class="line">    },</span><br/><span class="line">    {</span><br/><span class="line">        "desc": "6666",</span><br/><span class="line">        "leader": "zx_94_1",</span><br/><span class="line">        "name": "测试游记1",</span><br/><span class="line">        "programer": "zhong1",</span><br/><span class="line">        "publish_app": "公众号1",</span><br/><span class="line">        "tester": "zx1"</span><br/><span class="line">    },</span><br/><span class="line">    {</span><br/><span class="line">        "desc": "666",</span><br/><span class="line">        "leader": "zx_94",</span><br/><span class="line">        "name": "「测试游记」-创建",</span><br/><span class="line">        "programer": "zx",</span><br/><span class="line">        "publish_app": "公众号",</span><br/><span class="line">        "tester": "zx"</span><br/><span class="line">    },</span><br/><span class="line">    {</span><br/><span class="line">        "desc": "666",</span><br/><span class="line">        "leader": "钟鑫",</span><br/><span class="line">        "name": "10月1日作业",</span><br/><span class="line">        "programer": "钟鑫",</span><br/><span class="line">        "publish_app": "国庆作业",</span><br/><span class="line">        "tester": "钟鑫"</span><br/><span class="line">    }</span><br/><span class="line">]</span><br/></pre></td></tr></tbody></table></figure>
 <p><img alt="GET" decoding="async" height="682" loading="lazy" src="/images/blog-media/f766a819367a2dd7e451.webp" width="1080"/></p>
 <h4 id="POST"><a class="headerlink" href="#POST" title="POST"></a>POST</h4><ol>
-<li id="passage-15ac5215fc72">从前端获取json格式的数据，转化为Python中的类型</li>
+<li id="passage-15ac5215fc72">从前端获取 JSON 格式的数据，转化为 Python 中的类型</li>
 </ol>
 <blockquote id="passage-001c54704d5f">
 <p id="passage-bdaebe76ac6b">为了严谨性，这里需要做各种复杂的校验</p>
@@ -190,7 +190,7 @@
 <p><img alt="POST" decoding="async" height="754" loading="lazy" src="/images/blog-media/07cdec63404397df2f72.webp" width="1080"/></p>
 <p><img alt="查看数据库" decoding="async" height="688" loading="lazy" src="/images/blog-media/df2774a3d51c173ba0ec.webp" width="1080"/></p>
 <h4 id="GET具体内容"><a class="headerlink" href="#GET具体内容" title="GET具体内容"></a>GET具体内容</h4><ol>
-<li id="passage-c487e7069ebf">校验前端传递的pk(项目ID)值,类型是否正确(正整数),在数据库中是否存在等「先省略」</li>
+<li id="passage-c487e7069ebf">这里先省略对前端传来的 pk（项目 ID）的校验。实际检查时，要看它是不是正整数，以及数据库里有没有对应的项目。</li>
 <li id="passage-3e28c776a0bd">获取指定pk值的项目</li>
 <li id="passage-d299014f8268-2">将模型类转化为字典，然后返回</li>
 </ol>
@@ -201,7 +201,7 @@
 <h4 id="PUT具体内容"><a class="headerlink" href="#PUT具体内容" title="PUT具体内容"></a>PUT具体内容</h4><ol>
 <li id="passage-c487e7069ebf-2">校验前端传递的pk(项目ID)值,类型是否正确(正整数),在数据库中是否存在等「先省略」</li>
 <li id="passage-3e28c776a0bd-2">获取指定pk值的项目</li>
-<li id="passage-15ac5215fc72-2">从前端获取json格式的数据，转化为Python中的类型</li>
+<li id="passage-15ac5215fc72-2">从前端获取 JSON 格式的数据，转化为 Python 中的类型</li>
 </ol>
 <blockquote id="passage-001c54704d5f-2">
 <p id="passage-bdaebe76ac6b-2">为了严谨性，这里需要做各种复杂的校验</p>
@@ -226,7 +226,7 @@
 <h3 id="原始设计小结"><a class="headerlink" href="#原始设计小结" title="原始设计小结"></a>原始设计小结</h3><p id="passage-9c0110dddc60"><strong>创建接口的任务</strong></p>
 <ol>
 <li id="passage-9e6355b879e2">校验用户数据</li>
-<li id="passage-c5c3e63fa2e7">将请求的数据(如json格式)转换为模型类对象</li>
+<li id="passage-c5c3e63fa2e7">将请求的数据(如 JSON 格式)转换为模型类对象</li>
 </ol>
 <blockquote id="passage-485b4e6fd39a">
 <h2 id="反序列化"><a class="headerlink" href="#反序列化" title="反序列化"></a>反序列化</h2><ul>
@@ -236,7 +236,7 @@
 </blockquote>
 <ol start="3">
 <li id="passage-afa34e92195f">操作数据库</li>
-<li id="passage-20e7d1349bcf">将模型类对象转换为响应的数据（如json格式）</li>
+<li id="passage-20e7d1349bcf">将模型类对象转换为响应的数据（如 JSON 格式）</li>
 </ol>
 <blockquote id="passage-b122d385b77a">
 <h2 id="序列化"><a class="headerlink" href="#序列化" title="序列化"></a>序列化</h2><ul>

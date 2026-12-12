@@ -67,7 +67,7 @@
       <div class="article-main">
         <section class="reading-guide" data-reading-kind="editorial" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">四个工具不够用时，怎样判断要不要扩展？</h2><p><strong>结论：</strong>用一次失败单测判断四个默认工具够不够：先读取、再改动、再执行验证；新增扩展应能解决任务中观察到的缺口。</p><p><strong>适用范围：</strong>这是编码助手与其本地工作区的例子。切换会话分支后，需要另查实际文件状态，不能把会话分支当成文件快照。</p><nav aria-label="本文可核对的原文段落"><ul><li><a href="#%E5%9B%9B%E4%B8%AA%E5%B7%A5%E5%85%B7%E6%80%8E%E6%A0%B7%E8%B7%91%E5%AE%8C%E4%B8%80%E6%AC%A1%E4%BB%A3%E7%A0%81%E4%BF%AE%E5%A4%8D">把失败单测交给四个工具</a></li><li><a href="#%E6%8A%8A%E4%B8%80%E6%AC%A1%E5%B7%A5%E5%85%B7%E8%B0%83%E7%94%A8%E6%8B%86%E5%BC%80%E7%9C%8B">一次调用从模型走到扩展，再返回给模型</a></li><li><a href="#%E4%BC%9A%E8%AF%9D%E5%88%86%E6%94%AF%E8%A7%A3%E5%86%B3%E7%9A%84%E6%98%AF%E5%AF%B9%E8%AF%9D%E9%80%89%E6%8B%A9">切换会话以后，先看工作区</a></li></ul></nav></section>
         <div class="post-body" id="article-text"><p class="article-lead" id="passage-a8b63c205af1">Pi 默认给模型 <code>read</code>、<code>edit</code>、<code>write</code> 和 <code>bash</code>。读文件、改文件、写文件、执行命令，这四步已经能跑完一次单测修复。搜索、构建和测试直接用项目现成的命令。</p>
-<p id="passage-616d6745d43f">工具少，运行时留下的问题也更清楚。模型靠哪条证据决定下一步，扩展能在什么时候拦一下，切换会话分支以后磁盘上还有什么。读 Pi 的源码和文档时，我主要在看这三件事。</p>
+<p id="passage-616d6745d43f">Pi 的工具少，读源码和文档时，我能顺着一次运行把几个问题看得更清楚。模型根据什么决定下一步？扩展在哪一步能介入？切换会话分支后，磁盘上还留着哪些改动？</p>
 <span id="修一个失败测试-四个动作就能串起来"></span>
 <h2 id="四个工具怎样跑完一次代码修复">把失败单测交给四个工具</h2>
 <p id="passage-d7646ba2ca25">拿失败单测做例子。模型用 <code>bash</code> 看到报错，通过 <code>read</code> 打开实现和用例，用 <code>edit</code> 修正错误分支，再运行原来的测试。如果缺一个新用例文件，用 <code>write</code> 保存。</p>
@@ -76,11 +76,11 @@
 <pre class="article-code" id="passage-7ceefd438906"><code class="language-bash">pi --tools read,grep,find,ls
 </code></pre>
 <p id="passage-79a482e55e12">当前文档还列了 <code>pi mcp</code> 和扩展工具。接入这些能力以后，模型实际看见的工具会受到项目配置影响。讨论「Pi 有几个工具」时，我会先确认在说默认集合还是已经配置好的环境。</p>
-<p id="passage-650640f4ef03">我会把只读探索和实际修改分成两次运行。先确认能读到入口文件、构建命令和验收要求，再开放需要的写入工具。做到能解释改哪些文件和如何验证，就可以结束第一轮。</p><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="放大镜和铅笔分在两个工作托盘里，手只取了代表查看的放大镜。" decoding="async" height="700" loading="lazy" src="/images/article-figures/pi-agent-four-tools-read-only-discovery-before-write-access.webp" width="1050"/><figcaption>只为理解模块时，先限制在读取和搜索；等确认要改哪里、怎么验收，再决定是否开放写入。工具列表限制不等于运行环境隔离。</figcaption></figure>
+<p id="passage-650640f4ef03">我会分两次运行。第一轮只读，先找入口文件、构建命令和验收要求。等它能讲清楚要改哪些文件、改完怎么验证，第二轮再开放必要的写入工具。</p><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="放大镜和铅笔分在两个工作托盘里，手只取了代表查看的放大镜。" decoding="async" height="700" loading="lazy" src="/images/article-figures/pi-agent-four-tools-read-only-discovery-before-write-access.webp" width="1050"/><figcaption>只为理解模块时，先限制在读取和搜索；等确认要改哪里、怎么验收，再决定是否开放写入。工具列表限制不等于运行环境隔离。</figcaption></figure>
 <p id="passage-eddd789c3c20">开放 <code>bash</code> 时，命令能碰到哪些目录和网络资源取决于 Pi 进程的权限。工具列表可以收窄模型的动作，文件和网络隔离还要在运行环境里做。</p>
 <span id="要扩展时-先看缺的是哪一种能力"></span>
 <h2 id="把一次工具调用拆开看">一次调用从模型走到扩展，再返回给模型</h2>
-<p id="passage-b2b03a5fb265">模型在回复里请求工具。Pi 调用它，把结果追加到上下文，再让模型继续。单测的错误文本进入下一轮以后，模型可以读文件、改代码，或者停下报告。运行时的循环很短，项目想要求哪些验收步骤，要在项目规则或外部 CI 里写清楚。</p>
+<p id="passage-b2b03a5fb265">模型在回复里请求调用工具，Pi 执行调用，把结果追加到上下文，再交回模型。比如单测报错，下一轮模型看到了错误文本，可以接着读文件、改代码，也可以停下来报告。这个循环很短。项目还要求做哪些验收，得在项目规则或外部 CI 里写清楚。</p>
 <p id="passage-d5a2fcf40726">扩展的 <code>tool_call</code> 发生在执行前，可以拒绝或调整输入。<code>tool_result</code> 在执行后，可以整理送回模型的结果。团队要保留验收依据时，可以把实际命令、退出状态和报告位置完整保存，再给模型一份短摘要。只跑了一个测试文件，报告的范围也只写到这一层。</p>
 <p id="passage-d2257c4768a9">同一条助手消息有多个工具调用时，默认并行模式下，前置检查逐个执行，实际任务可以并发。工具 B 要读工具 A 刚写的配置，就把两步拆开执行。B 的前置检查不一定能看到 A 的执行结果。</p>
 <figure class="article-figure article-figure--supplement article-figure--edited"><a href="/images/article-figures/pi-agent-four-tools-detail.webp" title="查看原图"><img alt="两个工具调用先按顺序检查，默认并行模式下可以重叠执行，再分别返回结果。" decoding="async" height="727" loading="lazy" src="/images/article-figures/pi-agent-four-tools-detail.webp" width="900"/></a><figcaption id="passage-4e5582b12226">默认并行模式下，前置检查和工具执行有不同的顺序。</figcaption></figure>

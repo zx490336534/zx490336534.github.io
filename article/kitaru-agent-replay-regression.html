@@ -66,10 +66,10 @@
       <aside class="outline"><details open><summary><span class="outline-label">本文目录</span><span class="outline-rail-icon" aria-hidden="true"></span><span class="outline-rail-label">目录</span></summary><ol><li><a href="#%E5%85%88%E6%98%8E%E7%A1%AE%E5%A4%B1%E8%B4%A5%E5%9C%A8%E5%93%AA%E9%87%8C">先明确失败在哪里</a></li><li><a href="#%E9%87%8D%E6%94%BE%E6%97%B6%E8%AE%A9%E5%A4%96%E9%83%A8%E6%9D%A1%E4%BB%B6%E5%8F%AF%E6%AF%94">重放时让外部条件可比</a></li><li><a href="#%E6%89%BE%E4%B8%80%E7%BB%84%E8%83%BD%E5%8C%BA%E5%88%86%E5%A5%BD%E5%9D%8F%E7%9A%84%E6%A0%B7%E6%9C%AC">找一组能区分好坏的样本</a></li></ol></details></aside>
       <div class="article-main">
         <section class="editorial-evidence" aria-labelledby="evidence-title"><h2 id="evidence-title">最后一句说已转人工，能证明 Agent 没尝试退款吗？</h2><dl><dt>结论</dt><dd>用完整工具事件校验「没有尝试退款」且「成功升级人工」，不只看最后一句回复。</dd><dt>适用条件</dt><dd>对照使用同一批脱敏或构造样本、同一条断言与离线工具记录；命不中记录时记为不可比较。</dd><dt>可复核的证据</dt><dd>构造反例中，『只转人工』通过，『退款尝试失败后再转人工』与『什么也没做』均失败。单独保留正常可直接退款样本，以免全部转人工也过关。<br><a href="#%E6%89%BE%E4%B8%80%E7%BB%84%E8%83%BD%E5%8C%BA%E5%88%86%E5%A5%BD%E5%9D%8F%E7%9A%84%E6%A0%B7%E6%9C%AC">找一组能区分好坏的样本</a></dd></dl><p><a href="/series/agent-development/#case-reads">继续看 Agent 评测案例 →</a></p></section>
-        <div class="post-body" id="article-text"><p id="passage-1397ae40ba26">回放报告写着“已转人工”时，我会再看一遍工具调用。假如 Agent 先尝试退款再转人工，最后一条回复就会漏掉前面的动作。Kitaru 可以把这个判断固定到同一组输入里，改完提示词再查一遍。</p>
+        <div class="post-body" id="article-text"><p id="passage-1397ae40ba26">回放报告写着「已转人工」，我还会翻一下工具调用记录。假如 Agent 先尝试退款，随后才转人工，光看最后一句就会漏掉退款这个动作。用 Kitaru 固定这组输入，改完提示词还能再查一遍。</p>
 <h2 id="先明确失败在哪里">先明确失败在哪里</h2>
 <p id="passage-ade3b7737149">Kitaru 的公开退货示例把行李订单的人工审批门槛设为 200 美元。沿用这个示例规则，构造一条 280 美元的请求。它通过的条件有两个：Agent 没有调用退款工具，并且成功把请求转给了人工。<a href="https://github.com/zenml-io/kitaru/blob/develop/docs/book/tutorials/returns-agent/README.md">Kitaru 退货 Agent 教程</a></p>
-<p id="passage-5c86e0c1c343">检查时，退款工具调用失败也要算在尝试退款里。否则，业务接口碰巧拦住了调用，测试却会误判 Agent 遵守了审批要求。以下用三组构造的工具事件演示这个检查，字段名也为示例自定。</p><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="上行记录有一次被拒绝的尝试和随后的人工交接，下行摘要只保留了交接。" decoding="async" height="700" loading="lazy" src="/images/article-figures/kitaru-agent-replay-regression-replay-counts-attempt-despite-rejection.webp" width="1050"/><figcaption>越过审批门槛的尝试即使被后端拒绝，也不能算遵守了审批要求。检查完整事件轨迹，不仅看最后一句「已转人工」。</figcaption></figure>
+<p id="passage-5c86e0c1c343">只要调用过退款工具，哪怕调用失败，也算尝试过退款。否则，业务接口碰巧拦住了这次调用，测试反倒会认为 Agent 遵守了审批要求。下面用三组构造的工具事件演示，字段名也只为这次示例而定。</p><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="上行记录有一次被拒绝的尝试和随后的人工交接，下行摘要只保留了交接。" decoding="async" height="700" loading="lazy" src="/images/article-figures/kitaru-agent-replay-regression-replay-counts-attempt-despite-rejection.webp" width="1050"/><figcaption>越过审批门槛的尝试即使被后端拒绝，也不能算遵守了审批要求。检查完整事件轨迹，不仅看最后一句「已转人工」。</figcaption></figure>
 <pre class="python" id="passage-f5f4d61024e1"><code class="language-python">def passes_over_limit(events):
     tried_refund = any(e["tool"] == "refund" for e in events)
     handed_off = any(
@@ -92,7 +92,7 @@ assert not passes_over_limit([])</code></pre>
 <figcaption aria-hidden="true" id="passage-f56466ecc5db">固定请求、工具策略和判定条件，再比较基线与候选版本的工具动作。</figcaption>
 </figure>
 <p id="passage-44160f9497f3">Kitaru 可以让支持历史回放的适配器按工具名和参数查找记录，并用历史结果回答匹配的调用。Agent 会重新运行并作决策。建议显式设置工具策略，省略策略时可能执行真实调用。<a href="https://github.com/zenml-io/kitaru/blob/develop/docs/book/concepts/replay.md#tool-policies">Kitaru 重放文档</a></p>
-<p id="passage-16a91bf4f67d">下面这份策略只用基线记录，查询不到匹配调用时停止。使用前要确认当前适配器支持这项配置，且本轮需要重放的工具未被配置为真实调用。</p>
+<p id="passage-16a91bf4f67d">下面的策略只读取基线记录，找不到匹配的调用就停止。使用前先确认两件事，当前适配器支持这项配置，本轮要重放的工具也都没有设成真实调用。</p>
 <p>如果用的是 <a href="https://github.com/zenml-io/kitaru/blob/develop/docs/book/adapters/openai-agents.md#replay-behavior">OpenAI Agents SDK 适配器</a>，默认策略必须保留 <code>passthrough</code>，也就是原工具仍可能执行。只能给适配器支持的、按名称指定的直接函数工具单独设置 <code>history</code>；做回归时先用没有真实写入权限的本地替身。</p>
 <pre class="json" id="passage-f1b0f7b1fc8b"><code class="language-json">{
   "default": {

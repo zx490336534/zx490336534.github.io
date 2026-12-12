@@ -68,14 +68,14 @@
         <section class="reading-guide" data-reading-kind="reviewed" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">Django 接收参数时先分清什么？</h2><p class="takeaway">区分路径参数、查询字符串、表单和 JSON 请求体。参数位置和编码方式决定视图应该从哪里取值。</p><p class="reading-scope">对照原文<a href="#%E6%8E%A5%E6%94%B6%E5%8F%82%E6%95%B0">接收参数</a> <small>速读更新于 <time datetime="2026-12-12">2026-12-12</time></small></p></section>
         <div class="post-body" id="article-text"><span id="测试开发进阶-二十一"></span><p id="passage-435a065421fd"><strong>欢迎关注我的公众号「测试游记」</strong></p>
 <h2 id="开发模式"><a class="headerlink" href="#开发模式" title="开发模式"></a>开发模式</h2><h3 id="前后端不分离"><a class="headerlink" href="#前后端不分离" title="前后端不分离"></a>前后端不分离</h3><ul>
-<li id="passage-c90cd7bcfe5b">后端需要控制数据的展示</li>
+<li id="passage-c90cd7bcfe5b">后端还要负责控制数据在页面上怎样展示。</li>
 <li id="passage-7bf819299015">前后端耦合比较高</li>
 <li id="passage-fbc457ca4cc4">多终端复用性差</li>
 <li id="passage-955f46af5ef5">任务区分不明显</li>
 </ul>
 <h3 id="前后端分离"><a class="headerlink" href="#前后端分离" title="前后端分离"></a>前后端分离</h3><ul>
 <li id="passage-0655dc39949c">当前主流</li>
-<li id="passage-453c056519d3">后端只对数据进行处理，只提供数据</li>
+<li id="passage-453c056519d3">后端只负责处理和返回数据，展示交给前端。</li>
 <li id="passage-13465c4f9578">页面由前端负责</li>
 <li id="passage-2d50fe79aa0a">解耦</li>
 <li id="passage-4a26fbcaae14">前后端同时开始开发，缩小业务上线周期<span id="more"></span>
@@ -103,10 +103,10 @@
 <figure class="highlight python"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/><span class="line">2</span><br/></pre></td><td class="code"><pre id="passage-43a3f1339c92"><span class="line">request.POST.get(<span class="string">'a'</span>) <span class="comment"># '3'</span></span><br/><span class="line">request.POST.getlist(<span class="string">'a'</span>) <span class="comment"># ['1','3']</span></span><br/></pre></td></tr></tbody></table></figure><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="两张标签带着同样的键标记和不同颜色的值；右上只保留末项，右下按顺序保留两项。" decoding="async" height="734" loading="lazy" src="/images/article-figures/b5c729e2-django-repeated-key-get-vs-getlist.webp" width="1100"/><figcaption>同名表单字段可以有多个值。文中的 get() 只取最后一个，getlist() 则按顺序取回全部，适合多选项。</figcaption></figure>
 <p><img alt="get" decoding="async" height="684" loading="lazy" src="/images/blog-media/013bb356c59cf9aad231.webp" width="1080"/></p>
 <p><img alt="getlist" decoding="async" height="684" loading="lazy" src="/images/blog-media/752d131d245ffcd130fa.webp" width="1080"/></p>
-<h3 id="json格式"><a class="headerlink" href="#json格式" title="json格式"></a>json格式</h3><p id="passage-41ecb741209b">使用<code>postman</code>发送json格式</p>
+<h3 id="json格式"><a class="headerlink" href="#json格式" title="json格式"></a>json格式</h3><p id="passage-41ecb741209b">使用<code>postman</code>发送 JSON 格式</p>
 <p><img alt="json格式" decoding="async" height="708" loading="lazy" src="/images/blog-media/00c339c66f20144b6224.webp" width="1080"/></p>
 <p><img alt="body" decoding="async" height="684" loading="lazy" src="/images/blog-media/1b412a29e94aac206bc8.webp" width="1080"/></p>
-<p id="passage-996b715d63c7">转化为python内容，使用<code>json</code>模块的<code>loads</code></p>
+<p id="passage-996b715d63c7">转化为 Python 内容，使用<code>json</code>模块的<code>loads</code></p>
 <p><img alt="转化" decoding="async" height="578" loading="lazy" src="/images/blog-media/348d514acc527c1759a6.webp" width="1080"/></p>
 <figure class="highlight python"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/><span class="line">2</span><br/></pre></td><td class="code"><pre id="passage-7f092f9dd6bd"><span class="line"><span class="keyword">import</span> json</span><br/><span class="line">r_dict = json.loads(request.body.decode())</span><br/></pre></td></tr></tbody></table></figure>
 <h3 id="url路径参数"><a class="headerlink" href="#url路径参数" title="url路径参数"></a>url路径参数</h3><p id="passage-4d87fee4e1f5">在<code>projects/urls.py</code>的<code>urlpatterns</code>中添加</p>

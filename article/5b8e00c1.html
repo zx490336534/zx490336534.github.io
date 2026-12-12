@@ -66,7 +66,7 @@
       <aside class="outline"><details open><summary><span class="outline-label">本文目录</span><span class="outline-rail-icon" aria-hidden="true"></span><span class="outline-rail-label">目录</span></summary><ol><li><a href="#%E7%94%B5%E9%87%8F">电量</a></li><li><a href="#%E7%BB%9F%E8%AE%A1%E6%96%B9%E6%B3%95-%E5%B7%A5%E5%85%B7">统计方法/工具</a></li><li><a href="#%E6%89%8B%E6%9C%BA%E6%8A%95%E5%B1%8F%E8%BD%AF%E4%BB%B6">手机投屏软件</a></li><li><a href="#Battery-Historian">Battery Historian</a></li><li><a href="#%E6%B5%81%E7%95%85%E5%BA%A6">流畅度</a></li><li><a href="#%E5%B8%A7%E7%8E%87-amp-%E5%88%B7%E6%96%B0%E9%A2%91%E7%8E%87">帧率 &amp; 刷新频率</a></li><li><a href="#%E5%8D%A1%E9%A1%BFroot-cause">卡顿root cause</a></li><li><a href="#FPS%E6%8C%87%E6%A0%87">FPS指标</a></li><li><a href="#%E8%AE%A1%E7%AE%97%E6%B5%81%E7%95%85%E5%BA%A6">计算流畅度</a></li><li><a href="#%E6%8C%87%E6%A0%87%E8%8E%B7%E5%8F%96">指标获取</a></li><li><a href="#%E6%B5%81%E7%95%85%E5%BA%A6%E5%BD%B1%E5%93%8D%E5%9B%A0%E7%B4%A0">流畅度影响因素</a></li><li><a href="#UI%E6%B8%B2%E6%9F%93">UI渲染</a></li></ol></details></aside>
       <div class="article-main">
         <section class="reading-guide" data-reading-kind="reviewed" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">怎样让两轮 App 功耗数据有可比性？</h2><p class="takeaway">固定设备、操作路径和采集时长，再比较相同场景下的耗电记录。帧率与功耗应分别解读。</p><p class="reading-scope">对照原文<a href="#%E7%BB%9F%E8%AE%A1%E6%96%B9%E6%B3%95-%E5%B7%A5%E5%85%B7">统计方法/工具</a> <small>速读更新于 <time datetime="2026-12-12">2026-12-12</time></small></p></section>
-        <div class="post-body" id="article-text"><span id="测试开发进阶-四十八"></span><h2 id="电量"><a class="headerlink" href="#电量" title="电量"></a>电量</h2><p id="passage-394e72e552c4">统计耗电本身也是一件耗电行为，所以软件统计方式其实都不是很精确</p>
+        <div class="post-body" id="article-text"><span id="测试开发进阶-四十八"></span><h2 id="电量"><a class="headerlink" href="#电量" title="电量"></a>电量</h2><p id="passage-394e72e552c4">统计耗电量这件事本身也要耗电，所以用软件测出来的数值很难做到完全精确。</p>
 <h3 id="统计方法-工具"><a class="headerlink" href="#统计方法-工具" title="统计方法/工具"></a>统计方法/工具</h3><ul>
 <li id="passage-b220a235090e">功耗仪：统计整机的耗电</li>
 <li id="passage-c2fd6d70c02d">腾讯GT工具</li>
@@ -75,10 +75,10 @@
 <p id="passage-0b669f365c25"><a href="https://github.com/google/battery-historian" rel="noopener" target="_blank">https://github.com/google/battery-historian</a></p>
 <span id="more"></span>
 <h3 id="手机投屏软件"><a class="headerlink" href="#手机投屏软件" title="手机投屏软件"></a>手机投屏软件</h3><p id="passage-78deba3ccbbd">windows：apowermirror</p>
-<h3 id="Battery-Historian"><a class="headerlink" href="#Battery-Historian" title="Battery Historian"></a>Battery Historian</h3><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="电量图标旁有按同一时间轴对齐的屏幕、活动和休眠三排标记。" decoding="async" height="433" loading="lazy" src="/images/article-figures/5b8e00c1-battery-evidence-align-activity-with-time.webp" width="1400"/><figcaption>看耗电时，把变化时段和屏幕或后台活动放在同一时间轴上对照。时间重合可以帮助缩小范围，但不能单凭重合就认定原因。</figcaption></figure><p id="passage-28b3e460abe2">从手机中导出bugreport文件上传至页面，在网页中生成详细的图表数据来展示手机各模块电量消耗过程，然后通过App数据的分析制定出相关的电量优化的方法</p>
+<h3 id="Battery-Historian"><a class="headerlink" href="#Battery-Historian" title="Battery Historian"></a>Battery Historian</h3><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="电量图标旁有按同一时间轴对齐的屏幕、活动和休眠三排标记。" decoding="async" height="433" loading="lazy" src="/images/article-figures/5b8e00c1-battery-evidence-align-activity-with-time.webp" width="1400"/><figcaption>看耗电时，把变化时段和屏幕或后台活动放在同一时间轴上对照。时间重合可以帮助缩小范围，但不能单凭重合就认定原因。</figcaption></figure><p id="passage-28b3e460abe2">从手机中导出bugreport文件上传至页面，在网页中生成详细的图表数据来展示手机各模块电量消耗过程，然后通过 App 数据的分析制定出相关的电量优化的方法</p>
 <ul>
 <li id="passage-63ab28a5a4a3">安装GO python Java</li>
-<li id="passage-27e8824f7001">使用Docker</li>
+<li id="passage-27e8824f7001">使用 Docker</li>
 </ul>
 <figure class="highlight shell"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/></pre></td><td class="code"><pre id="passage-8545ef98a233"><span class="line"><span class="meta">$</span><span class="bash"> docker run -p 9999:9999 registry.cn-beijing.aliyuncs.com/center1/google_battery</span></span><br/></pre></td></tr></tbody></table></figure>
 <p><img alt="google_battery" decoding="async" height="595" loading="lazy" src="/images/blog-media/04f3f510e972d899f72b.webp" width="1080"/></p>
@@ -88,16 +88,16 @@
 <h5 id="采集电量数据"><a class="headerlink" href="#采集电量数据" title="采集电量数据"></a>采集电量数据</h5><figure class="highlight shell"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/><span class="line">2</span><br/><span class="line">3</span><br/><span class="line">4</span><br/></pre></td><td class="code"><pre id="passage-6ee6048d3303"><span class="line"><span class="meta">#</span><span class="bash"> Android7.0之后</span></span><br/><span class="line"><span class="meta">$</span><span class="bash"> adb bugreport bugreport.zip</span></span><br/><span class="line"><span class="meta">#</span><span class="bash"> Android7.0之前</span></span><br/><span class="line"><span class="meta">$</span><span class="bash"> adb bugreport &gt; bugreport.txt</span></span><br/></pre></td></tr></tbody></table></figure>
 <p><img alt="电量数据" decoding="async" height="1072" loading="lazy" src="/images/blog-media/364e9cb231ff8d0e977f.webp" width="1080"/></p>
 <h2 id="流畅度"><a class="headerlink" href="#流畅度" title="流畅度"></a>流畅度</h2><h3 id="帧率-amp-刷新频率"><a class="headerlink" href="#帧率-amp-刷新频率" title="帧率 &amp; 刷新频率"></a>帧率 &amp; 刷新频率</h3><p id="passage-0c2055e1e15a"><code>Refresh Rate</code>屏幕在一秒内刷新屏幕的次数，取决于硬件的固定参数，如60Hz</p>
-<p id="passage-7d65dbfcb73e"><code>Frame Rate</code>GPU在一秒内绘制操作的帧数，例如30fps，60fps</p>
-<h3 id="卡顿root-cause"><a class="headerlink" href="#卡顿root-cause" title="卡顿root cause"></a>卡顿root cause</h3><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="上排画面间隔均匀，下排有一处间隔明显变大并用橙色标出。" decoding="async" height="433" loading="lazy" src="/images/article-figures/5b8e00c1-frame-pacing-missed-display-opportunity.webp" width="1400"/><figcaption>平均帧率可能掩盖局部卡顿。如果某一帧没赶上显示时机，前后画面的间隔会突然变长；看逐帧间隔能发现这类问题。</figcaption></figure><p id="passage-81587d5f8afb">大多数用户感受到卡顿等性能问题的主要根源都是因为渲染性能，android系统无法及时完成那些复杂的界面渲染操作，就产生了卡顿/不流畅的现象</p>
+<p id="passage-7d65dbfcb73e"><code>Frame Rate</code>GPU 在一秒内绘制操作的帧数，例如30fps，60fps</p>
+<h3 id="卡顿root-cause"><a class="headerlink" href="#卡顿root-cause" title="卡顿root cause"></a>卡顿root cause</h3><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="上排画面间隔均匀，下排有一处间隔明显变大并用橙色标出。" decoding="async" height="433" loading="lazy" src="/images/article-figures/5b8e00c1-frame-pacing-missed-display-opportunity.webp" width="1400"/><figcaption>平均帧率可能掩盖局部卡顿。如果某一帧没赶上显示时机，前后画面的间隔会突然变长；看逐帧间隔能发现这类问题。</figcaption></figure><p id="passage-81587d5f8afb">用户感觉到的卡顿，很多都和渲染有关。界面越复杂，Android 系统越可能来不及完成这一帧的绘制，画面看起来也就不连贯了。</p>
 <h3 id="FPS指标"><a class="headerlink" href="#FPS指标" title="FPS指标"></a>FPS指标</h3><ul>
-<li id="passage-f5d92e389ac1">fps低，但是不觉得App卡</li>
+<li id="passage-f5d92e389ac1">fps低，但是不觉得 App 卡</li>
 </ul>
-<p id="passage-358a94409a45">因为本来就用不到那么高的fps，屏幕没有绘制要求，那么fps就为0</p>
+<p id="passage-358a94409a45">屏幕上的内容不需要更新时，用不到那么高的帧率。没有绘制任务时，看到的 FPS 可能就是 0。</p>
 <ul>
-<li id="passage-2ea37f0e5365">app停止操作后，fps还是一直变化</li>
+<li id="passage-2ea37f0e5365">App 停止操作后，fps还是一直变化</li>
 </ul>
-<p id="passage-ac1afacc3729">屏幕每一帧的合成都是针对手机里面所有的进程，当前app停止后其他进程可能还在绘制</p>
+<p id="passage-ac1afacc3729">屏幕每一帧的合成都是针对手机里面所有的进程，当前 App 停止后其他进程可能还在绘制</p>
 <h3 id="计算流畅度"><a class="headerlink" href="#计算流畅度" title="计算流畅度"></a>计算流畅度</h3><ul>
 <li id="passage-6efcb24bb4f7">系统合成帧率</li>
 </ul>
@@ -130,7 +130,7 @@
 <p id="passage-fd74f82ebf27">renderTime = Draw + Prepare + Process + Execute</p>
 </blockquote>
 <ul>
-<li id="passage-0e5aea2da005">当渲染时间renderTime大于16.67ms，该帧渲染超时,算一次丢帧，需要用掉额外的Vsync个数为(多需要同步的信号)</li>
+<li id="passage-0e5aea2da005">当渲染时间renderTime大于16.67ms，该帧渲染超时，算一次丢帧，需要用掉额外的Vsync个数为(多需要同步的信号)</li>
 </ul>
 <blockquote id="passage-3b5ce7a8203d">
 <ul>
@@ -158,13 +158,13 @@
 <p id="passage-51ba8e1dd657">布局边界合理性</p>
 </blockquote>
 <ul>
-<li id="passage-ac35adc5fc20">UI线程复杂运算</li>
+<li id="passage-ac35adc5fc20">UI 线程复杂运算</li>
 <li id="passage-5a910820109a">频繁GC垃圾回收</li>
 </ul>
-<h3 id="UI渲染"><a class="headerlink" href="#UI渲染" title="UI渲染"></a>UI渲染</h3><p id="passage-b083c9c055a7">UI渲染由CPU和GPU两个部分协同完成</p>
+<h3 id="UI渲染"><a class="headerlink" href="#UI渲染" title="UI渲染"></a>UI渲染</h3><p id="passage-b083c9c055a7">UI 渲染由 CPU 和 GPU 两个部分协同完成</p>
 <ul>
-<li id="passage-07ab5ee2e915">CPU负责UI布局元素的Measure，Layout，Draw等相关运算执行。如果布局边界不合理，会导致卡顿</li>
-<li id="passage-ef5c6a730881">GPU负责栅格化，将UI元素绘制到屏幕上，如果界面过度绘制，也可能导致卡顿</li>
+<li id="passage-07ab5ee2e915">CPU 负责 UI 布局元素的Measure，Layout，Draw等相关运算执行。如果布局边界不合理，会导致卡顿</li>
+<li id="passage-ef5c6a730881">GPU 负责栅格化，将 UI 元素绘制到屏幕上，如果界面过度绘制，也可能导致卡顿</li>
 </ul>
 <h4 id="页面的过度绘制"><a class="headerlink" href="#页面的过度绘制" title="页面的过度绘制"></a>页面的过度绘制</h4><p id="passage-25c388d4d7bf">一个像素点绘制次数超过1次</p>
 <p id="passage-7a4567928b41">开发者选项-&gt;调试GPU过度绘制</p>
@@ -176,7 +176,7 @@
 <li id="passage-5deb1a3f111f">深红色：4倍以上 5次以上</li>
 </ul>
 <p id="passage-c5449dfafd38">蓝色和绿色可以接受</p>
-<h4 id="UI线程复杂运算"><a class="headerlink" href="#UI线程复杂运算" title="UI线程复杂运算"></a>UI线程复杂运算</h4><p id="passage-0f97e20bede8">当android应用启动时，系统会为应用创建一个主线程，负责和UI组件进行交互</p>
+<h4 id="UI线程复杂运算"><a class="headerlink" href="#UI线程复杂运算" title="UI线程复杂运算"></a>UI线程复杂运算</h4><p id="passage-0f97e20bede8">当 Android 应用启动时，系统会为应用创建一个主线程，负责和 UI 组件进行交互</p>
 <p id="passage-d672093c67ab">如果主线程里面进行复杂运算就会造成界面无响应/卡顿/不流畅(ANR已经是卡顿的极致了)</p>
 <ul>
 <li id="passage-e12f0278a549">TraceView</li>

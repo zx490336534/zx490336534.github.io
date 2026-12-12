@@ -70,14 +70,14 @@
 <p id="passage-488d0a569e51">简单地说，裸仓库就是你工程目录内的 <code>.git</code> 子目录内容，不包含其他资料。</p>
 <h2 id="协议"><a class="headerlink" href="#协议" title="协议"></a>协议</h2><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="同一种仓库分别以共享抽屉和隔开摆放的远端抽屉呈现" decoding="async" height="591" loading="lazy" src="/images/article-figures/12326327-repository-transport-boundary.webp" width="1050"/><figcaption>本地协议和网络协议描述的是客户端如何访问仓库，不改变仓库保存版本历史的职责。</figcaption></figure><ul>
 <li id="passage-73db2277970c">本地协议</li>
-<li id="passage-7fd8d00d61f9">HTTP协议</li>
+<li id="passage-7fd8d00d61f9">HTTP 协议</li>
 <li id="passage-935ac6f36e7e">SSH协议</li>
-<li id="passage-c4696929b32e">Git协议<span id="more"></span>
+<li id="passage-c4696929b32e">Git 协议<span id="more"></span>
 <h3 id="本地协议"><a class="headerlink" href="#本地协议" title="本地协议"></a>本地协议</h3></li>
 </ul>
 <p id="passage-c36c4bfe95c5">使用本地的一个文件夹当作仓库的时候，将它使用<strong>文件共享</strong>给其他人。</p>
 <figure class="highlight shell"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/><span class="line">2</span><br/></pre></td><td class="code"><pre id="passage-a65745b8eead"><span class="line"><span class="meta">$</span><span class="bash"> git <span class="built_in">clone</span> /opt/git/project.git <span class="comment"># 本机</span></span></span><br/><span class="line"><span class="meta">$</span><span class="bash"> git <span class="built_in">clone</span> file:///opt/git/project.git <span class="comment">#共享文件</span></span></span><br/></pre></td></tr></tbody></table></figure>
-<p id="passage-4d5d69d4251d">增加一个本地版本到Git项目</p>
+<p id="passage-4d5d69d4251d">给 Git 项目添加一个位于本地的版本库。</p>
 <figure class="highlight shell"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/></pre></td><td class="code"><pre id="passage-5d889182b301"><span class="line"><span class="meta">$</span><span class="bash"> git remote add local_proj /opt/git/project.git</span></span><br/></pre></td></tr></tbody></table></figure>
 <ul>
 <li id="passage-e157b3b8c660">优点</li>
@@ -89,7 +89,7 @@
 <p id="passage-73b7ad5eb94d">不方便从多个位置访问。</p>
 <p id="passage-4ccf6662c051">并不保护仓库避免意外的损坏，每一个用户都有“远程”目录的完整 shell 权限，没有方法可以 阻止他们修改或删除 Git 内部文件和损坏仓库。</p>
 <h3 id="HTTP协议"><a class="headerlink" href="#HTTP协议" title="HTTP协议"></a>HTTP协议</h3><ul>
-<li id="passage-539458893cca"><p id="passage-4151bc98c98c"><code>Git 1.6.6</code>之前的HTTP协议是<code>只读模式</code>的，又称为「哑」HTTP协议。</p>
+<li id="passage-539458893cca"><p id="passage-4151bc98c98c"><code>Git 1.6.6</code>之前的 HTTP 协议是<code>只读模式</code>的，又称为「哑」HTTP协议。</p>
 </li>
 <li id="passage-0c2606e62a39"><p id="passage-ed545a6ad8d0"><code>Git 1.6.6</code>之后的HTTP协议，又称「智能」HTTP协议。</p>
 </li>
@@ -131,7 +131,7 @@
 <p id="passage-5cbe8c0cd16e">运行 <code>git init</code> 命令，并加上 <code>--shared</code> 选项，那么 Git 会自动修改该仓库目录的组权限 为可写。</p>
 <figure class="highlight shell"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/><span class="line">2</span><br/><span class="line">3</span><br/><span class="line">4</span><br/></pre></td><td class="code"><pre id="passage-79cae0f76a6d"><span class="line"><span class="meta">$</span><span class="bash"> ssh zx@123.56.13.233</span></span><br/><span class="line"><span class="meta">$</span><span class="bash"> <span class="built_in">cd</span> /home/zx/git_study/Git_study.git</span></span><br/><span class="line"><span class="meta">$</span><span class="bash"> git init --bare --shared</span></span><br/><span class="line"><span class="meta">#</span><span class="bash"> Reinitialized existing shared Git repository <span class="keyword">in</span> /home/zx/git_study/Git_study.git/</span></span><br/></pre></td></tr></tbody></table></figure>
 <p><img alt="增加权限" decoding="async" height="874" loading="lazy" src="/images/blog-media/7f5c865d64d118be396e.webp" width="1080"/></p>
-<p id="passage-749506daa5ef">由于我大部分时间都是使用的HTTP来进行Git操作，所以SSH相关内容就不画蛇添足了。</p>
+<p id="passage-749506daa5ef">我平时操作 Git 大多用 HTTP，SSH 这部分就不多写了。</p>
 <p id="passage-8f4e74a8cfd9">有很多优秀的代码托管平台可以选择：<a href="https://git.wiki.kernel.org/index.php/GitHosting" rel="noopener" target="_blank">https://git.wiki.kernel.org/index.php/GitHosting</a></p>
 <p><img alt="代码托管" decoding="async" height="573" loading="lazy" src="/images/blog-media/6dbe6bf410998aa4d436.webp" width="1080"/></p></div><section class="article-video" aria-labelledby="article-video-title">
           <header class="article-video-header">

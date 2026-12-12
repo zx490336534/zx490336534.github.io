@@ -87,7 +87,7 @@
 </li>
 </ul>
 <h3 id="语法验证"><a class="headerlink" href="#语法验证" title="语法验证"></a>语法验证</h3><ol>
-<li id="passage-a35161ed2e55">集成开发环境「IDE」自带</li>
+<li id="passage-a35161ed2e55">可以用集成开发环境（IDE）自带的工具检查。</li>
 <li id="passage-a8091608802d"><a href="https://jsonformatter.curiousconcept.com/" rel="noopener" target="_blank">JSON Formatter &amp; Validator</a>: <a href="https://jsonformatter.curiousconcept.com/" rel="noopener" target="_blank">https://jsonformatter.curiousconcept.com</a></li>
 <li id="passage-58db6309eeee"><a href="http://www.jsoneditoronline.org/" rel="noopener" target="_blank">JSON Editor Online</a>:<a href="http://www.jsoneditoronline.org/" rel="noopener" target="_blank">http://www.jsoneditoronline.org</a></li>
 <li id="passage-a7236aadf63d"><a href="https://jsonlint.com/" rel="noopener" target="_blank">JSONLint</a>:<a href="https://jsonlint.com/" rel="noopener" target="_blank">https://jsonlint.com</a><h3 id="JSON的媒体类型"><a class="headerlink" href="#JSON的媒体类型" title="JSON的媒体类型"></a>JSON的媒体类型</h3>传递数据的时候，需要提前告知接收方数据是什么类型的。<br/>媒体类型也有一些其他的称呼：「互联网媒体类型」，「内容类型」，「MIME类型」<br/>它使用「类型/子类型」<br/>JSON的MIME类型是<code>application/json</code><br/>全部媒体类型列表可见：互联网数字分配机构「IANA」维护的列表<br/><a href="http://www.iana.org/assignments/media-types/media-types.xhtml" rel="noopener" target="_blank">http://www.iana.org/assignments/media-types/media-types.xhtml</a><h3 id="专业术语"><a class="headerlink" href="#专业术语" title="专业术语"></a>专业术语</h3><blockquote id="passage-877943193451">
@@ -115,7 +115,7 @@
 </ul>
 <ol>
 <li id="passage-e9a6d899c23d">JSON验证器负责 <del>验证语法错误</del> ，JSON Schema负责提供 <del>一致性校验</del> 。</li>
-<li id="passage-673da6116e88">JSON Schema是数据接收方的第一道防线，也是数据发送方节约时间，保证数据正确的好工具。</li>
+<li id="passage-673da6116e88">接收数据的一方可以用 JSON Schema 提前发现结构问题。发送方也可以在提交数据前按同一套规则检查，省去来回确认格式的时间。</li>
 <li id="passage-3484b2147e15">JSON Schema可以解决下列有关一致性验证的问题：</li>
 </ol>
 <ul>
@@ -132,7 +132,7 @@
 </blockquote>
 <h3 id="语法-1"><a class="headerlink" href="#语法-1" title="语法"></a>语法</h3><a href="https://json-schema.org/" rel="noopener" target="_blank">JSON Schema | The home of JSON Schema</a>：<a href="https://json-schema.org/" rel="noopener" target="_blank">https://json-schema.org/</a></li>
 </ul>
-<h4 id="例子"><a class="headerlink" href="#例子" title="例子"></a>例子</h4><p id="passage-d1d6388c58c1">JSON Schema本身就是一个JSON对象</p>
+<h4 id="例子"><a class="headerlink" href="#例子" title="例子"></a>例子</h4><p id="passage-d1d6388c58c1">JSON Schema 本身也是一个 JSON 对象。</p>
 <figure class="highlight plain"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/><span class="line">2</span><br/><span class="line">3</span><br/><span class="line">4</span><br/><span class="line">5</span><br/><span class="line">6</span><br/><span class="line">7</span><br/><span class="line">8</span><br/><span class="line">9</span><br/><span class="line">10</span><br/><span class="line">11</span><br/><span class="line">12</span><br/><span class="line">13</span><br/><span class="line">14</span><br/><span class="line">15</span><br/><span class="line">16</span><br/><span class="line">17</span><br/></pre></td><td class="code"><pre id="passage-83901a612530"><span class="line">{</span><br/><span class="line">  “type”: "object”,</span><br/><span class="line">  “properties”: {</span><br/><span class="line">    “first_name”: { "type": "string" },</span><br/><span class="line">    "last_name”: { “type”: “string” },</span><br/><span class="line">    “birthday”: { “type”: "string”, “format": "date” },</span><br/><span class="line">    “address": {</span><br/><span class="line">      “type”: "object”,</span><br/><span class="line">      “properties”: {</span><br/><span class="line">        “street_address”: { “type”: “string” },</span><br/><span class="line">        “city”: { “type”: “string” },</span><br/><span class="line">        “state”: { “type”: “string” },</span><br/><span class="line">        “country”: { “type” : “string” }</span><br/><span class="line">      }</span><br/><span class="line">    }</span><br/><span class="line">  }</span><br/><span class="line">}</span><br/></pre></td></tr></tbody></table></figure>
 <p id="passage-ed849fd11920">上面的JSON Schema可以校验如下JSON是否符合要求</p>
 <figure class="highlight plain"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/><span class="line">2</span><br/><span class="line">3</span><br/><span class="line">4</span><br/><span class="line">5</span><br/><span class="line">6</span><br/><span class="line">7</span><br/><span class="line">8</span><br/><span class="line">9</span><br/><span class="line">10</span><br/><span class="line">11</span><br/></pre></td><td class="code"><pre id="passage-023592aac2ab"><span class="line">{</span><br/><span class="line">  “first_name”: “George",</span><br/><span class="line">  "last_name": "Washington”,</span><br/><span class="line">  “birthday”: “1732-02-22”,</span><br/><span class="line">  “address”: {</span><br/><span class="line">    “street_address”: “3200 Mount Vernon Memorial Highway”,</span><br/><span class="line">    “city”: "Mount Vernon",</span><br/><span class="line">    “state": “Virginia",</span><br/><span class="line">    “country”: “United States”</span><br/><span class="line">  }</span><br/><span class="line">}</span><br/></pre></td></tr></tbody></table></figure>

@@ -67,10 +67,10 @@
       <div class="article-main">
         <section class="reading-guide" data-reading-kind="reviewed" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">Python 测试失败时还能发布 Allure 报告吗？</h2><p class="takeaway">把结果收集放在测试后的处理阶段，保留测试的失败状态。有结果文件时仍可发布报告供排查。</p><p class="reading-scope">对照原文<a href="#Allure%E6%8A%A5%E5%91%8A">Allure报告</a> <small>速读更新于 <time datetime="2026-12-12">2026-12-12</time></small></p></section>
         <div class="post-body" id="article-text"><span id="Jenkins-六"></span><h2 id="Python隔离环境搭建"><a class="headerlink" href="#Python隔离环境搭建" title="Python隔离环境搭建"></a>Python隔离环境搭建</h2><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="两间独立透明工作台分别摆着不同工具，互不混用。" decoding="async" height="480" loading="lazy" src="/images/article-figures/a6742d15-ci-independent-test-environment-dependency-sets.webp" width="1400"/><figcaption>隔离环境的重点不是准备两份同样的工具，而是让不同任务各用自己声明的依赖版本，减少改动互相影响。</figcaption></figure><ol>
-<li id="passage-d3b30b521700">安装Pyenv Pipeline插件</li>
-<li id="passage-fb8d290e89c5">在Jenkins机器上安装python，pip，virtualenv</li>
+<li id="passage-d3b30b521700">先安装 Pyenv Pipeline 插件。</li>
+<li id="passage-fb8d290e89c5">在 Jenkins 机器上安装 Python，pip，virtualenv</li>
 </ol>
-<p id="passage-e9a56a5220be">⚠️由于使用虚拟环境搭建，所以没有第三方的库，如果需要使用请使用pip来进行安装</p>
+<p id="passage-e9a56a5220be">这里新建的虚拟环境里还没有第三方库。脚本依赖哪些库，就用 pip 把它们装进这个环境。</p>
 <span id="more"></span>
 <blockquote id="passage-6dd13495cc22">
 <p id="passage-8f57295448b4">导出当前环境的第三方库</p>
@@ -81,14 +81,14 @@
 <p><img alt="第三方库" decoding="async" height="568" loading="lazy" src="/images/blog-media/df49219153d431c34565.webp" width="1080"/></p>
 <p><img alt="插件安装" decoding="async" height="688" loading="lazy" src="/images/blog-media/b3c71cc6412226dcbc88.webp" width="1080"/></p>
 <p id="passage-3bea156bc922">在流水线中使用Pyenv Pipeline插件提供的<code>withPythonEnv</code>方法</p>
-<p id="passage-d9beac443226">小括号内为可执行python路径。流水线会在当前工作空间下创建一个virtualenv环境</p>
+<p id="passage-d9beac443226">小括号内为可执行 Python 路径。流水线会在当前工作空间下创建一个virtualenv环境</p>
 <p id="passage-d9759c0b64df">大括号内的内容就执行在新建的virtualenv环境下</p>
 <p><img alt="python3路径" decoding="async" height="784" loading="lazy" src="/images/blog-media/2cd3c1102a4ca1e1070c.webp" width="1080"/></p>
 <figure class="highlight groovy"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/><span class="line">2</span><br/><span class="line">3</span><br/></pre></td><td class="code"><pre id="passage-725025b31fba"><span class="line">withPythonEnv(<span class="string">'/usr/lib/python3'</span>){</span><br/><span class="line">   sh <span class="string">'python --version'</span> <span class="comment">//查看python版本</span></span><br/><span class="line">}</span><br/></pre></td></tr></tbody></table></figure>
 <h2 id="Allure报告"><a class="headerlink" href="#Allure报告" title="Allure报告"></a>Allure报告</h2><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="左边是虚线框住的临时工作台，右边把报告装进单独的长期记录夹。" decoding="async" height="433" loading="lazy" src="/images/article-figures/a6742d15-ci-report-outlives-temporary-test-workspace.webp" width="1400"/><figcaption>测试环境可在任务结束后清理，但已发布的报告可以按流水线保留策略继续查看。两者的保存周期不必相同。</figcaption></figure><ol>
-<li id="passage-40b5b232c4a6">安装Allure Jenkins插件</li>
-<li id="passage-f297838a4fb7">配置Allure自动安装</li>
-<li id="passage-48e75819b1e9">编写pytest脚本</li>
+<li id="passage-40b5b232c4a6">安装 Allure Jenkins 插件</li>
+<li id="passage-f297838a4fb7">配置 Allure 自动安装</li>
+<li id="passage-48e75819b1e9">编写 pytest 脚本</li>
 <li id="passage-a160393a1e3f">执行</li>
 <li id="passage-7e49db7ddc9e">查看结果</li>
 </ol>
@@ -98,22 +98,22 @@
 <p><img alt="自动生成" decoding="async" height="688" loading="lazy" src="/images/blog-media/1bb80290c781d7770429.webp" width="1080"/></p>
 <p id="passage-6b6d3e0a5623">下面是流水线部分</p>
 <p id="passage-d4cff83154c7">由于只编写了简单的测试脚本，所以只需要安装<code>pytest</code>和<code>allure-pytest</code>两个第三方库就可以了</p>
-<p id="passage-6cc136250374">最后使用post-always来进行allure报告的展示</p>
+<p id="passage-6cc136250374">最后使用post-always来进行 Allure 报告的展示</p>
 <p id="passage-f890bf999081">报告的链接图标会展示在该任务中</p>
 <figure class="highlight groovy"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/><span class="line">2</span><br/><span class="line">3</span><br/><span class="line">4</span><br/><span class="line">5</span><br/><span class="line">6</span><br/><span class="line">7</span><br/><span class="line">8</span><br/><span class="line">9</span><br/><span class="line">10</span><br/><span class="line">11</span><br/><span class="line">12</span><br/><span class="line">13</span><br/><span class="line">14</span><br/><span class="line">15</span><br/><span class="line">16</span><br/><span class="line">17</span><br/><span class="line">18</span><br/><span class="line">19</span><br/><span class="line">20</span><br/></pre></td><td class="code"><pre id="passage-f4507e251b66"><span class="line">pipeline{</span><br/><span class="line">   agent any</span><br/><span class="line">   stages{</span><br/><span class="line">      stage(<span class="string">'Example'</span>){</span><br/><span class="line">         steps{</span><br/><span class="line">            withPythonEnv(<span class="string">'/usr/bin/python'</span>){</span><br/><span class="line">               sh <span class="string">'python -m pip install pytest '</span></span><br/><span class="line">               sh <span class="string">'python -m pip install allure-pytest'</span></span><br/><span class="line">               sh <span class="string">'python -m pytest -v test_allure.py --alluredir=allure-results'</span></span><br/><span class="line">            }</span><br/><span class="line">            exit <span class="number">0</span></span><br/><span class="line">         }</span><br/><span class="line">      }</span><br/><span class="line">   }</span><br/><span class="line">   post{</span><br/><span class="line">      always{</span><br/><span class="line">         allure <span class="attr">includeProperties:</span> <span class="literal">false</span>, <span class="attr">jdk:</span> <span class="string">''</span>, <span class="attr">results:</span> [[<span class="attr">path:</span> <span class="string">'allure-results'</span>]]</span><br/><span class="line">      }</span><br/><span class="line">   }</span><br/><span class="line">}</span><br/></pre></td></tr></tbody></table></figure>
-<p id="passage-6fa375f550d7">pytest脚本：</p>
+<p id="passage-6fa375f550d7">pytest 脚本：</p>
 <figure class="highlight python"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/><span class="line">2</span><br/><span class="line">3</span><br/><span class="line">4</span><br/><span class="line">5</span><br/><span class="line">6</span><br/><span class="line">7</span><br/><span class="line">8</span><br/><span class="line">9</span><br/><span class="line">10</span><br/><span class="line">11</span><br/><span class="line">12</span><br/><span class="line">13</span><br/><span class="line">14</span><br/><span class="line">15</span><br/><span class="line">16</span><br/><span class="line">17</span><br/><span class="line">18</span><br/><span class="line">19</span><br/></pre></td><td class="code"><pre id="passage-b48023c3261a"><span class="line"><span class="keyword">import</span> pytest</span><br/><span class="line"></span><br/><span class="line"><span class="function"><span class="keyword">def</span> <span class="title">test_success</span>():</span></span><br/><span class="line">    <span class="string">"""this test succeeds"""</span></span><br/><span class="line">    <span class="keyword">assert</span> <span class="literal">True</span></span><br/><span class="line"></span><br/><span class="line"></span><br/><span class="line"><span class="function"><span class="keyword">def</span> <span class="title">test_failure</span>():</span></span><br/><span class="line">    <span class="string">"""this test fails"""</span></span><br/><span class="line">    <span class="keyword">assert</span> <span class="literal">False</span></span><br/><span class="line"></span><br/><span class="line"></span><br/><span class="line"><span class="function"><span class="keyword">def</span> <span class="title">test_skip</span>():</span></span><br/><span class="line">    <span class="string">"""this test is skipped"""</span></span><br/><span class="line">    pytest.skip(<span class="string">'for a reason!'</span>)</span><br/><span class="line"></span><br/><span class="line"></span><br/><span class="line"><span class="function"><span class="keyword">def</span> <span class="title">test_broken</span>():</span></span><br/><span class="line">    <span class="keyword">raise</span> Exception(<span class="string">'oops'</span>)</span><br/></pre></td></tr></tbody></table></figure>
 <p id="passage-0d9ba8707a14">虚拟环境中正在安装第三方库</p>
 <p><img alt="环境部分" decoding="async" height="688" loading="lazy" src="/images/blog-media/7f0251d5f601648aa22f.webp" width="1080"/></p>
-<p id="passage-c44b8a27c12c">使用pytest进行测试，并输出报告至allure-results</p>
+<p id="passage-c44b8a27c12c">使用 pytest 进行测试，并输出报告至allure-results</p>
 <p><img alt="测试部分" decoding="async" height="688" loading="lazy" src="/images/blog-media/988db004ee3ec27e1c1e.webp" width="1080"/></p>
 <p id="passage-05af24152c13">报告的链接图标⬇️⬇️⬇️</p>
 <p><img alt="测试结果" decoding="async" height="688" loading="lazy" src="/images/blog-media/4e9f984486f391179cc1.webp" width="1080"/></p>
 <p id="passage-196abe55d33d">具体的报告⬇️</p>
 <p><img alt="Allure报告" decoding="async" height="688" loading="lazy" src="/images/blog-media/64e90af1f9be67a37391.webp" width="1080"/></p>
 <h2 id="小结"><a class="headerlink" href="#小结" title="小结"></a>小结</h2><p id="passage-aaa3d352487b">综上，</p>
-<p id="passage-2d761428bffc">在执行的设备上搭建了python，pip，virtualenv环境</p>
-<p id="passage-0086ce23f831">在Jenkins上配置了自动安装Allure</p>
+<p id="passage-2d761428bffc">在执行的设备上搭建了 Python，pip，virtualenv环境</p>
+<p id="passage-0086ce23f831">在 Jenkins 上配置了自动安装 Allure</p>
 <p id="passage-e7d6e235cb99">完成了<strong>环境隔离</strong>，<strong>测试执行</strong>，<strong>报告展示</strong></p></div><section class="article-video" aria-labelledby="article-video-title">
           <header class="article-video-header">
             <h2 id="article-video-title">本文视频讲解</h2>

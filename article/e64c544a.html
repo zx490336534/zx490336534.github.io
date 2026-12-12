@@ -70,8 +70,8 @@
 <p id="passage-4fb432e0974d">听起来，很高大上，但是没几家能落地</p>
 <p id="passage-b6dafe0c2108">真正做全链路性能测试，只有大公司才可能落地</p>
 </blockquote>
-<p id="passage-314df8a72fab">全链路：就一个请求，从头到尾所有的环境，都进行性能测试</p><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="三处模拟工位的观察卡上都保留相同的蓝色圆形标记，每一站还有自己的阶段内容。" decoding="async" height="734" loading="lazy" src="/images/article-figures/e64c544a-synthetic-end-to-end-follow-one-marker.webp" width="1100"/><figcaption>全链路不是把多张无关图表堆在一起，而是跟着同一条模拟记录走过入口、中间处理和结果，弄清每个环节观察到了什么。</figcaption></figure>
-<p id="passage-220ee99af384">例如，公司中的一个登录业务，需要经过多少个服务，要调用多少个接口，这个接口的完整数据流是否清楚。</p>
+<p id="passage-314df8a72fab">做端到端的性能测试时，要跟着一次请求从头走到尾，把它经过的各个环节都纳入测试范围。</p><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="三处模拟工位的观察卡上都保留相同的蓝色圆形标记，每一站还有自己的阶段内容。" decoding="async" height="734" loading="lazy" src="/images/article-figures/e64c544a-synthetic-end-to-end-follow-one-marker.webp" width="1100"/><figcaption>全链路不是把多张无关图表堆在一起，而是跟着同一条模拟记录走过入口、中间处理和结果，弄清每个环节观察到了什么。</figcaption></figure>
+<p id="passage-220ee99af384">就拿公司的登录业务来说。一次登录要经过多少个服务、调用多少个接口？这些接口之间的数据是怎么流转的？</p>
 <ol>
 <li id="passage-db8cf540625b">一个一个接口把性能测试做下来。</li>
 <li id="passage-c58962212166">每一个业务的性能测试做下来。</li>
@@ -133,10 +133,10 @@
 <p><img alt="线程组" decoding="async" height="393" loading="lazy" src="/images/blog-media/e0d8efdb980519c1ec16.webp" width="1080"/></p>
 <p id="passage-132c497d0bf7"><strong>线程数</strong>：相当于用户个数</p>
 <p id="passage-3e4766824c9e"><strong>Ramp-Up时间（秒）</strong>：启动所有线程数的时间。在这个时间内，线程只要启动了，就去执行请求，是广义的并发</p>
-<p id="passage-094b79fd85bb">例如：当「Ramp-Up」设置为2，「线程数」设置为10：在2秒钟结束，10个用户都启动好。不保证在2秒钟过程中，到底是怎么启动的。</p>
+<p id="passage-094b79fd85bb">比如，把「Ramp-Up」设为 2，「线程数」设为 10。到了 2 秒结束时，10 个用户都应该已经启动。至于这 2 秒内每个用户具体在哪一刻启动，这个设置并不保证。</p>
 <p id="passage-45fa5d3809ea">理论上 JMeter 没有固定的线程数上限，可以设置为任意大的数字。</p>
 <p id="passage-ecb2415d7cdc">实际上，受电脑本身的资源影响，不可能无限大。</p>
-<p id="passage-fa9f207f7340">一台电脑，cpu的频率直接影响线程数量，一般而言，一台电脑jmeter（http协议）能创建的线程数，大约在2000左右，保守在1000-1500</p>
+<p id="passage-fa9f207f7340">一台电脑，CPU 的频率直接影响线程数量，一般而言，一台电脑 JMeter（HTTP 协议）能创建的线程数，大约在2000左右，保守在1000-1500</p>
 <p id="passage-aa6de43be697">ramp-up设置：</p>
 <ul>
 <li id="passage-fa9ac24cdb60">线程数&lt;100，1s</li>

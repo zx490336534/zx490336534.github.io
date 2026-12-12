@@ -66,8 +66,8 @@
       <aside class="outline"><details open><summary><span class="outline-label">本文目录</span><span class="outline-rail-icon" aria-hidden="true"></span><span class="outline-rail-label">目录</span></summary><ol><li><a href="#%E5%85%88%E8%AE%A9%E4%B8%80%E6%9D%A1%E5%B7%AE%E5%BC%82%E8%83%BD%E7%9C%8B%E6%87%82">先让一条差异能看懂</a></li><li><a href="#%E4%B8%89%E7%A7%8D%E6%8A%A5%E5%91%8A%E5%90%84%E8%87%AA%E9%80%82%E5%90%88%E4%BB%80%E4%B9%88%E6%83%85%E5%86%B5">三种报告各自适合什么情况</a></li></ol></details></aside>
       <div class="article-main">
         <section class="reading-guide" data-reading-kind="editorial" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">回放报告怎样帮人定位第一个差异？</h2><p><strong>结论：</strong>HTTP 状态相同不代表回放一致；一条记录要能定位到不同的字段，并读出基线与候选各是什么。</p><p><strong>适用范围：</strong>适用于获授权、可脱敏的回归样本。报告工具根据是看一次运行、看当天明细，还是跨天查询来选。</p><nav aria-label="本文可核对的原文段落"><ul><li><a href="#%E5%85%88%E8%AE%A9%E4%B8%80%E6%9D%A1%E5%B7%AE%E5%BC%82%E8%83%BD%E7%9C%8B%E6%87%82">先让一条差异能看懂</a></li><li><a href="#%E4%B8%89%E7%A7%8D%E6%8A%A5%E5%91%8A%E5%90%84%E8%87%AA%E9%80%82%E5%90%88%E4%BB%80%E4%B9%88%E6%83%85%E5%86%B5">三种报告各自适合什么情况</a></li></ul></nav></section>
-        <div class="post-body" id="article-text"><p id="passage-eedd7a06e3dd">拿一条构造的库存查询来说，两个版本都返回 HTTP 200，回放报告却标了一条失败。开发点开后，先要知道是哪次请求，再看哪个字段变了。报告只留一个失败状态，人就得回日志把这两件事重新查一遍。</p>
-<p id="passage-6c07c9323e31">我会先把一条差异写完整，再决定用 Allure、Flask 还是单独做查询页面。下文沿用这条库存查询，请求、响应和结果都用于演示。</p>
+        <div class="post-body" id="article-text"><p id="passage-eedd7a06e3dd">拿一条构造的库存查询做例子。两个版本都返回 HTTP 200，回放报告却显示失败。开发点开报告，先要找出是哪次请求，再看哪个字段变了。报告里如果只有「失败」两个字，这两件事就都得回日志里查。</p>
+<p id="passage-6c07c9323e31">我会先把这一条差异写清楚，再决定用 Allure、Flask，还是单独做个查询页。下面一直用这条库存查询，请求、响应和结果都是演示数据。</p>
 <h2 id="先让一条差异能看懂">先让一条差异能看懂</h2>
 <p id="passage-7c378c4999e9">同一条库存查询发给基线版本和待测版本。两边状态码都是 200，只有 <code>inStock</code> 从 <code>true</code> 变成 <code>false</code>。排查先看字段值是否符合接口约定，再决定要不要追到库存计算。</p>
 <figure class="article-figure article-figure--supplement">
@@ -94,7 +94,7 @@ print(json.dumps({
     "candidate": candidate,
 }, indent=2))</code></pre>
 <p id="passage-99565677554c">运行后，两边的 <code>present</code> 都是 <code>true</code>，区别只在 <code>value</code>。实际报告还要带上请求标识和原响应的入口，有疑问时可以按同一次请求查回去。这个例子只比较一个顶层字段，数组顺序和嵌套字段需要另定规则。</p>
-<p id="passage-f8be801643ca">时间戳这样的动态字段也别一上来整组排除。先问验收是否关心它的值，再记录忽略的字段和理由。以后同一条回放通过了，读者还知道哪些内容实际比过。</p>
+<p id="passage-f8be801643ca">碰到时间戳这类动态字段，先别把整组字段排除掉。验收时到底关不关心这个值？决定忽略后，把字段名和理由也记下来。以后同一条回放通过了，读报告的人还能看出当时比过哪些内容。</p>
 <h2 id="三种报告各自适合什么情况">三种报告各自适合什么情况</h2>
 <div aria-labelledby="comparison-1" class="table-scroll" id="passage-ea498bf4b9aa" role="region" tabindex="0"><table class="article-comparison"><caption id="comparison-1">流量回放报告展示方式</caption>
 <thead>

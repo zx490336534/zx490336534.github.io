@@ -69,8 +69,8 @@
         <div class="post-body" id="article-text"><span id="Jenkins-一"></span><blockquote id="passage-b1090d333dd9">
 <p id="passage-6c18eaf33083">从某种抽象层次上讲，部署流水线(Deployment pipeline)是指从软件版本控制库到用户手中这一过程的自动化表现形式。—《持续交付-发布可靠软件的系统方法》</p>
 </blockquote>
-<h2 id="pipeline"><a class="headerlink" href="#pipeline" title="pipeline"></a>pipeline</h2><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="一个虚构构建产物顺序经过三个不同的工位" decoding="async" height="591" loading="lazy" src="/images/article-figures/1251665c-pipeline-split-into-stages.webp" width="1050"/><figcaption>流水线把构建、检查等工作拆成可区分的阶段，便于按顺序处理并定位出问题的环节。</figcaption></figure><p id="passage-55953fe3de90">Jenkins1.x只能通过界面手动操作来「描述」部署流水线。</p>
-<p id="passage-6f79cf1562c5">Jenkins2.x支持pipeline as code，可以通过代码来「描述」部署流水线。</p>
+<h2 id="pipeline"><a class="headerlink" href="#pipeline" title="pipeline"></a>pipeline</h2><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="一个虚构构建产物顺序经过三个不同的工位" decoding="async" height="591" loading="lazy" src="/images/article-figures/1251665c-pipeline-split-into-stages.webp" width="1050"/><figcaption>流水线把构建、检查等工作拆成可区分的阶段，便于按顺序处理并定位出问题的环节。</figcaption></figure><p id="passage-55953fe3de90">在 Jenkins 1.x 中，要描述一条部署流水线，只能在界面上逐项手动配置。</p>
+<p id="passage-6f79cf1562c5">到了 Jenkins 2.x，有了 Pipeline as Code，就能用代码来描述部署流水线了。</p>
 <p id="passage-f69be4e9431d">使用「代码」而非「UI」的意义：</p>
 <ul>
 <li id="passage-fa59ecc57904">更好的版本化：将pipeline进行版本控制。</li>
@@ -80,7 +80,7 @@
 </ul>
 <p id="passage-4c5eaeae8d29">Jenkins下载地址：<a href="https://jenkins.io/zh/download/" rel="noopener" target="_blank">https://jenkins.io/zh/download/</a></p>
 <p id="passage-6bb423de9264">Jenkins Docker：<a href="https://hub.docker.com/r/jenkins/jenkins" rel="noopener" target="_blank">https://hub.docker.com/r/jenkins/jenkins</a></p>
-<p id="passage-5772639c648f">由于用于测试，所以使用Docker搭建一个Jenkins服务器</p>
+<p id="passage-5772639c648f">这次只用来做测试，我就用 Docker 搭了一台 Jenkins 服务器。</p>
 <p><img alt="使用Docker搭建Jenkins" decoding="async" height="754" loading="lazy" src="/images/blog-media/fbe703d5ac4f7e34c49f.webp" width="1080"/></p>
 <figure class="highlight shell"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/><span class="line">2</span><br/></pre></td><td class="code"><pre id="passage-60fa2342e71f"><span class="line"><span class="meta">$</span><span class="bash"> docker pull jenkins/jenkins:lts</span></span><br/><span class="line"><span class="meta">$</span><span class="bash"> docker run -d -v jenkins_home:/var/jenkins_home -p 8080:8080 -p 50000:50000 jenkins/jenkins:lts</span></span><br/></pre></td></tr></tbody></table></figure>
 <p><img alt="访问Jenkins" decoding="async" height="688" loading="lazy" src="/images/blog-media/0fb959e609a4cd2d955e.webp" width="1080"/></p>
@@ -99,9 +99,9 @@
 <ol>
 <li id="passage-747823003c18"><p id="passage-36f7f1962444">打开一个新的窗口，输入网址<a href="http://localhost:8080/jenkins/pluginManager/advanced" rel="noopener" target="_blank">http://localhost:8080/jenkins/pluginManager/advanced</a></p>
 </li>
-<li id="passage-707972626506"><p id="passage-71e02aa5c1e8">输入网址打开后滑动到页面下方，最底下有个【升级站点】，把其中的链接改成这个http的链接   <a href="http://updates.jenkins.io/update-center.json%E3%80%82" rel="noopener" target="_blank">http://updates.jenkins.io/update-center.json。</a></p>
+<li id="passage-707972626506"><p id="passage-71e02aa5c1e8">输入网址打开后滑动到页面下方，最底下有个【升级站点】，把其中的链接改成这个 HTTP 的链接   <a href="http://updates.jenkins.io/update-center.json%E3%80%82" rel="noopener" target="_blank">http://updates.jenkins.io/update-center.json。</a></p>
 </li>
-<li id="passage-180e0d0737f2"><p id="passage-51c4be8dd07b">输入：<a href="http://localhost:8080/exit" rel="noopener" target="_blank">http://localhost:8080/r</a>estart 重启Jenkins</p>
+<li id="passage-180e0d0737f2"><p id="passage-51c4be8dd07b">输入：<a href="http://localhost:8080/exit" rel="noopener" target="_blank">http://localhost:8080/r</a>estart 重启 Jenkins</p>
 </li>
 </ol>
 <h2 id="创建第一个pipeline"><a class="headerlink" href="#创建第一个pipeline" title="创建第一个pipeline"></a>创建第一个pipeline</h2><h3 id="在Jenkins中新建一个pipeline项目"><a class="headerlink" href="#在Jenkins中新建一个pipeline项目" title="在Jenkins中新建一个pipeline项目"></a>在Jenkins中新建一个pipeline项目</h3><p><img alt="任务创建" decoding="async" height="744" loading="lazy" src="/images/blog-media/f29ee8b247655caf5090.webp" width="1080"/></p>

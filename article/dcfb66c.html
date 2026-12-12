@@ -70,8 +70,8 @@
 <span id="more"></span>
 <h3 id="满足闭包的条件"><a class="headerlink" href="#满足闭包的条件" title="满足闭包的条件"></a>满足闭包的条件</h3><ul>
 <li id="passage-3ed8f29fed19">函数中嵌套一个函数</li>
-<li id="passage-bd40d7afe4b5">下面的示例通过外层函数返回内层函数对象</li>
-<li id="passage-12589120de4b">内层嵌套函数对外部作用域有一个非全局变量的引用</li>
+<li id="passage-bd40d7afe4b5">下面的例子中，外层函数把内层函数对象作为结果返回。</li>
+<li id="passage-12589120de4b">内层函数引用了外层作用域中的一个变量，这个变量并非全局变量。</li>
 </ul>
 <h3 id="闭包的作用"><a class="headerlink" href="#闭包的作用" title="闭包的作用"></a>闭包的作用</h3><ul>
 <li id="passage-04ec3a1a6c32">实现数据锁定</li>
@@ -80,7 +80,7 @@
 <h2 id="装饰器"><a class="headerlink" href="#装饰器" title="装饰器"></a>装饰器</h2><blockquote id="passage-6b2851534a57">
 <p id="passage-6c263fe3fb83">开放封闭原则：软件实体应该是可扩展，而不可修改的。也就是说，<strong>对扩展是开放的</strong>，而<strong>对修改是封闭的</strong>。</p>
 </blockquote>
-<p id="passage-f92290d3a7cb">装饰器的作用：在不更改原功能函数内部代码，并且不改变调用方法的情况下为原函数添加新的功能。</p>
+<p id="passage-f92290d3a7cb">用装饰器给函数增加功能时，既不用改原函数内部的代码，也不用改调用它的方式。</p>
 <p id="passage-34147938814a"><code>@</code>：语法糖</p>
 <figure class="highlight python"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/><span class="line">2</span><br/><span class="line">3</span><br/><span class="line">4</span><br/><span class="line">5</span><br/><span class="line">6</span><br/><span class="line">7</span><br/></pre></td><td class="code"><pre id="passage-631db3f7dd13"><span class="line"><span class="function"><span class="keyword">def</span> <span class="title">decorator</span>(<span class="params">num</span>):</span></span><br/><span class="line">    <span class="function"><span class="keyword">def</span> <span class="title">wrapper</span>():</span></span><br/><span class="line">        print(num)</span><br/><span class="line"></span><br/><span class="line">    <span class="keyword">return</span> wrapper</span><br/><span class="line"></span><br/><span class="line">decorator(<span class="number">1000</span>)()</span><br/></pre></td></tr></tbody></table></figure>
 <figure class="highlight python"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/><span class="line">2</span><br/><span class="line">3</span><br/><span class="line">4</span><br/><span class="line">5</span><br/><span class="line">6</span><br/><span class="line">7</span><br/><span class="line">8</span><br/><span class="line">9</span><br/><span class="line">10</span><br/><span class="line">11</span><br/><span class="line">12</span><br/><span class="line">13</span><br/><span class="line">14</span><br/><span class="line">15</span><br/><span class="line">16</span><br/><span class="line">17</span><br/><span class="line">18</span><br/><span class="line">19</span><br/><span class="line">20</span><br/><span class="line">21</span><br/><span class="line">22</span><br/><span class="line">23</span><br/><span class="line">24</span><br/></pre></td><td class="code"><pre id="passage-abf3d01ae046"><span class="line"><span class="function"><span class="keyword">def</span> <span class="title">decorator1</span>(<span class="params">func</span>):</span></span><br/><span class="line">    <span class="function"><span class="keyword">def</span> <span class="title">wrapper</span>():</span></span><br/><span class="line">        print(func)<span class="comment"># 1⃣️</span></span><br/><span class="line">        func()</span><br/><span class="line"></span><br/><span class="line">    <span class="keyword">return</span> wrapper</span><br/><span class="line"></span><br/><span class="line"></span><br/><span class="line"><span class="function"><span class="keyword">def</span> <span class="title">func</span>():</span></span><br/><span class="line">    print(<span class="string">'这是func'</span>)<span class="comment">#2⃣️</span></span><br/><span class="line"></span><br/><span class="line"></span><br/><span class="line">wra = decorator1(func)</span><br/><span class="line">wra()</span><br/><span class="line"><span class="string">"""</span></span><br/><span class="line"><span class="string">&lt;function func at 0x1142421e0&gt;1⃣️</span></span><br/><span class="line"><span class="string">这是func2⃣️</span></span><br/><span class="line"><span class="string">"""</span></span><br/><span class="line"></span><br/><span class="line"><span class="meta">@decorator1 </span><span class="comment"># 等价于func1 = decorator1(func1)</span></span><br/><span class="line"><span class="function"><span class="keyword">def</span> <span class="title">func1</span>():</span></span><br/><span class="line">    print(<span class="string">'这是func'</span>)</span><br/><span class="line"></span><br/><span class="line">func1()</span><br/></pre></td></tr></tbody></table></figure>
@@ -89,7 +89,7 @@
 <li id="passage-e579bf4519f0">权限校验</li>
 <li id="passage-db0b29b8e442">计算时间⌛️</li>
 <li id="passage-3670d9ce265a">环境准备和恢复工作</li>
-<li id="passage-c9b60c9bbfbc">web自动化用例失败截图</li>
+<li id="passage-c9b60c9bbfbc">Web 自动化用例失败截图</li>
 </ul>
 <blockquote id="passage-4f8a44d872e7">
 <h4 id="Chrome插件推荐-ChroPath"><a class="headerlink" href="#Chrome插件推荐-ChroPath" title="Chrome插件推荐-ChroPath"></a>Chrome插件推荐-ChroPath</h4></blockquote>

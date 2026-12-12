@@ -67,19 +67,19 @@
       <div class="article-main">
         <section class="reading-guide" data-reading-kind="reviewed" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">CSV 的表头为什么会被当成测试数据？</h2><p class="takeaway">文件首行、变量名配置和是否忽略首行需要一起核对。先查看第一轮取值，再让 SOAP 或 JDBC 请求使用。</p><p class="reading-scope">对照原文<a href="#CSV%E6%95%B0%E6%8D%AE%E6%96%87%E4%BB%B6%E8%AE%BE%E7%BD%AE">CSV数据文件设置</a> <small>速读更新于 <time datetime="2026-12-12">2026-12-12</time></small></p></section>
         <div class="post-body" id="article-text"><span id="11-其他协议"></span><h2 id="CSV数据文件设置"><a class="headerlink" href="#CSV数据文件设置" title="CSV数据文件设置"></a>CSV数据文件设置</h2><h3 id="文件名"><a class="headerlink" href="#文件名" title="文件名"></a>文件名</h3><ul>
-<li id="passage-17a3b5dcbbee"><p id="passage-e6fffdaa8e21">通过「浏览」来选择，这个路径是「绝对路径」</p>
+<li id="passage-17a3b5dcbbee"><p id="passage-e6fffdaa8e21">通过「浏览」选中文件后，填入的是绝对路径。</p>
 </li>
 <li id="passage-c425a9296dd1"><p id="passage-a888384acf31">「相对路径」</p>
 </li>
 </ul>
 <p id="passage-844ab1d249cf">写法：</p>
-<p id="passage-93b0b36dd58d">使用<code>./</code> 或<code>.\</code>开始。建议使用<code>.\</code>。因为这个是linux下的写法，并且在windows下也可以正常使用</p>
+<p id="passage-93b0b36dd58d">使用<code>./</code> 或<code>.\</code>开始。建议使用<code>.\</code>。因为这个是 Linux 下的写法，并且在 Windows 下也可以正常使用</p>
 <p id="passage-4d6f468e48ce">从哪个地方相对开始：</p>
 <p id="passage-b0d1560091e3">从当前<code>jmx</code>文件保存的路径</p>
 <span id="more"></span>
 <h3 id="忽略首行"><a class="headerlink" href="#忽略首行" title="忽略首行"></a>忽略首行</h3><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="深色表头留在三列表格里，下面第一条青色数据行被单独抽出来。" decoding="async" height="431" loading="lazy" src="/images/article-figures/49ec7e33-csv-header-is-not-first-data-row.webp" width="1400"/><figcaption>表头告诉你每列的含义，真正的数据从下一行开始。这个虚构示例选中第一条数据，不把列名当成一条业务记录。</figcaption></figure><p id="passage-d3cd4ab3c633">选择「True」，则从第二行开始</p>
 <h3 id="分隔符"><a class="headerlink" href="#分隔符" title="分隔符"></a>分隔符</h3><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="一行有圆形、三角形和菱形三列，下方中间对应位置留空，菱形仍在第三格。" decoding="async" height="446" loading="lazy" src="/images/article-figures/49ec7e33-csv-unused-column-keeps-column-position.webp" width="1400"/><figcaption>一行拆成多列后，即使不使用中间的值，后面的值也不能往前挪。图中保留空位，是为了让第三列仍对应第三个位置。</figcaption></figure><p id="passage-68538eebfab4">默认以「，」来进行分隔</p>
-<p id="passage-c056966842f6">当分隔出多列，但是其中某些列不需要使用。在「变量名称」中使用「空格+英文逗号」进行占位</p>
+<p id="passage-c056966842f6">文件拆成多列后，如果有些列用不到，可以在「变量名称」中用一个空格和一个英文逗号占位。</p>
 <h3 id="是否允许带引号（英文双引号）"><a class="headerlink" href="#是否允许带引号（英文双引号）" title="是否允许带引号（英文双引号）"></a>是否允许带引号（英文双引号）</h3><ul>
 <li id="passage-405fbfe6a8fd">True：引用变量携带引号</li>
 <li id="passage-43ff763a1252">False：引用变量自动去除引号</li>
@@ -100,7 +100,7 @@
 <p id="passage-812ed11d01f3">mq</p>
 <p id="passage-1322ca280ca9">dubbo</p>
 </blockquote>
-<h3 id="SOAP"><a class="headerlink" href="#SOAP" title="SOAP"></a>SOAP</h3><p id="passage-85a5846ddb5c"><code>webservice</code>是一个web的应用程序，使用xml向外界暴露可供调用的API接口</p>
+<h3 id="SOAP"><a class="headerlink" href="#SOAP" title="SOAP"></a>SOAP</h3><p id="passage-85a5846ddb5c"><code>webservice</code>是一个 Web 的应用程序，使用 XML 向外界暴露可供调用的 API 接口</p>
 <p id="passage-9491578924dc">SOAP以「http+xml」进行数据传输</p>
 <p id="passage-edae4ff307f5">测试地址：<a href="http://www.webxml.com.cn/zh_cn/web_services.aspx" rel="noopener" target="_blank">http://www.webxml.com.cn/zh_cn/web_services.aspx</a></p>
 <p id="passage-b69a3bed22a3"> 获得中国省份、直辖市、地区和与之对应的ID：<a href="http://ws.webxml.com.cn/WebServices/WeatherWS.asmx?op=getRegionProvince" rel="noopener" target="_blank">http://ws.webxml.com.cn/WebServices/WeatherWS.asmx?op=getRegionProvince</a></p>
@@ -124,9 +124,9 @@
 <p id="passage-4c3769e6b06a">通过这个api可以直接直接sql脚本</p>
 </blockquote>
 <h3 id="环境配置"><a class="headerlink" href="#环境配置" title="环境配置"></a>环境配置</h3><ul>
-<li id="passage-923a15c302b3"><p id="passage-434d4e8e4577">将<code>mysql-connector-java-***.jar</code>放到jmeter的<code>lib</code>目录下</p>
+<li id="passage-923a15c302b3"><p id="passage-434d4e8e4577">将<code>mysql-connector-java-***.jar</code>放到 JMeter 的<code>lib</code>目录下</p>
 </li>
-<li id="passage-1e1a567f1f69"><p id="passage-7a787058750a">重启jmeter</p>
+<li id="passage-1e1a567f1f69"><p id="passage-7a787058750a">重启 JMeter</p>
 </li>
 <li id="passage-ef4ba59a8727"><p id="passage-832815ff15a9">配置元件Config Element&gt;数据库连接配置JDBC Connection Configuration</p>
 </li>
@@ -173,7 +173,7 @@
 </ul>
 <h2 id="脚本性能转换"><a class="headerlink" href="#脚本性能转换" title="脚本性能转换"></a>脚本性能转换</h2><ul>
 <li id="passage-984a72009473">逻辑控制器：事务控制器</li>
-<li id="passage-2cf0293ca3c9">造测试数据库：DDT数据驱动性能测试（CSV文件设置）</li>
+<li id="passage-2cf0293ca3c9">造测试数据库：DDT数据驱动性能测试（CSV 文件设置）</li>
 <li id="passage-3b46e2651616">线程组配置（性能场景设计）</li>
 </ul></div><section class="article-video" aria-labelledby="article-video-title">
           <header class="article-video-header">

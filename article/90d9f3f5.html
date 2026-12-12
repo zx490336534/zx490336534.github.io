@@ -66,12 +66,12 @@
       <aside class="outline"><details open><summary><span class="outline-label">本文目录</span><span class="outline-rail-icon" aria-hidden="true"></span><span class="outline-rail-label">目录</span></summary><ol><li><a href="#%E9%9B%86%E7%BE%A4">集群</a></li><li><a href="#%E6%80%A7%E8%83%BD%E5%88%86%E5%B8%83%E5%BC%8F">性能分布式</a></li><li><a href="#%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E7%94%A8%E5%88%86%E5%B8%83%E5%BC%8F">什么时候用分布式</a></li><li><a href="#%E5%88%86%E5%B8%83%E5%BC%8F%E7%9A%84%E9%85%8D%E7%BD%AE">分布式的配置</a></li><li><a href="#%E5%89%8D%E6%8F%90%E6%9D%A1%E4%BB%B6">前提条件</a></li><li><a href="#slave">slave</a></li><li><a href="#master">master</a></li><li><a href="#%E5%90%AF%E5%8A%A8">启动</a></li><li><a href="#%E6%B3%A8%E6%84%8F">注意</a></li></ol></details></aside>
       <div class="article-main">
         <section class="reading-guide" data-reading-kind="reviewed" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">什么时候需要分布式压测？</h2><p class="takeaway">先确认单台施压机的资源是否限制了目标负载。若瓶颈在施压端，再让多台机器分担请求并核算总量。</p><p class="reading-scope">对照原文<a href="#%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E7%94%A8%E5%88%86%E5%B8%83%E5%BC%8F">什么时候用分布式</a> <small>速读更新于 <time datetime="2026-12-12">2026-12-12</time></small></p></section>
-        <div class="post-body" id="article-text"><span id="23-分布式"></span><h2 id="集群"><a class="headerlink" href="#集群" title="集群"></a>集群</h2><p id="passage-a1edaa2849bc">集合在一起的一群机器，多台机器向外提供服务器能力</p>
-<h2 id="性能分布式"><a class="headerlink" href="#性能分布式" title="性能分布式"></a>性能分布式</h2><p id="passage-8534762376f2">多台机器分摊压力机，产生更大的并发，向服务器发起请求</p>
+        <div class="post-body" id="article-text"><span id="23-分布式"></span><h2 id="集群"><a class="headerlink" href="#集群" title="集群"></a>集群</h2><p id="passage-a1edaa2849bc">把多台机器组织在一起，共同对外提供服务，就组成了集群。</p>
+<h2 id="性能分布式"><a class="headerlink" href="#性能分布式" title="性能分布式"></a>性能分布式</h2><p id="passage-8534762376f2">分布式压测让多台施压机一起向服务器发起请求，从而模拟更高的并发量。</p>
 <h2 id="什么时候用分布式"><a class="headerlink" href="#什么时候用分布式" title="什么时候用分布式"></a>什么时候用分布式</h2><p id="passage-aa1633a1483a">在单台机器无法虚拟出更高并发数时</p>
 <span id="more"></span>
 <h2 id="分布式的配置"><a class="headerlink" href="#分布式的配置" title="分布式的配置"></a>分布式的配置</h2><h3 id="前提条件"><a class="headerlink" href="#前提条件" title="前提条件"></a>前提条件</h3><ul>
-<li id="passage-8e4c846639fd">安装jdk，且大版本一致</li>
+<li id="passage-8e4c846639fd">安装 JDK，且大版本一致</li>
 </ul>
 <figure class="highlight shell"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/></pre></td><td class="code"><pre id="passage-4a93b79b88df"><span class="line">java -version</span><br/></pre></td></tr></tbody></table></figure>
 <ul>
@@ -81,7 +81,7 @@
 </ul>
 <h3 id="slave"><a class="headerlink" href="#slave" title="slave"></a>slave</h3><ol>
 <li id="passage-f0a8f608b7b3">操作系统可以任选，但是不能混合多种操作系统，最好是统一一种</li>
-<li id="passage-dcf590363682">本地jmeter包上传到从机上，并修改bin文件中文件的执行权限</li>
+<li id="passage-dcf590363682">本地 JMeter 包上传到从机上，并修改bin文件中文件的执行权限</li>
 </ol>
 <figure class="highlight shell"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/></pre></td><td class="code"><pre id="passage-0c3af0c979a1"><span class="line">chmod -R +x * #对当前文件夹下所有文件增加执行权限</span><br/></pre></td></tr></tbody></table></figure>
 <ol start="3">
@@ -108,13 +108,13 @@
 <li id="passage-9e512e44618b"><code>mode=Standard</code>:在slave机器上显示监控结果数据</li>
 </ul>
 <h3 id="启动"><a class="headerlink" href="#启动" title="启动"></a>启动</h3><ol>
-<li id="passage-8bd7f2acd116"><p id="passage-a4087463becc">打开jmeter图形界面</p>
+<li id="passage-8bd7f2acd116"><p id="passage-a4087463becc">打开 JMeter 图形界面</p>
 </li>
 <li id="passage-88ac0d6d1ef2"><p id="passage-c8cdec785261">在<code>运行</code>-&gt;<code>远程启动</code>中选择<code>Slave</code>地址项</p>
 </li>
 </ol>
 <p><img alt="远程启动" decoding="async" height="364" loading="lazy" src="/images/blog-media/f82940ccde038de7931c.webp" width="284"/></p>
-<h2 id="注意"><a class="headerlink" href="#注意" title="注意"></a>注意</h2><p id="passage-ca0a073a444d">Slave上的机器执行完全按照Master机器的指令执行。包括场景、脚本。所以我们只需要修改master上的脚本就可以了，无需修改slave上的内容</p></div><section class="article-video" aria-labelledby="article-video-title">
+<h2 id="注意"><a class="headerlink" href="#注意" title="注意"></a>注意</h2><p id="passage-ca0a073a444d">在这个场景里，Slave 按 Master 下发的场景和脚本执行。因此，调整脚本时只需要改 Master 上的那份，Slave 上不用逐台修改。</p></div><section class="article-video" aria-labelledby="article-video-title">
           <header class="article-video-header">
             <h2 id="article-video-title">本文视频讲解</h2>
           </header>

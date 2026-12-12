@@ -67,12 +67,12 @@
       <div class="article-main">
         <section class="reading-guide" data-reading-kind="reviewed" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">JMeter 用 JDBC 构造数据后怎么核对？</h2><p class="takeaway">用独立查询检查目标记录和字段值，再将准备好的数据交给后续请求，避免把准备失败算进业务压测。</p><p class="reading-scope">对照原文<a href="#JDBC%E6%B3%A8%E6%84%8F%E7%82%B9">JDBC注意点</a> <small>速读更新于 <time datetime="2026-12-12">2026-12-12</time></small></p></section>
         <div class="post-body" id="article-text"><span id="12-使用JDBC读取与写入数据"></span><h2 id="JDBC注意点"><a class="headerlink" href="#JDBC注意点" title="JDBC注意点"></a>JDBC注意点</h2><h3 id="SQL语句"><a class="headerlink" href="#SQL语句" title="SQL语句"></a>SQL语句</h3><p id="passage-b267c4af79d5">建议不要带<code>;</code></p>
-<p id="passage-767ab32734be">一个jdbc request中不要写多个sql，默认只能支持一条sql</p>
+<p id="passage-767ab32734be">在这里，一个 JDBC Request 默认只支持一条 SQL。多条 SQL 要分开写。</p>
 <span id="more"></span>
 <h3 id="使用"><a class="headerlink" href="#使用" title="使用"></a>使用</h3><h4 id="Variable-names"><a class="headerlink" href="#Variable-names" title="Variable names"></a>Variable names</h4><ul>
 <li id="passage-95c53f429026"><p id="passage-2526e7b35516">定义变量，接收对应「列」的值</p>
 </li>
-<li id="passage-c1edc17c7213"><p id="passage-825f03296442">如果有不需要接收的列，则使用「空格+逗号」进行间隔</p>
+<li id="passage-c1edc17c7213"><p id="passage-825f03296442">不需要接收的列，用「空格加逗号」占位。</p>
 </li>
 <li id="passage-46d2da2585aa"><p id="passage-2a83fef33e8f">结果的值，使用「变量名称+_顺序数字」调用</p>
 </li>
@@ -144,7 +144,7 @@ allvar=[{mobile=DEMO_MOBILE_01, id=101, gqid=201, identity=DEMO_IDENTITY_01, tok
 <p><img alt="保存响应到文件" decoding="async" height="703" loading="lazy" src="/images/blog-media/f1be7f5d5fe7839d39f9.webp" width="1080"/></p>
 <p><img alt="SQLite 批量写入：用模拟数据核对结果表" decoding="async" height="961" loading="lazy" src="/images/blog-media/6ac368387eae78bc2f4a.webp?v=demo-20261207" width="928"/></p>
 <h2 id="小结"><a class="headerlink" href="#小结" title="小结"></a>小结</h2><p id="passage-8820ae5e913e">使用数据库的优势：可以指定读取n行，每次操作消耗小</p>
-<p id="passage-57807fde0d56">使用csv文件每次需要打开整个文件后进行读取</p></div><section class="article-video" aria-labelledby="article-video-title">
+<p id="passage-57807fde0d56">使用 CSV 文件每次需要打开整个文件后进行读取</p></div><section class="article-video" aria-labelledby="article-video-title">
           <header class="article-video-header">
             <h2 id="article-video-title">本文视频讲解</h2>
           </header>

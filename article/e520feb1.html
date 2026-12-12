@@ -67,7 +67,7 @@
       <div class="article-main">
         <section class="reading-guide" data-reading-kind="reviewed" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">Maven 解决了 Java 项目的哪些重复工作？</h2><p class="takeaway">用项目配置集中声明依赖和构建步骤，团队成员可以按同一份声明准备环境和运行测试。</p><p class="reading-scope">对照原文<a href="#Maven%E4%BD%9C%E7%94%A8">Maven作用</a> <small>速读更新于 <time datetime="2026-12-12">2026-12-12</time></small></p></section>
         <div class="post-body" id="article-text"><span id="Java自动化测试-Maven-8"></span><h2 id="Maven作用"><a class="headerlink" href="#Maven作用" title="Maven作用"></a>Maven作用</h2><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="项目文件夹连接两个依赖包，其中一只依赖包再连接一个较小的包。" decoding="async" height="447" loading="lazy" src="/images/article-figures/e520feb1-maven-direct-and-transitive-dependency-tree.webp" width="1400"/><figcaption>项目直接依赖前两个包，其中一个包还依赖更下一层的包。这种间接引入的依赖也会影响构建结果。</figcaption></figure><ul>
-<li id="passage-2a2a67c1958d"><p id="passage-feee0b243133">Maven主要作用是使用它来导入第三方jar包</p>
+<li id="passage-2a2a67c1958d"><p id="passage-feee0b243133">在这个项目里，我主要用 Maven 引入第三方 JAR 包。</p>
 </li>
 <li id="passage-09554a723c8d"><p id="passage-2ef949e0b420">管理项目</p>
 </li>
@@ -81,9 +81,9 @@
 </li>
 <li id="passage-54d5f82f91ee"><p id="passage-24c6c8040f9e">Source：表示可以查看源代码的，比Binary大一点；</p>
 </li>
-<li id="passage-cbb594f3a045"><p id="passage-e234da4ca9d3">tar.gz archive：Linux、macOS系统使用；</p>
+<li id="passage-cbb594f3a045"><p id="passage-e234da4ca9d3">Linux 和 macOS 系统使用 tar.gz archive 压缩包。</p>
 </li>
-<li id="passage-8973290ccb2c"><p id="passage-1cde22af1b34">zip archive：windows系统使用；</p>
+<li id="passage-8973290ccb2c"><p id="passage-1cde22af1b34">zip archive：Windows 系统使用；</p>
 </li>
 </ul>
 <h2 id="修改配置"><a class="headerlink" href="#修改配置" title="修改配置"></a>修改配置</h2><p id="passage-92a886743e21">打开<code>./apache-maven-3.6.3/conf/settings.xml</code></p>
@@ -100,13 +100,13 @@
 <h2 id="添加第三方包的方法"><a class="headerlink" href="#添加第三方包的方法" title="添加第三方包的方法"></a>添加第三方包的方法</h2><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="两条构建线取用相同的项目、依赖包和工具，输出外观相同的构建包。" decoding="async" height="445" loading="lazy" src="/images/article-figures/e520feb1-maven-package-consistent-inputs-across-builds.webp" width="1400"/><figcaption>明确项目的依赖和构建插件版本，有助于不同环境得到可比较的结果。若还要求产物字节完全一致，还要控制时间戳等构建差异。</figcaption></figure><blockquote id="passage-f48b42bf9eb7">
 <p id="passage-c3a1420206a7">第三方包仓库<a href="https://mvnrepository.com/" rel="noopener" target="_blank">https://mvnrepository.com/</a></p>
 </blockquote>
-<p id="passage-450a5a339f9c">以解析json的第三方库<code>fastjson</code>为例</p>
+<p id="passage-450a5a339f9c">以解析 JSON 的第三方库<code>fastjson</code>为例</p>
 <ol>
 <li id="passage-2c4eac95363a"><p id="passage-767baf94ab88">进入<code>mvnrepository</code>搜索想要使用的第三方包</p>
 </li>
 <li id="passage-900552c94842"><p id="passage-a81b827a4ef2">找到需要使用的版本</p>
 </li>
-<li id="passage-355e6443cf5a"><p id="passage-3bf5240a9c0c">拷贝xml内容</p>
+<li id="passage-355e6443cf5a"><p id="passage-3bf5240a9c0c">拷贝 XML 内容</p>
 </li>
 </ol>
 <figure class="highlight xml"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/><span class="line">2</span><br/><span class="line">3</span><br/><span class="line">4</span><br/><span class="line">5</span><br/><span class="line">6</span><br/></pre></td><td class="code"><pre id="passage-cf5314402640"><span class="line"><span class="comment">&lt;!-- https://mvnrepository.com/artifact/com.alibaba/fastjson --&gt;</span></span><br/><span class="line"><span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br/><span class="line">    <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>com.alibaba<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br/><span class="line">    <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>fastjson<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br/><span class="line">    <span class="tag">&lt;<span class="name">version</span>&gt;</span>1.2.72<span class="tag">&lt;/<span class="name">version</span>&gt;</span></span><br/><span class="line"><span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br/></pre></td></tr></tbody></table></figure>
@@ -118,7 +118,7 @@
 </blockquote>
 <h3 id="导入"><a class="headerlink" href="#导入" title="导入"></a>导入</h3><figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/></pre></td><td class="code"><pre id="passage-29c00e6d8cb7"><span class="line"><span class="keyword">import</span> com.alibaba.fastjson.JSONObject;</span><br/></pre></td></tr></tbody></table></figure>
 <h3 id="json字符串转成java对象"><a class="headerlink" href="#json字符串转成java对象" title="json字符串转成java对象"></a>json字符串转成java对象</h3><ol start="0">
-<li id="passage-5ac5a35efd72">待转化json</li>
+<li id="passage-5ac5a35efd72">待转化 JSON</li>
 </ol>
 <figure class="highlight json"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/></pre></td><td class="code"><pre id="passage-5ca943f6ba2b"><span class="line">{<span class="attr">"name"</span>: <span class="string">"张三"</span>,<span class="attr">"age"</span>: <span class="number">18</span>,<span class="attr">"source"</span>: <span class="number">100</span>}</span><br/></pre></td></tr></tbody></table></figure>
 <ol>

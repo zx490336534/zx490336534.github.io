@@ -66,17 +66,17 @@
       <aside class="outline"><details open><summary><span class="outline-label">本文目录</span><span class="outline-rail-icon" aria-hidden="true"></span><span class="outline-rail-label">目录</span></summary><ol><li><a href="#%E4%BD%BF%E7%94%A8python%E8%BD%AC%E6%8D%A2">使用python转换</a></li></ol></details></aside>
       <div class="article-main">
         <section class="reading-guide" data-reading-kind="reviewed" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">响应头文本为什么要转换？</h2><p class="takeaway">调试界面中的多行字段不便直接供程序读取，示例把字段名称与对应值分开整理，方便后续处理。</p><p class="reading-scope"><a href="#article-text">对照正文</a> <small>速读更新于 <time datetime="2026-12-12">2026-12-12</time></small></p></section>
-        <div class="post-body" id="article-text"><span id="Response-Headers的转换"></span><p id="passage-16d1b0f9136d">​    不知不觉一个月没有碰python了，今天看了点以前的东西发现都有点懵逼了。还是需要找点东西增强下记忆。</p>
-<p id="passage-80b678939d8f">​    今天写一个非常简单的实用型脚本。Response Headers转换。</p>
-<p id="passage-68b141a87813">​    由于python脚本中的headers使用必须使用字典（dict）形式，所以这个小脚本实现了</p>
+        <div class="post-body" id="article-text"><span id="Response-Headers的转换"></span><p id="passage-16d1b0f9136d">不知不觉，一个月没碰 Python 了。今天翻出以前写的东西，有几处连我自己都看懵了。还是得找点事做，捡一捡手感。</p>
+<p id="passage-80b678939d8f">今天就写个简单实用的小脚本，专门用来转换 Response Headers。</p>
+<p id="passage-68b141a87813">这段 Python 脚本里的 headers 要用字典（dict）来表示。所以我给这个小工具加了两种转换方式。</p>
 <ul>
-<li id="passage-0042212805c0">chrome上的头部信息转字典</li>
-<li id="passage-b1baa00abbb6">charles上的头部信息转字典<span id="more"></span>
+<li id="passage-0042212805c0">把 Chrome 里的头部信息转成字典</li>
+<li id="passage-b1baa00abbb6">把 Charles 里的头部信息转成字典<span id="more"></span>
 <h2 id="使用python转换"><a class="headerlink" href="#使用python转换" title="使用python转换"></a>使用python转换</h2></li>
 </ul>
 <p id="passage-1b160e357f67">从图中可以看出内容大致为</p>
 <figure class="highlight python"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/><span class="line">2</span><br/><span class="line">3</span><br/><span class="line">4</span><br/><span class="line">5</span><br/><span class="line">6</span><br/><span class="line">7</span><br/><span class="line">8</span><br/></pre></td><td class="code"><pre id="passage-1012bef24c82"><span class="line">chrome：</span><br/><span class="line">xxx:xxx</span><br/><span class="line">xxx:xxx</span><br/><span class="line">xxx:xxx</span><br/><span class="line">charles：</span><br/><span class="line">xxx xxx</span><br/><span class="line">xxx xxx</span><br/><span class="line">xxx xxx</span><br/></pre></td></tr></tbody></table></figure>
-<p id="passage-6c3de24edd35">chrome中用  <code>:</code>   分开键值对</p>
+<p id="passage-6c3de24edd35">Chrome 中用  <code>:</code>   分开键值对</p>
 <p id="passage-86e8382a65f6">charles中用  <code>\t</code>  分开键值对</p><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="两行各有一块绿色键和一块黄色值：上行用一对竖排圆点分隔，下行只留空白间隔。" decoding="async" height="734" loading="lazy" src="/images/article-figures/b44aa9e7-header-colon-versus-tab.webp" width="1100"/><figcaption>文中的两种复制结果用的分隔符不同：Chrome 示例用冒号，Charles 示例用制表符。分隔符只负责区分键和值，不属于任何一边。</figcaption></figure>
 <p id="passage-4b9d9a92119a">需要转换成为</p>
 <figure class="highlight python"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/><span class="line">2</span><br/><span class="line">3</span><br/><span class="line">4</span><br/></pre></td><td class="code"><pre id="passage-85402b747e8b"><span class="line">{</span><br/><span class="line">    <span class="string">'xxx'</span>:<span class="string">'xxx'</span>,</span><br/><span class="line">    <span class="string">'xxx'</span>:<span class="string">'xxx'</span></span><br/><span class="line">}</span><br/></pre></td></tr></tbody></table></figure>

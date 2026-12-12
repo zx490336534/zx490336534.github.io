@@ -75,10 +75,10 @@
 </ul>
 <p id="passage-4cae086d3c11">浏览器处理工作：</p>
 <ol>
-<li id="passage-af7cae8a6b4f">先判断返回状态码是否为「30x」</li>
+<li id="passage-af7cae8a6b4f">先检查返回的状态码是不是「30x」。</li>
 <li id="passage-eabeebefe138">查看返回的头信息中是否有<code>Location</code>字段，如果有则访问新的网址</li>
 </ol>
-<h3 id="重定向的两种方式"><a class="headerlink" href="#重定向的两种方式" title="重定向的两种方式"></a>重定向的两种方式</h3><h4 id="redirect-‘-new-url’"><a class="headerlink" href="#redirect-‘-new-url’" title="redirect(‘/new/url’)"></a>redirect(‘/new/url’)</h4><p id="passage-16902e84ccec">不建议使用：url地址可能会发生变更，函数名变更比较少</p>
+<h3 id="重定向的两种方式"><a class="headerlink" href="#重定向的两种方式" title="重定向的两种方式"></a>重定向的两种方式</h3><h4 id="redirect-‘-new-url’"><a class="headerlink" href="#redirect-‘-new-url’" title="redirect(‘/new/url’)"></a>redirect(‘/new/url’)</h4><p id="passage-16902e84ccec">我不太建议直接写 URL。地址可能会调整，相比之下，函数名变动的机会要少一些。</p>
 <h4 id="redirect-url-for-‘endpoint’"><a class="headerlink" href="#redirect-url-for-‘endpoint’" title="redirect(url_for(‘endpoint’))"></a>redirect(url_for(‘endpoint’))</h4><figure class="highlight python"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/><span class="line">2</span><br/><span class="line">3</span><br/><span class="line">4</span><br/><span class="line">5</span><br/><span class="line">6</span><br/><span class="line">7</span><br/><span class="line">8</span><br/><span class="line">9</span><br/><span class="line">10</span><br/></pre></td><td class="code"><pre id="passage-b36267bfff87"><span class="line"><span class="meta">@app.route(<span class="params"><span class="string">'/'</span></span>)</span></span><br/><span class="line"><span class="function"><span class="keyword">def</span> <span class="title">index</span>():</span></span><br/><span class="line">    <span class="keyword">if</span> request.args.get(<span class="string">'username'</span>) <span class="keyword">is</span> <span class="literal">None</span>:</span><br/><span class="line">        <span class="keyword">return</span> redirect(url_for(<span class="string">'login'</span>))</span><br/><span class="line">    <span class="keyword">return</span> <span class="string">'hello'</span></span><br/><span class="line"></span><br/><span class="line"></span><br/><span class="line"><span class="meta">@app.route(<span class="params"><span class="string">'/login'</span></span>)</span></span><br/><span class="line"><span class="function"><span class="keyword">def</span> <span class="title">login</span>():</span></span><br/><span class="line">    <span class="keyword">return</span> <span class="string">'login'</span></span><br/></pre></td></tr></tbody></table></figure>
 <h3 id="url-for"><a class="headerlink" href="#url-for" title="url_for"></a>url_for</h3><ol>
 <li id="passage-f0c2699310e8">生成静态文件</li>
@@ -95,7 +95,7 @@
 </blockquote>
 <figure class="highlight css"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/><span class="line">2</span><br/><span class="line">3</span><br/></pre></td><td class="code"><pre id="passage-927e82388e73"><span class="line"><span class="selector-class">.p</span> {</span><br/><span class="line">    <span class="attribute">color</span>: red;</span><br/><span class="line">}</span><br/></pre></td></tr></tbody></table></figure>
 <p><img alt="css_url" decoding="async" height="734" loading="lazy" src="/images/blog-media/4fc8ec0fb36a9abf7c54.webp" width="868"/></p>
-<p id="passage-1e3995129afd"><code>http://127.0.0.1:5000/src/css/demo.css</code>可以看出，这个url变成了<code>static_url_path</code>替换部分</p>
+<p id="passage-1e3995129afd"><code>http://127.0.0.1:5000/src/css/demo.css</code>可以看出，这个 URL 变成了<code>static_url_path</code>替换部分</p>
 <ol start="2">
 <li id="passage-883c1aa86a17">跳转的时候添加参数</li>
 </ol>

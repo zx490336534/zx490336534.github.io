@@ -66,7 +66,7 @@
       <aside class="outline"><details open><summary><span class="outline-label">本文目录</span><span class="outline-rail-icon" aria-hidden="true"></span><span class="outline-rail-label">目录</span></summary><ol><li><a href="#%E9%A6%96%E9%A1%B5">首页</a></li><li><a href="#%E5%A6%82%E4%BD%95%E4%BD%BF%E7%94%A8">如何使用</a></li><li><a href="#%E9%83%A8%E7%BD%B2">部署</a></li><li><a href="#%E6%B5%81%E7%A8%8B">流程</a></li><li><a href="#Shell">Shell</a></li><li><a href="#shell%E7%9A%84%E5%88%86%E7%B1%BB">shell的分类</a></li><li><a href="#%E5%B8%B8%E7%94%A8%E5%91%BD%E4%BB%A4">常用命令</a></li><li><a href="#%E5%8F%98%E9%87%8F">变量</a></li></ol></details></aside>
       <div class="article-main">
         <section class="reading-guide" data-reading-kind="reviewed" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">测试平台部署后怎样确认可以使用？</h2><p class="takeaway">从首页打开实际功能，核对页面依赖的服务与配置，再用一条典型操作检查部署结果。</p><p class="reading-scope">对照原文<a href="#%E9%83%A8%E7%BD%B2">部署</a> <small>速读更新于 <time datetime="2026-12-12">2026-12-12</time></small></p></section>
-        <div class="post-body" id="article-text"><span id="测试开发进阶-三十九"></span><h2 id="首页"><a class="headerlink" href="#首页" title="首页"></a>首页</h2><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="虚构首页里分开摆放摘要卡和图表，旁边有作为来源的纸张" decoding="async" height="591" loading="lazy" src="/images/article-figures/2d7f092b-dashboard-summary-and-source.webp" width="1050"/><figcaption>首页把统计结果组织成卡片或图表，数据仍来自后台统计；展示与统计是两项不同的职责。</figcaption></figure><p id="passage-c9eb17cf91a1">使用一个简单的get函数返回需要的内容</p>
+        <div class="post-body" id="article-text"><span id="测试开发进阶-三十九"></span><h2 id="首页"><a class="headerlink" href="#首页" title="首页"></a>首页</h2><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="虚构首页里分开摆放摘要卡和图表，旁边有作为来源的纸张" decoding="async" height="591" loading="lazy" src="/images/article-figures/2d7f092b-dashboard-summary-and-source.webp" width="1050"/><figcaption>首页把统计结果组织成卡片或图表，数据仍来自后台统计；展示与统计是两项不同的职责。</figcaption></figure><p id="passage-c9eb17cf91a1">写一个简单的 get 函数，返回首页需要展示的内容。</p>
 <figure class="highlight python"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/><span class="line">2</span><br/><span class="line">3</span><br/><span class="line">4</span><br/><span class="line">5</span><br/><span class="line">6</span><br/><span class="line">7</span><br/><span class="line">8</span><br/><span class="line">9</span><br/><span class="line">10</span><br/><span class="line">11</span><br/><span class="line">12</span><br/></pre></td><td class="code"><pre id="passage-7f2c8492d72f"><span class="line">statistics = {</span><br/><span class="line">    <span class="string">'projects_count'</span>: projects_count,</span><br/><span class="line">    <span class="string">'interfaces_count'</span>: interfaces_count,</span><br/><span class="line">    <span class="string">'testcases_count'</span>: testcases_count,</span><br/><span class="line">    <span class="string">'testsuits_count'</span>: testsuits_count,</span><br/><span class="line">    <span class="string">'configures_count'</span>: configures_count,</span><br/><span class="line">    <span class="string">'envs_count'</span>: envs_count,</span><br/><span class="line">    <span class="string">'debug_talks_count'</span>: debug_talks_count,</span><br/><span class="line">    <span class="string">'reports_count'</span>: reports_count,</span><br/><span class="line">    <span class="string">'success_rate'</span>: success_rate,</span><br/><span class="line">    <span class="string">'fail_rate'</span>: fail_rate,</span><br/><span class="line">}</span><br/></pre></td></tr></tbody></table></figure>
 <p id="passage-b84408491463">他们都是从数据库中计算并统计出来的</p>
 <p id="passage-9cf2ca7bb448">需要有权限才能访问</p>
@@ -84,9 +84,9 @@
 </ol>
 <h2 id="部署"><a class="headerlink" href="#部署" title="部署"></a>部署</h2><h3 id="流程"><a class="headerlink" href="#流程" title="流程"></a>流程</h3><ol>
 <li id="passage-6190a3414a27">安装操作系统</li>
-<li id="passage-c01727472c89">安装python</li>
+<li id="passage-c01727472c89">安装 Python</li>
 <li id="passage-2c7ba538d7aa">mysql</li>
-<li id="passage-35e326b5c814">搭建Django环境–各种模块的安装</li>
+<li id="passage-35e326b5c814">搭建 Django 环境–各种模块的安装</li>
 <li id="passage-e999dd3dbce4">nginx</li>
 <li id="passage-12c882b0521c">gunicorn</li>
 <li id="passage-2901af7a499b">docker</li>
@@ -107,7 +107,7 @@
 <p id="passage-e9f2994ba5ea">cmd.exe命令提示字符</p>
 </blockquote>
 <ul>
-<li id="passage-dcb7bd84a89c">linux中</li>
+<li id="passage-dcb7bd84a89c">Linux 中</li>
 </ul>
 <blockquote id="passage-db2de72a7df0">
 <ul>
@@ -145,7 +145,7 @@
 <p id="passage-02c0cfb3e3ab">-c:打印元素重复的个数</p>
 </blockquote>
 <ul>
-<li id="passage-2fd2df0fe348">sort:对文本的内容进行排序</li>
+<li id="passage-2fd2df0fe348">sort 用来给文本内容排序。</li>
 </ul>
 <blockquote id="passage-82442e084582">
 <p id="passage-9bc18c16c0b7">默认以字符串的ASCII码数值从小到大排序</p>

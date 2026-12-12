@@ -79,7 +79,7 @@
 <p id="passage-f3d1c6a401e4">Git 中所有数据在存储前都计算校验和，然后以校验和来引用。若你在传送过程中丢失信息或损坏 文件，Git 就能发现。</p>
 <p id="passage-fbf676335eb4">Git 用以计算校验和的机制叫做 SHA-1 散列（hash，哈希）。</p>
 </blockquote>
-<p id="passage-32efc6f63840">这是一个由 40 个十六进制字符（0-9 和 a-f）组 成字符串，基于 Git 中文件的内容或目录结构计算出来。 SHA-1 哈希看起来是这样：</p>
+<p id="passage-32efc6f63840">Git 根据文件内容或目录结构计算出一个 SHA-1 哈希值。它由 40 个十六进制字符（0-9 和 a-f）组成，看起来像这样。</p>
 <figure class="highlight plain"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/></pre></td><td class="code"><pre id="passage-defdd9d40a3b"><span class="line">24b9da6552252987aa493b52f8696cd6d3b00373</span><br/></pre></td></tr></tbody></table></figure>
 <h3 id="Git一般只添加数据"><a class="headerlink" href="#Git一般只添加数据" title="Git一般只添加数据"></a>Git一般只添加数据</h3><blockquote id="passage-1effc8390c0f">
 <p id="passage-34ee1c696102">你执行的 Git 操作，几乎只往 Git 数据库中增加数据。 很难让 Git 执行任何不可逆操作，或者让它以任何方式清 除数据。</p>
@@ -89,7 +89,7 @@
 <li id="passage-c59a83c1fb50"><code>已修改(modified)</code>:修改了文件，但还没保存到数据库中</li>
 <li id="passage-44635c90df84"><code>已暂存(staged)</code>:对已修改的文件的当前版本做了标记，使它包含在下次提交的快照中</li>
 </ul>
-<p id="passage-7327d7853804">Git项目的三个工作区域：<code>Git仓库</code>,<code>工作目录</code>,<code>暂存区域</code></p>
+<p id="passage-7327d7853804">Git 项目的三个工作区域：<code>Git仓库</code>,<code>工作目录</code>,<code>暂存区域</code></p>
 <ul>
 <li id="passage-cda34959fa42"><strong>Git 仓库</strong>目录是 Git 用来保存项目的元数据和对象数据库的地方。 这是 Git 中最重要的部分，从其它计算机克隆仓库时，拷贝的就是这里的数据。</li>
 <li id="passage-c4f4e23a293e"><strong>工作目录</strong>是对项目的某个版本独立提取出来的内容。 这些从 Git 仓库的压缩数据库中提取出来的文件，放在磁盘上供你使用或修改。</li>
@@ -104,7 +104,7 @@
 </li>
 </ol>
 <p><img alt="三个工作区域" decoding="async" height="622" loading="lazy" src="/images/blog-media/06c2cc456a87c06e4b80.webp" width="1080"/></p>
-<h2 id="起步"><a class="headerlink" href="#起步" title="起步"></a>起步</h2><p id="passage-227f9571a057">使用<code>git config</code>工具来帮助控制Git外观和行为。</p>
+<h2 id="起步"><a class="headerlink" href="#起步" title="起步"></a>起步</h2><p id="passage-227f9571a057">使用<code>git config</code>工具来帮助控制 Git 外观和行为。</p>
 <h3 id="配置用户信息"><a class="headerlink" href="#配置用户信息" title="配置用户信息"></a>配置用户信息</h3><p id="passage-804d14318441">当安装完 Git 应该做的第一件事就是设置你的<code>用户名称</code>与<code>邮件地址</code>。每一个 Git 的提交都会使用这些信息，并且它会写入到你的每一次提交中，<strong>不可更改</strong>：</p>
 <figure class="highlight plain"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/><span class="line">2</span><br/></pre></td><td class="code"><pre id="passage-73fd7881032f"><span class="line">git config --global user.name 你的姓名</span><br/><span class="line">git config --global user.email 你的邮箱</span><br/></pre></td></tr></tbody></table></figure>
 <p id="passage-4016a0066f7f">例如：</p>
@@ -112,36 +112,36 @@
 <p id="passage-ea59d4fee0bb">$ git config –global user.name “John Doe” </p>
 <p id="passage-0abf10262a5c">$ git config –global user.email <a href="mailto:johndoe@example.com">johndoe@example.com</a></p>
 </blockquote>
-<h3 id="检查配置信息"><a class="headerlink" href="#检查配置信息" title="检查配置信息"></a>检查配置信息</h3><p id="passage-dc42725e1d2e"><code>git config --list</code>:列出所有Git当前能找到的配置</p>
+<h3 id="检查配置信息"><a class="headerlink" href="#检查配置信息" title="检查配置信息"></a>检查配置信息</h3><p id="passage-dc42725e1d2e"><code>git config --list</code>:列出所有 Git 当前能找到的配置</p>
 <p><img alt="列出所有Git配置" decoding="async" height="422" loading="lazy" src="/images/blog-media/a61b76cc5419bc971988.webp" width="1080"/></p>
 <p id="passage-28ea4c3cd84e"><code>git config &lt;key&gt;</code>:通过指定的方式查看某一项</p>
 <p><img alt="指定查看用户名" decoding="async" height="79" loading="lazy" src="/images/blog-media/43ff2b87746566fd8ab6.webp" width="1080"/></p>
-<h3 id="获取帮助"><a class="headerlink" href="#获取帮助" title="获取帮助"></a>获取帮助</h3><p id="passage-11e2cd0a5896">合理使用git自带的帮助文档，可以解决大部分的问题</p>
+<h3 id="获取帮助"><a class="headerlink" href="#获取帮助" title="获取帮助"></a>获取帮助</h3><p id="passage-11e2cd0a5896">合理使用 Git 自带的帮助文档，可以解决大部分的问题</p>
 <p id="passage-2f900788746a">例如<code>git help config</code></p>
-<p id="passage-c9ed8b73d346">还有其他方式找到Git命令的使用手册。</p>
+<p id="passage-c9ed8b73d346">还有其他方式找到 Git 命令的使用手册。</p>
 <blockquote id="passage-6098f6562029">
 <p id="passage-b43292db2753">git help <verb></verb></p>
 <p id="passage-287898ae3455">git <verb> - -help</verb></p>
 <p id="passage-997c1b55d67f">man git-<berb></berb></p>
 </blockquote>
-<h2 id="Git基础"><a class="headerlink" href="#Git基础" title="Git基础"></a>Git基础</h2><p id="passage-7e20ef65fdaa">有两种方式开始Git的学习：<code>在现有项目或目录下用Git进行管理</code>,<code>从服务器克隆一个现有的Git仓库</code></p>
-<h3 id="在现有目录中初始化仓库"><a class="headerlink" href="#在现有目录中初始化仓库" title="在现有目录中初始化仓库"></a>在现有目录中初始化仓库</h3><p id="passage-e6812035132a">使用<code>git init</code>就可以初始化一个空的Git仓库</p>
+<h2 id="Git基础"><a class="headerlink" href="#Git基础" title="Git基础"></a>Git基础</h2><p id="passage-7e20ef65fdaa">有两种方式开始 Git 的学习：<code>在现有项目或目录下用Git进行管理</code>,<code>从服务器克隆一个现有的Git仓库</code></p>
+<h3 id="在现有目录中初始化仓库"><a class="headerlink" href="#在现有目录中初始化仓库" title="在现有目录中初始化仓库"></a>在现有目录中初始化仓库</h3><p id="passage-e6812035132a">使用<code>git init</code>就可以初始化一个空的 Git 仓库</p>
 <p><img alt="初始化仓库" decoding="async" height="273" loading="lazy" src="/images/blog-media/0db6829e9718e95530ba.webp" width="1080"/></p>
-<p id="passage-f495c1666b79">其中**.git**文件夹中包含了初始化Git仓库中所有的必须文件，这些文件是Git仓库的骨干。</p>
-<h2 id="克隆现有仓库"><a class="headerlink" href="#克隆现有仓库" title="克隆现有仓库"></a>克隆现有仓库</h2><p id="passage-adda86dbe7eb">以我在GitHub上的一个项目为例：<a href="https://github.com/zx490336534/spider-review" rel="noopener" target="_blank">spider-review 项目</a></p>
-<p id="passage-7be4b17b1683">输入url地址打开页面后点击<code>Clone or download</code>把弹出框中的地址复制出来：<a href="https://github.com/zx490336534/spider-review.git" rel="noopener" target="_blank">https://github.com/zx490336534/spider-review.git</a></p>
+<p id="passage-f495c1666b79">其中**.git**文件夹中包含了初始化 Git 仓库中所有的必须文件，这些文件是 Git 仓库的骨干。</p>
+<h2 id="克隆现有仓库"><a class="headerlink" href="#克隆现有仓库" title="克隆现有仓库"></a>克隆现有仓库</h2><p id="passage-adda86dbe7eb">以我在 GitHub 上的一个项目为例：<a href="https://github.com/zx490336534/spider-review" rel="noopener" target="_blank">spider-review 项目</a></p>
+<p id="passage-7be4b17b1683">输入 URL 地址打开页面后点击<code>Clone or download</code>把弹出框中的地址复制出来：<a href="https://github.com/zx490336534/spider-review.git" rel="noopener" target="_blank">https://github.com/zx490336534/spider-review.git</a></p>
 <p><img alt="克隆" decoding="async" height="716" loading="lazy" src="/images/blog-media/3be495a32908ebc444db.webp" width="1080"/></p>
 <p id="passage-c0f453bd78ff">在本地找一个文件夹</p>
 <figure class="highlight plain"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/></pre></td><td class="code"><pre id="passage-b3c857e887ef"><span class="line">git clone https://github.com/zx490336534/spider-review.git</span><br/></pre></td></tr></tbody></table></figure>
 <p><img alt="克隆到本地" decoding="async" height="249" loading="lazy" src="/images/blog-media/595d802e295527a009b5.webp" width="1080"/></p>
-<p id="passage-4306f347bd2a">这样克隆会自动在当前目录下新建一个项目同名的文件夹，也可以自定义一个名称</p>
+<p id="passage-4306f347bd2a">克隆时，Git 默认会在当前目录下创建一个和项目同名的文件夹。也可以自己指定文件夹名称。</p>
 <figure class="highlight plain"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/></pre></td><td class="code"><pre id="passage-cdf365d70470"><span class="line">git clone https://github.com/zx490336534/spider-review.git 666</span><br/></pre></td></tr></tbody></table></figure>
 <p><img alt="克隆文件至自定义的地方" decoding="async" height="230" loading="lazy" src="/images/blog-media/08a43e8a07ed703267ab.webp" width="1080"/></p>
 <h3 id="记录每次更新到仓库"><a class="headerlink" href="#记录每次更新到仓库" title="记录每次更新到仓库"></a>记录每次更新到仓库</h3><p><img alt="文件的状态变化周期" decoding="async" height="507" loading="lazy" src="/images/blog-media/57844f48da46c707b77d.webp" width="1080"/></p>
 <p id="passage-e86e44ce97a6">这一小节的目标是学会这一个文件的状态变化周期图</p>
 <p id="passage-a112266a2039">从最上方的箭头开始</p>
 <p id="passage-0340b4f36dff"><code>Add the file</code>:从<strong>Untracked</strong>指向<strong>Staged</strong>，也就是从<strong>未跟踪</strong>到<strong>暂存区</strong>，需要学会<strong>git status</strong>和<strong>git add</strong>两个指令</p>
-<p id="passage-a98e2b20765c">首次新建的文件都是untracked状态（未跟踪），此时需要<code>git add</code>到暂存区，Git便会在暂存区中生成一个该文件的索引。</p>
+<p id="passage-a98e2b20765c">首次新建的文件都是untracked状态（未跟踪），此时需要<code>git add</code>到暂存区，Git 便会在暂存区中生成一个该文件的索引。</p>
 <figure class="highlight plain"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/><span class="line">2</span><br/><span class="line">3</span><br/></pre></td><td class="code"><pre id="passage-f04b0899595f"><span class="line">touch README.md </span><br/><span class="line">git add README.md </span><br/><span class="line">git status</span><br/></pre></td></tr></tbody></table></figure>
 <p><img alt="img" decoding="async" height="491" loading="lazy" src="/images/blog-media/61221d3ed74539837bf1.webp" width="1080"/></p>
 <p id="passage-053dab9977b7"><code>touch README.md</code>:创建一个名为README.md的文件，对应<strong>Untracked</strong>对象的创建</p>
@@ -161,7 +161,7 @@
 <p><img alt="修改文件" decoding="async" height="591" loading="lazy" src="/images/blog-media/7e8ae13fe343f6ce42fd.webp" width="1080"/></p>
 <p id="passage-eaf111adb89b">这样就完成了<code>Edit the file</code>流程了，通过阅读提示信息可以知道，我们要用<code>git add &lt;文件&gt;</code>更新要提交的内容。从<strong>Add the file</strong>流程可以看出，<strong>git add</strong>的作用就是把东西放入<strong>Staged</strong>(暂存区)，所以使用这句指令就完成了<code>Stage the file</code>流程了</p>
 <p><img alt="Stage the file流程" decoding="async" height="606" loading="lazy" src="/images/blog-media/090145c620ca1d57bbd3.webp" width="1080"/></p>
-<p id="passage-49467884b91d">最后最后还有一个<code>Remove the file</code>流程,我们使用上面学过的<code>Commit</code>流程把<em>README.md</em>文件的状态变成<strong>Unmodified</strong></p>
+<p id="passage-49467884b91d">最后最后还有一个<code>Remove the file</code>流程，我们使用上面学过的<code>Commit</code>流程把<em>README.md</em>文件的状态变成<strong>Unmodified</strong></p>
 <figure class="highlight plain"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/></pre></td><td class="code"><pre id="passage-2af04cb27abe"><span class="line">git commit -m '修改README.md'</span><br/></pre></td></tr></tbody></table></figure>
 <p id="passage-883f03ae411e">使用<strong>git rm READE.md</strong>就能删除处于<strong>Unmodified</strong>的文件了，可以看到提示信息是绿色的，所以还需要一步<strong>commit</strong>操作</p>
 <p><img alt="删除" decoding="async" height="471" loading="lazy" src="/images/blog-media/c6d2711f5e931ec23488.webp" width="1080"/></p>
