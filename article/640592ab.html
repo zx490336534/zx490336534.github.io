@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Python 测试开发进阶 · 第 23 篇｜用 Django ORM 查询关联数据并做增删改查 · 测试游记</title>
+  <title>用 Django ORM 查询关联数据并做增删改查 · 测试游记</title>
   <meta name="description" content="通过 Django ORM 创建、读取、更新和删除记录，再练习跨模型查询关联数据。">
-  <meta property="og:title" content="Python 测试开发进阶 · 第 23 篇｜用 Django ORM 查询关联数据并做增删改查 · 测试游记">
+  <meta property="og:title" content="用 Django ORM 查询关联数据并做增删改查 · 测试游记">
   <meta property="og:description" content="通过 Django ORM 创建、读取、更新和删除记录，再练习跨模型查询关联数据。">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="测试游记">
@@ -14,21 +14,23 @@
   <meta property="og:url" content="https://www.zhongxin.website/article/640592ab.html">
   <meta property="og:image" content="https://www.zhongxin.website/images/article-covers/640592ab.webp">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Python 测试开发进阶 · 第 23 篇｜用 Django ORM 查询关联数据并做增删改查 · 测试游记">
+  <meta name="twitter:title" content="用 Django ORM 查询关联数据并做增删改查 · 测试游记">
   <meta name="twitter:description" content="通过 Django ORM 创建、读取、更新和删除记录，再练习跨模型查询关联数据。">
   <meta name="twitter:image" content="https://www.zhongxin.website/images/article-covers/640592ab.webp">
   <link rel="canonical" href="https://www.zhongxin.website/article/640592ab.html">
   <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
   <link rel="icon" href="/images/trail.svg" type="image/svg+xml">
   <script src="/js/appearance.js"></script>
-  <link rel="stylesheet" href="/css/blog.css?v=20261212">
+  <link rel="stylesheet" href="/css/blog.css?v=20261212-guides">
   <script src="/js/blog.js?v=20261212" defer></script>
   <script id="site-analytics" src="/js/site-analytics.js" data-website-id="1b24a540-f89e-43de-bf0f-d783133d4a28" defer></script>
 
 <meta name="robots" content="max-image-preview:large">
+<meta name="author" content="听白">
+<meta property="article:published_time" content="2019-10-10T18:16:02+08:00">
 <meta name="giscus:backlink" content="https://www.zhongxin.website/article/640592ab.html">
 <script src="/js/comments.js?v=4" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"Python 测试开发进阶 · 第 23 篇｜用 Django ORM 查询关联数据并做增删改查","description":"通过 Django ORM 创建、读取、更新和删除记录，再练习跨模型查询关联数据。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/640592ab.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/640592ab.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"datePublished":"2019-10-10T18:16:02+08:00","image":"https://www.zhongxin.website/images/article-covers/640592ab.webp","articleSection":["开发技术","后端开发","Python Web"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"开发技术","item":"https://www.zhongxin.website/categories/development/"},{"@type":"ListItem","position":3,"name":"后端开发","item":"https://www.zhongxin.website/categories/development/backend/"},{"@type":"ListItem","position":4,"name":"Python Web","item":"https://www.zhongxin.website/categories/development/backend/python-web/"},{"@type":"ListItem","position":5,"name":"Python 测试开发进阶 · 第 23 篇｜用 Django ORM 查询关联数据并做增删改查","item":"https://www.zhongxin.website/article/640592ab.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"用 Django ORM 查询关联数据并做增删改查","description":"通过 Django ORM 创建、读取、更新和删除记录，再练习跨模型查询关联数据。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/640592ab.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/640592ab.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"abstract":"先确定查询的主模型和关联字段，再设置过滤条件。检查结果时要区分主记录数量与关联记录数量。","keywords":["Django","ORM","Python"],"datePublished":"2019-10-10T18:16:02+08:00","dateModified":"2026-12-12","image":"https://www.zhongxin.website/images/article-covers/640592ab.webp","articleSection":["开发技术","后端开发","Python Web"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"开发技术","item":"https://www.zhongxin.website/categories/development/"},{"@type":"ListItem","position":3,"name":"后端开发","item":"https://www.zhongxin.website/categories/development/backend/"},{"@type":"ListItem","position":4,"name":"Python Web","item":"https://www.zhongxin.website/categories/development/backend/python-web/"},{"@type":"ListItem","position":5,"name":"用 Django ORM 查询关联数据并做增删改查","item":"https://www.zhongxin.website/article/640592ab.html"}]}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
@@ -52,7 +54,7 @@
     <header class="article-header">
       <figure class="article-cover"><img src="/images/article-covers/640592ab.webp" alt="" width="1440" height="668" srcset="/images/cover-variants/384/640592ab.webp 384w, /images/cover-variants/768/640592ab.webp 768w, /images/article-covers/640592ab.webp 1440w" sizes="(max-width: 760px) clamp(4.8rem, 24vw, 8rem), min(30vw, 22rem)" decoding="async"></figure>
       <div class="wrap article-heading">
-        <h1 class="post-title" data-topic-title="用 Django ORM 查询关联数据并做增删改查">Python 测试开发进阶 · 第 23 篇｜用 Django ORM 查询关联数据并做增删改查</h1>
+        <h1 class="post-title" data-topic-title="用 Django ORM 查询关联数据并做增删改查">用 Django ORM 查询关联数据并做增删改查</h1>
         <div class="entry-meta"><span class="post-author"><a href="/about/" rel="author">听白</a></span><time itemprop="datePublished" datetime="2019-10-10T18:16:02+08:00">2019-10-10</time>
           <span class="post-category" hidden><a href="/categories/Python%E6%B5%8B%E8%AF%95%E5%BC%80%E5%8F%91%E8%BF%9B%E9%98%B6/">Python测试开发进阶</a></span>
           <span class="read-time">约 3 分钟</span>
@@ -63,7 +65,7 @@
     <div class="wrap article-layout with-outline">
       <aside class="outline"><details open><summary><span class="outline-label">本文目录</span><span class="outline-rail-icon" aria-hidden="true"></span><span class="outline-rail-label">目录</span></summary><ol><li><a href="#%E6%95%B0%E6%8D%AE%E5%BA%93%E6%93%8D%E4%BD%9C">数据库操作</a></li><li><a href="#c-create">c(create)</a></li><li><a href="#r-retrieve">r(retrieve)</a></li><li><a href="#%E5%A4%9A%E6%9D%A1%E4%BB%B6-%E4%B8%8E-%E6%9F%A5%E8%AF%A2">多条件 与 查询</a></li><li><a href="#u-update">u(update)</a></li><li><a href="#d-delete">d(delete)</a></li><li><a href="#%E6%8E%92%E5%BA%8F">排序</a></li><li><a href="#%E9%98%85%E8%AF%BB%E5%AE%98%E6%96%B9%E6%96%87%E6%A1%A3">阅读官方文档</a></li></ol></details></aside>
       <div class="article-main">
-        <aside class="reading-guide" data-reading-kind="sections" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">本文速读</h2><nav aria-label="可核对的原文段落"><ul><li><a href="#%E6%95%B0%E6%8D%AE%E5%BA%93%E6%93%8D%E4%BD%9C">数据库操作</a></li><li><a href="#%E8%8E%B7%E5%8F%96%E4%B8%80%E4%B8%AA%E6%95%B0%E6%8D%AE%E7%9A%84%E6%89%80%E6%9C%89%E8%AE%B0%E5%BD%95">获取一个数据表的所有记录</a></li><li><a href="#%E9%98%85%E8%AF%BB%E5%AE%98%E6%96%B9%E6%96%87%E6%A1%A3">阅读官方文档</a></li></ul></nav><p class="reading-scope"><strong>主题：</strong><a href="/categories/development/backend/python-web/">Python Web</a></p></aside>
+        <section class="reading-guide" data-reading-kind="reviewed" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">Django ORM 查询关联数据从哪里开始？</h2><p class="takeaway">先确定查询的主模型和关联字段，再设置过滤条件。检查结果时要区分主记录数量与关联记录数量。</p><p class="reading-scope">对照原文<a href="#r-retrieve">r(retrieve)</a> <small>速读更新于 <time datetime="2026-12-12">2026-12-12</time></small></p></section>
         <div class="post-body" id="article-text"><span id="测试开发进阶-二十三"></span><p id="passage-c1727c21693d"><strong>欢迎关注我的公众号：「测试游记」</strong></p>
 <h2 id="数据库操作"><a class="headerlink" href="#数据库操作" title="数据库操作"></a>数据库操作</h2><h3 id="c-create"><a class="headerlink" href="#c-create" title="c(create)"></a>c(create)</h3><ul>
 <li id="passage-b75ee27adc72">使用模型内构造方法</li>

@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Flask Web 开发 · 第 11 篇｜用 SQLAlchemy 查询、筛选和排序 · 测试游记</title>
+  <title>用 SQLAlchemy 查询、筛选和排序 · 测试游记</title>
   <meta name="description" content="用 SQLAlchemy 读取数据库中的对象，组合筛选条件并设置排序，观察不同写法如何改变查询结果。">
-  <meta property="og:title" content="Flask Web 开发 · 第 11 篇｜用 SQLAlchemy 查询、筛选和排序 · 测试游记">
+  <meta property="og:title" content="用 SQLAlchemy 查询、筛选和排序 · 测试游记">
   <meta property="og:description" content="用 SQLAlchemy 读取数据库中的对象，组合筛选条件并设置排序，观察不同写法如何改变查询结果。">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="测试游记">
@@ -14,21 +14,23 @@
   <meta property="og:url" content="https://www.zhongxin.website/article/3842e4e1.html">
   <meta property="og:image" content="https://www.zhongxin.website/images/article-covers/3842e4e1.webp">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Flask Web 开发 · 第 11 篇｜用 SQLAlchemy 查询、筛选和排序 · 测试游记">
+  <meta name="twitter:title" content="用 SQLAlchemy 查询、筛选和排序 · 测试游记">
   <meta name="twitter:description" content="用 SQLAlchemy 读取数据库中的对象，组合筛选条件并设置排序，观察不同写法如何改变查询结果。">
   <meta name="twitter:image" content="https://www.zhongxin.website/images/article-covers/3842e4e1.webp">
   <link rel="canonical" href="https://www.zhongxin.website/article/3842e4e1.html">
   <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
   <link rel="icon" href="/images/trail.svg" type="image/svg+xml">
   <script src="/js/appearance.js"></script>
-  <link rel="stylesheet" href="/css/blog.css?v=20261212">
+  <link rel="stylesheet" href="/css/blog.css?v=20261212-guides">
   <script src="/js/blog.js?v=20261212" defer></script>
   <script id="site-analytics" src="/js/site-analytics.js" data-website-id="1b24a540-f89e-43de-bf0f-d783133d4a28" defer></script>
 
 <meta name="robots" content="max-image-preview:large">
+<meta name="author" content="听白">
+<meta property="article:published_time" content="2020-07-26T08:12:00+08:00">
 <meta name="giscus:backlink" content="https://www.zhongxin.website/article/3842e4e1.html">
 <script src="/js/comments.js?v=4" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"Flask Web 开发 · 第 11 篇｜用 SQLAlchemy 查询、筛选和排序","description":"用 SQLAlchemy 读取数据库中的对象，组合筛选条件并设置排序，观察不同写法如何改变查询结果。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/3842e4e1.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/3842e4e1.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"datePublished":"2020-07-26T08:12:00+08:00","image":"https://www.zhongxin.website/images/article-covers/3842e4e1.webp","articleSection":["开发技术","后端开发","Python Web"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"开发技术","item":"https://www.zhongxin.website/categories/development/"},{"@type":"ListItem","position":3,"name":"后端开发","item":"https://www.zhongxin.website/categories/development/backend/"},{"@type":"ListItem","position":4,"name":"Python Web","item":"https://www.zhongxin.website/categories/development/backend/python-web/"},{"@type":"ListItem","position":5,"name":"Flask Web 开发 · 第 11 篇｜用 SQLAlchemy 查询、筛选和排序","item":"https://www.zhongxin.website/article/3842e4e1.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"用 SQLAlchemy 查询、筛选和排序","description":"用 SQLAlchemy 读取数据库中的对象，组合筛选条件并设置排序，观察不同写法如何改变查询结果。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/3842e4e1.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/3842e4e1.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"abstract":"从目标模型建立查询，用筛选条件限定记录，再按业务字段排序，检查返回数量和顺序。","keywords":["Flask","Python","数据库"],"datePublished":"2020-07-26T08:12:00+08:00","dateModified":"2026-12-12","image":"https://www.zhongxin.website/images/article-covers/3842e4e1.webp","articleSection":["开发技术","后端开发","Python Web"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"开发技术","item":"https://www.zhongxin.website/categories/development/"},{"@type":"ListItem","position":3,"name":"后端开发","item":"https://www.zhongxin.website/categories/development/backend/"},{"@type":"ListItem","position":4,"name":"Python Web","item":"https://www.zhongxin.website/categories/development/backend/python-web/"},{"@type":"ListItem","position":5,"name":"用 SQLAlchemy 查询、筛选和排序","item":"https://www.zhongxin.website/article/3842e4e1.html"}]}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
@@ -52,7 +54,7 @@
     <header class="article-header">
       <figure class="article-cover"><img src="/images/article-covers/3842e4e1.webp" alt="" width="1440" height="668" srcset="/images/cover-variants/384/3842e4e1.webp 384w, /images/cover-variants/768/3842e4e1.webp 768w, /images/article-covers/3842e4e1.webp 1440w" sizes="(max-width: 760px) clamp(4.8rem, 24vw, 8rem), min(30vw, 22rem)" decoding="async"></figure>
       <div class="wrap article-heading">
-        <h1 class="post-title" data-topic-title="用 SQLAlchemy 查询、筛选和排序">Flask Web 开发 · 第 11 篇｜用 SQLAlchemy 查询、筛选和排序</h1>
+        <h1 class="post-title" data-topic-title="用 SQLAlchemy 查询、筛选和排序">用 SQLAlchemy 查询、筛选和排序</h1>
         <div class="entry-meta"><span class="post-author"><a href="/about/" rel="author">听白</a></span><time itemprop="datePublished" datetime="2020-07-26T08:12:00+08:00">2020-07-26</time>
           <span class="post-category" hidden><a href="/categories/Flask%E5%9F%BA%E7%A1%80/">Flask基础</a></span>
           <span class="read-time">约 3 分钟</span>
@@ -63,7 +65,7 @@
     <div class="wrap article-layout with-outline">
       <aside class="outline"><details open><summary><span class="outline-label">本文目录</span><span class="outline-rail-icon" aria-hidden="true"></span><span class="outline-rail-label">目录</span></summary><ol><li><a href="#Flask-%E6%95%B0%E6%8D%AE%E5%BA%93%E6%93%8D%E4%BD%9C-%E5%8D%81%E4%B8%80">Flask(数据库操作 十一)</a></li><li><a href="#%E6%9F%A5%E8%AF%A2">查询</a></li><li><a href="#%E6%9F%A5%E8%AF%A2%E5%85%A8%E9%83%A8">查询全部</a></li><li><a href="#%E6%9F%A5%E8%AF%A2%E7%AC%AC%E4%B8%80%E4%B8%AA">查询第一个</a></li><li><a href="#%E9%80%9A%E8%BF%87%E4%B8%BB%E9%94%AE%E8%8E%B7%E5%8F%96">通过主键获取</a></li><li><a href="#filter-by%E7%AD%9B%E9%80%89">filter_by筛选</a></li><li><a href="#filter%E7%AD%9B%E9%80%89">filter筛选</a></li><li><a href="#%E6%8E%92%E5%BA%8F">排序</a></li><li><a href="#%E7%8E%B0%E5%9C%A8%E8%BF%94%E5%9B%9E%E7%94%A8%E6%88%B7%E7%9A%84%E6%95%B0%E9%87%8F">现在返回用户的数量</a></li><li><a href="#%E6%9C%AA%E6%89%BE%E5%88%B0">未找到</a></li><li><a href="#%E5%88%A0%E9%99%A4">删除</a></li><li><a href="#%E6%9B%B4%E6%96%B0">更新</a></li><li><a href="#%E5%A4%96%E9%94%AE%E5%85%B3%E8%81%94">外键关联</a></li><li><a href="#%E5%A4%9A%E5%AF%B9%E4%B8%80">多对一</a></li><li><a href="#%E4%B8%80%E5%AF%B9%E4%B8%80">一对一</a></li><li><a href="#%E5%A4%9A%E5%AF%B9%E5%A4%9A">多对多</a></li><li><a href="#%E8%87%AA%E5%BC%95%E7%94%A8">自引用</a></li></ol></details></aside>
       <div class="article-main">
-        <aside class="reading-guide" data-reading-kind="sections" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">本文速读</h2><nav aria-label="可核对的原文段落"><ul><li><a href="#Flask-%E6%95%B0%E6%8D%AE%E5%BA%93%E6%93%8D%E4%BD%9C-%E5%8D%81%E4%B8%80">Flask(数据库操作 十一)</a></li><li><a href="#%E9%80%9A%E8%BF%87%E4%B8%BB%E9%94%AE%E8%8E%B7%E5%8F%96">通过主键获取</a></li><li><a href="#%E5%A4%96%E9%94%AE%E5%85%B3%E8%81%94">外键关联</a></li></ul></nav><p class="reading-scope"><strong>主题：</strong><a href="/categories/development/backend/python-web/">Python Web</a></p></aside>
+        <section class="reading-guide" data-reading-kind="reviewed" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">SQLAlchemy 查询如何缩小结果范围？</h2><p class="takeaway">从目标模型建立查询，用筛选条件限定记录，再按业务字段排序，检查返回数量和顺序。</p><p class="reading-scope">对照原文<a href="#%E6%9F%A5%E8%AF%A2">查询</a> <small>速读更新于 <time datetime="2026-12-12">2026-12-12</time></small></p></section>
         <div class="post-body" id="article-text"><h2 id="Flask-数据库操作-十一"><a class="headerlink" href="#Flask-数据库操作-十一" title="Flask(数据库操作 十一)"></a>Flask(数据库操作 十一)</h2><h2 id="查询"><a class="headerlink" href="#查询" title="查询"></a>查询</h2><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="上方五个不同形状仍在原来的位置，下方结果栏只收录了三个青色圆形。" decoding="async" height="734" loading="lazy" src="/images/article-figures/3842e4e1-read-only-query-filter-by-equality.webp" width="1100"/><figcaption>筛选是按条件取出匹配项，不是把其他记录删掉。比如只筛选某个固定分类，结果栏里就只会看到该分类的记录。</figcaption></figure><h3 id="查询全部"><a class="headerlink" href="#查询全部" title="查询全部"></a>查询全部</h3><figure class="highlight python"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/></pre></td><td class="code"><pre id="passage-0b0ed95fe6ac"><span class="line">users = User.query.<span class="built_in">all</span>()</span><br/></pre></td></tr></tbody></table></figure>
 <h3 id="查询第一个"><a class="headerlink" href="#查询第一个" title="查询第一个"></a>查询第一个</h3><figure class="highlight python"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/></pre></td><td class="code"><pre id="passage-6acc2b569e9d"><span class="line">users = User.query.first()</span><br/></pre></td></tr></tbody></table></figure>
 <h3 id="通过主键获取"><a class="headerlink" href="#通过主键获取" title="通过主键获取"></a>通过主键获取</h3><figure class="highlight python"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/></pre></td><td class="code"><pre id="passage-e00d0a1d296d"><span class="line">users = User.query.get(<span class="number">1</span>)</span><br/></pre></td></tr></tbody></table></figure>

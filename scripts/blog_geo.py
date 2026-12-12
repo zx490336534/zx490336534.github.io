@@ -1,5 +1,6 @@
 """Article reading leads extracted from public prose and linked to the original."""
 from html import escape
+import json
 from pathlib import Path
 import re
 from urllib.parse import quote
@@ -35,45 +36,57 @@ SENTENCES = re.compile(r"(?<=[。！？])\s*")
 HEADING = re.compile(r"^h[1-6]$")
 
 
-# Read and written against the named public posts, in addition to the five existing long-form cards.
+# Each review is keyed by permanent article slug, with a question, answer and source id.
+GUIDES = json.loads(Path(__file__).with_name("article_guides.json").read_text())
+GUIDE_DATE = "2026-12-12"
+
+# These longer reviews also include a scope note and multiple sources.
 # Distinct from a test claim: what can be checked is a link to the author's own published demonstration.
 NOTES = {
     "wechat-d41d5dcfd90fdd": (
+        "ELI5 是什么？",
         "ELI5 是 Explain Like I’m Five 的缩写，意思是用没有背景知识的人也能懂的方式解释复杂主题。本文的 eli5 技能把长文做成中文交互 HTML：先保留原文的关键条件，再让读者通过操作看见结果如何变化。",
         "适合想先理解机制的读者。例如日期盖章台里，同一天重复盖章不增加次数，换一个日期才增加。它验证的是图解有没有表达原文规则，不证明原项目的实现。",
         ("少字以后，内容还要完整", "按钮要改变读者正在理解的事", "五份完整图解"),
     ),
     "wechat-8c84f5ed0590a0": (
+        "需求改版后，之前的确认还有效吗？",
         "DeepSeek Harness 的多人需求共创，把需求正文与讨论记录分开：Git 保存正文版本，评论、依据和确认归到对应版本。正文修改后，要重新核对受影响的确认；AI 能提出建议，但不代替产品或研发确认。",
         "适合做开发前的需求澄清，不等于实时多人共编，也不自带组织身份管理。对外开放时，接入方仍须配置认证与访问边界。",
         ("它怎样把原始想法变成可开发的需求文档", "多人协作有清楚的版本边界", "DSH 插件让 AI 和人的权限容易分开"),
     ),
     "codex-obsidian-wiki": (
+        "笔记更新后怎样追溯结论的出处？",
         "先保留原始笔记，再用 Codex 更新 Wiki 的主题结论；新证据出现时修订原条目，而不是继续堆一份同主题总结。",
         "适用于内容会持续演进、而且之后需要回查来路的个人知识库。任务调度的成功状态不能代替对写入结果的检查。",
         ("新证据来了，先改原来的结论", "新会话从索引开始读", "调度显示成功，先打开文件复核"),
     ),
     "pi-agent-four-tools": (
+        "四个工具不够用时，怎样判断要不要扩展？",
         "用一次失败单测判断四个默认工具够不够：先读取、再改动、再执行验证；新增扩展应能解决任务中观察到的缺口。",
         "这是编码助手与其本地工作区的例子。切换会话分支后，需要另查实际文件状态，不能把会话分支当成文件快照。",
         ("把失败单测交给四个工具", "一次调用从模型走到扩展，再返回给模型", "切换会话以后，先看工作区"),
     ),
     "mcp-gateway-name-collision": (
+        "同名工具怎样避免转发到错误的服务？",
         "当两个 MCP 服务暴露同名工具，网关应能从唯一公开名找到目标后端；不论列表是否过滤，调用时都要再判断权限。",
         "讨论多服务聚合，不是某个后端鉴权协议的替代方案。上游在区分失败类别时应保留具体后端来源。",
         ("工具公开名要能直接查到后端", "列表可以精简，调用时还要检查权限", "接真服务，失败来源要保留下来"),
     ),
     "text-fragment-report-links": (
+        "同一段文字出现两次时怎么定位？",
         "用 URL 文本片段把读者带到报告里的一段文字。重复内容要缩小匹配范围，不能只给一个到处出现的函数名。",
         "用于能公开分享的网页内容；要保留普通锚点或其他可手工找到的位置，避免某些客户端不跳转。",
         ("先从一段能唯一匹配的文字开始", "同一个函数名出现两次怎么办", "在这篇里试一下", "链接仍然要让人手动找得到"),
     ),
     "ai-visual-assertions-ui-testing": (
+        "什么样的视觉断言可以交给模型？",
         "视觉模型只判断一个可观察的现象。用正常暗色图和被遮挡图一起验，不能把界面颜色当成是否失败的依据。",
         "适合没有稳定 DOM 或像素阈值的视觉检查；保存结果等业务状态仍应直接回读，不交给模型猜。",
         ("把要判断的现象说窄一点", "让脚本读到判断，还能查它的依据", "先把正常图和异常图一起跑一遍"),
     ),
     "traffic-replay-diff-report": (
+        "回放报告怎样帮人定位第一个差异？",
         "HTTP 状态相同不代表回放一致；一条记录要能定位到不同的字段，并读出基线与候选各是什么。",
         "适用于获授权、可脱敏的回归样本。报告工具根据是看一次运行、看当天明细，还是跨天查询来选。",
         ("先让一条差异能看懂", "三种报告各自适合什么情况"),
@@ -191,10 +204,37 @@ def card(post):
     heading = '<h2 id="reading-guide-title">本文速读</h2>'
     short = '<p>原文入口：<a href="#article-text">跳到正文</a></p>'
     key = Path(post.path).stem
-    groups = fragments(body)
+    restricted = SENSITIVE_TOPIC.search(post.display_title) or HARD_RISK.search(post.search_text)
+    if key in GUIDES:
+        question, answer, anchor = GUIDES[key]
+        heading = f'<h2 id="reading-guide-title">{escape(question)}</h2>'
+        if restricted and anchor != "article-text":
+            raise ValueError(f"敏感主题仅允许正文入口：{post.path}")
+        if anchor == "article-text":
+            label = "对照正文"
+            if len(post.search_text) < 120:
+                if body.video:
+                    label = "观看原文演示"
+                elif body.img:
+                    label = "查看原文图示"
+            links = body_link(anchor, label)
+        else:
+            source = body.find(HEADING, id=anchor)
+            if not source or SENSITIVE_LINE.search(anchor) or HARD_RISK.search(anchor):
+                raise ValueError(f"请复核速读引用：{post.path}#{anchor}")
+            label = compact(source.get_text(" ", strip=True))
+            if not label or SENSITIVE_LINE.search(label) or HARD_RISK.search(label):
+                raise ValueError(f"请复核速读小节标题：{post.path}")
+            links = "对照原文" + body_link(anchor, label)
+        kind = "restricted" if restricted else "reviewed"
+        return (f'<section class="reading-guide" data-reading-kind="{kind}" aria-labelledby="reading-guide-title">'
+                f'{heading}<p class="takeaway">{escape(answer)}</p>'
+                f'<p class="reading-scope">{links} <small>速读更新于 <time datetime="{GUIDE_DATE}">{GUIDE_DATE}</time></small></p></section>')
 
+    groups = fragments(body)
     if key in NOTES:
-        takeaway, scope, expected = NOTES[key]
+        question, takeaway, scope, expected = NOTES[key]
+        heading = f'<h2 id="reading-guide-title">{escape(question)}</h2>'
         anchors = {label: anchor for anchor, label, _, _ in groups}
         # Fall back to the live headings if an editor changes the cited original.
         if all(label in anchors for label in expected):
@@ -206,14 +246,13 @@ def card(post):
             # Reviewed answers are article content; do not make extractors discard them as sidebars.
             tag = "section"
             if key == "wechat-d41d5dcfd90fdd":
-                heading = '<h2 id="reading-guide-title">ELI5 是什么？</h2>'
                 action += eli5_example_links(body)
             return (f'<{tag} class="reading-guide" data-reading-kind="editorial" aria-labelledby="reading-guide-title">'
                     + heading + f'<p><strong>结论：</strong>{escape(takeaway)}</p>'
                     f'<p><strong>适用范围：</strong>{escape(scope)}</p>'
                     f'<nav aria-label="本文可核对的原文段落"><ul>{links}</ul></nav>{action}</{tag}>')
 
-    if SENSITIVE_TOPIC.search(post.display_title) or HARD_RISK.search(post.search_text):
+    if restricted:
         topic = post.topic.name if post.topic else "技术笔记"
         return ('<aside class="reading-guide" data-reading-kind="restricted" aria-labelledby="reading-guide-title">'
                 + heading + f'<p><strong>阅读范围：</strong>{escape(topic)}。涉及外部环境时，仅在获授权的场景中参考。</p>'

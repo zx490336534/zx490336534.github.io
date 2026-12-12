@@ -7,6 +7,8 @@ import re
 from urllib.parse import quote
 import xml.etree.ElementTree as ET
 
+from blog_geo import GUIDES, GUIDE_DATE, NOTES
+
 HOME_TITLE = "测试游记｜AI Agent 评测、测试开发与自动化实践"
 HOME_SUMMARY = "听白的技术博客。用可复现案例讲解 AI Agent 评测、测试开发和自动化实践，提供实战文章、系列教程及测试用例脑图工具。"
 TOOL_PATH = "/tools/test-cases/"
@@ -143,6 +145,8 @@ def author_metadata(site, name=AUTHOR_NAME):
                 "@id": site + AUTHOR_PATH + "#tingbai",
                 "url": site + AUTHOR_PATH,
                 "homeLocation": {"@type": "Place", "name": "杭州"}}
+    if name == "测试游记":
+        return {"@type": "Organization", "name": name, "url": site + "/"}
     return {"@type": "Person", "name": name}
 
 
@@ -156,7 +160,7 @@ def home_metadata(site, name):
 def article_metadata(post, site):
     article = {
         "@type": "BlogPosting",
-        "headline": post.display_title,
+        "headline": post.title,
         "description": post.description,
         "inLanguage": "zh-CN",
         "url": site + post.path,
@@ -165,6 +169,12 @@ def article_metadata(post, site):
         "publisher": author_metadata(site),
         "isPartOf": {"@id": site + "/#website"},
     }
+    slug = Path(post.path).stem
+    review = EVIDENCE.get(slug) or NOTES.get(slug) or GUIDES.get(slug)
+    if review:
+        article["abstract"] = review[1]
+    if post.editorial_tags:
+        article["keywords"] = [name for name, _ in post.editorial_tags]
     if post.published:
         try:
             datetime.fromisoformat(post.published)
@@ -181,7 +191,7 @@ def article_metadata(post, site):
         sections = post.topic.trail()
         article["articleSection"] = [t.name for t in sections]
         crumbs += [(t.name, t.url) for t in sections]
-    crumbs.append((post.display_title, post.path))
+    crumbs.append((post.title, post.path))
     breadcrumb = {
         "@type": "BreadcrumbList",
         "itemListElement": [
@@ -433,13 +443,10 @@ EDITORIAL_LASTMOD = {
     "/article/temporal-agent-recovery.html": "2026-11-25",
     "/article/text-fragment-report-links.html": "2026-11-25",
     "/article/traffic-replay-diff-report.html": "2026-11-25",
-    "/article/wechat-285cca9b54720c.html": "2026-09-16",
-    "/article/wechat-5781bfe8c2b9dd.html": "2026-08-13",
-    "/article/wechat-78bf2bb96e8740.html": "2026-08-14",
     "/article/wechat-8c84f5ed0590a0.html": "2026-08-21",
-    "/article/wechat-a8994137dd879e.html": "2026-10-13",
     "/article/wechat-d41d5dcfd90fdd.html": "2026-10-16",
-    "/article/wechat-ec5fd2ccd70dc8.html": "2026-08-31",
+    # The dated editorial batch added a visible, sourced answer to each of these articles.
+    **{f"/article/{slug}.html": GUIDE_DATE for slug in GUIDES},
 }
 
 

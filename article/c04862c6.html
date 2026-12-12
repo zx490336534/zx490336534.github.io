@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>性能测试入门与实践 · 第 09 篇｜用 JMeter 正则提取器获取响应正文和响应头 · 测试游记</title>
+  <title>用 JMeter 正则提取器获取响应正文和响应头 · 测试游记</title>
   <meta name="description" content="用 JMeter 正则表达式提取器从响应头和正文中取值，比较不同作用范围对提取结果的影响。">
-  <meta property="og:title" content="性能测试入门与实践 · 第 09 篇｜用 JMeter 正则提取器获取响应正文和响应头 · 测试游记">
+  <meta property="og:title" content="用 JMeter 正则提取器获取响应正文和响应头 · 测试游记">
   <meta property="og:description" content="用 JMeter 正则表达式提取器从响应头和正文中取值，比较不同作用范围对提取结果的影响。">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="测试游记">
@@ -14,21 +14,23 @@
   <meta property="og:url" content="https://www.zhongxin.website/article/c04862c6.html">
   <meta property="og:image" content="https://www.zhongxin.website/images/article-covers/c04862c6.webp">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="性能测试入门与实践 · 第 09 篇｜用 JMeter 正则提取器获取响应正文和响应头 · 测试游记">
+  <meta name="twitter:title" content="用 JMeter 正则提取器获取响应正文和响应头 · 测试游记">
   <meta name="twitter:description" content="用 JMeter 正则表达式提取器从响应头和正文中取值，比较不同作用范围对提取结果的影响。">
   <meta name="twitter:image" content="https://www.zhongxin.website/images/article-covers/c04862c6.webp">
   <link rel="canonical" href="https://www.zhongxin.website/article/c04862c6.html">
   <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
   <link rel="icon" href="/images/trail.svg" type="image/svg+xml">
   <script src="/js/appearance.js"></script>
-  <link rel="stylesheet" href="/css/blog.css?v=20261212">
+  <link rel="stylesheet" href="/css/blog.css?v=20261212-guides">
   <script src="/js/blog.js?v=20261212" defer></script>
   <script id="site-analytics" src="/js/site-analytics.js" data-website-id="1b24a540-f89e-43de-bf0f-d783133d4a28" defer></script>
 
 <meta name="robots" content="max-image-preview:large">
+<meta name="author" content="听白">
+<meta property="article:published_time" content="2021-04-19T21:22:00+08:00">
 <meta name="giscus:backlink" content="https://www.zhongxin.website/article/c04862c6.html">
 <script src="/js/comments.js?v=4" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"性能测试入门与实践 · 第 09 篇｜用 JMeter 正则提取器获取响应正文和响应头","description":"用 JMeter 正则表达式提取器从响应头和正文中取值，比较不同作用范围对提取结果的影响。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/c04862c6.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/c04862c6.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"datePublished":"2021-04-19T21:22:00+08:00","image":"https://www.zhongxin.website/images/article-covers/c04862c6.webp","articleSection":["测试与质量","性能与监控","性能测试与压测"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"测试与质量","item":"https://www.zhongxin.website/categories/testing/"},{"@type":"ListItem","position":3,"name":"性能与监控","item":"https://www.zhongxin.website/categories/testing/performance/"},{"@type":"ListItem","position":4,"name":"性能测试与压测","item":"https://www.zhongxin.website/categories/testing/performance/load/"},{"@type":"ListItem","position":5,"name":"性能测试入门与实践 · 第 09 篇｜用 JMeter 正则提取器获取响应正文和响应头","item":"https://www.zhongxin.website/article/c04862c6.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"用 JMeter 正则提取器获取响应正文和响应头","description":"用 JMeter 正则表达式提取器从响应头和正文中取值，比较不同作用范围对提取结果的影响。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/c04862c6.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/c04862c6.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"abstract":"先检查提取器作用于哪个响应，再确认目标字段在响应头还是正文里，最后用实际返回内容测试表达式。","keywords":["JMeter","性能测试","正则表达式"],"datePublished":"2021-04-19T21:22:00+08:00","dateModified":"2026-12-12","image":"https://www.zhongxin.website/images/article-covers/c04862c6.webp","articleSection":["测试与质量","性能与监控","性能测试与压测"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"测试与质量","item":"https://www.zhongxin.website/categories/testing/"},{"@type":"ListItem","position":3,"name":"性能与监控","item":"https://www.zhongxin.website/categories/testing/performance/"},{"@type":"ListItem","position":4,"name":"性能测试与压测","item":"https://www.zhongxin.website/categories/testing/performance/load/"},{"@type":"ListItem","position":5,"name":"用 JMeter 正则提取器获取响应正文和响应头","item":"https://www.zhongxin.website/article/c04862c6.html"}]}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
@@ -52,7 +54,7 @@
     <header class="article-header">
       <figure class="article-cover"><img src="/images/article-covers/c04862c6.webp" alt="" width="1440" height="668" srcset="/images/cover-variants/384/c04862c6.webp 384w, /images/cover-variants/768/c04862c6.webp 768w, /images/article-covers/c04862c6.webp 1440w" sizes="(max-width: 760px) clamp(4.8rem, 24vw, 8rem), min(30vw, 22rem)" decoding="async"></figure>
       <div class="wrap article-heading">
-        <h1 class="post-title" data-topic-title="用 JMeter 正则提取器获取响应正文和响应头">性能测试入门与实践 · 第 09 篇｜用 JMeter 正则提取器获取响应正文和响应头</h1>
+        <h1 class="post-title" data-topic-title="用 JMeter 正则提取器获取响应正文和响应头">用 JMeter 正则提取器获取响应正文和响应头</h1>
         <div class="entry-meta"><span class="post-author"><a href="/about/" rel="author">听白</a></span><time itemprop="datePublished" datetime="2021-04-19T21:22:00+08:00">2021-04-19</time>
           <span class="post-category" hidden><a href="/categories/%E6%80%A7%E8%83%BD%E6%B5%8B%E8%AF%95/">性能测试</a></span>
           <span class="read-time">约 1 分钟</span>
@@ -63,7 +65,7 @@
     <div class="wrap article-layout with-outline">
       <aside class="outline"><details open><summary><span class="outline-label">本文目录</span><span class="outline-rail-icon" aria-hidden="true"></span><span class="outline-rail-label">目录</span></summary><ol><li><a href="#%E6%AD%A3%E5%88%99%E6%8F%90%E5%8F%96%E5%99%A8">正则提取器</a></li><li><a href="#apply-to">apply to</a></li><li><a href="#%E6%8F%90%E5%8F%96%E4%BF%A1%E6%81%AF%E6%B5%8B%E8%AF%95">提取信息测试</a></li><li><a href="#%E8%BF%9B%E8%A1%8C%E4%BA%8C%E6%AC%A1%E6%8F%90%E5%8F%96">进行二次提取</a></li><li><a href="#%E6%8F%90%E5%8F%96%E5%93%8D%E5%BA%94%E5%A4%B4">提取响应头</a></li><li><a href="#%E8%84%9A%E6%9C%AC%E6%80%A7%E8%83%BD%E8%BD%AC%E6%8D%A2">脚本性能转换</a></li><li><a href="#%E8%81%9A%E5%90%88%E6%8A%A5%E5%91%8A">聚合报告</a></li></ol></details></aside>
       <div class="article-main">
-        <aside class="reading-guide" data-reading-kind="sections" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">本文速读</h2><nav aria-label="可核对的原文段落"><ul><li><a href="#%E6%8F%90%E5%8F%96%E4%BF%A1%E6%81%AF%E6%B5%8B%E8%AF%95">提取信息测试</a></li><li><a href="#%E8%84%9A%E6%9C%AC%E6%80%A7%E8%83%BD%E8%BD%AC%E6%8D%A2">脚本性能转换</a></li><li><a href="#%E8%81%9A%E5%90%88%E6%8A%A5%E5%91%8A">聚合报告</a></li></ul></nav><p class="reading-scope"><strong>主题：</strong><a href="/categories/testing/performance/load/">性能测试与压测</a></p></aside>
+        <section class="reading-guide" data-reading-kind="reviewed" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">正则写对了为什么还提取不到值？</h2><p class="takeaway">先检查提取器作用于哪个响应，再确认目标字段在响应头还是正文里，最后用实际返回内容测试表达式。</p><p class="reading-scope">对照原文<a href="#apply-to">apply to</a> <small>速读更新于 <time datetime="2026-12-12">2026-12-12</time></small></p></section>
         <div class="post-body" id="article-text"><span id="9-正则提取器"></span><h2 id="正则提取器"><a class="headerlink" href="#正则提取器" title="正则提取器"></a>正则提取器</h2><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="一条抽象符号纸带中，两枚圆之间的金色菱形被圈出来并单独留存。" decoding="async" height="445" loading="lazy" src="/images/article-figures/c04862c6-offline-text-extract-a-harmless-fragment.webp" width="1400"/><figcaption>提取是从已经写好的文本里只拿需要的片段。图中用虚构符号演示：留下菱形，原来的整行文字不变。</figcaption></figure><h3 id="apply-to"><a class="headerlink" href="#apply-to" title="apply to"></a>apply to</h3><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="左边两行虚构符号中只有下行被框选，右边留下选中的输入和从中取出的菱形。" decoding="async" height="423" loading="lazy" src="/images/article-figures/c04862c6-offline-text-select-input-before-extracting.webp" width="1400"/><figcaption>先明确要读哪段输入，再从那段里找需要的片段。有两段内容时，选错输入，即使规则本身没问题也可能得到空结果。</figcaption></figure><p><img alt="apply to" decoding="async" height="335" loading="lazy" src="/images/blog-media/6860769c764d6a5b4e87.webp" width="1062"/></p>
 <ul>
 <li id="passage-46d9a85db967">Main sample and sub-samples 主取样器+子取样器</li>

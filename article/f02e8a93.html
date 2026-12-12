@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Jenkins 流水线 · 第 08 篇｜实现参数化流水线与 Jenkins 共享库 · 测试游记</title>
+  <title>实现参数化流水线与 Jenkins 共享库 · 测试游记</title>
   <meta name="description" content="为 Jenkins 流水线增加构建参数，了解不同参数类型和扩展选项，再用共享库复用流水线逻辑。">
-  <meta property="og:title" content="Jenkins 流水线 · 第 08 篇｜实现参数化流水线与 Jenkins 共享库 · 测试游记">
+  <meta property="og:title" content="实现参数化流水线与 Jenkins 共享库 · 测试游记">
   <meta property="og:description" content="为 Jenkins 流水线增加构建参数，了解不同参数类型和扩展选项，再用共享库复用流水线逻辑。">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="测试游记">
@@ -14,21 +14,23 @@
   <meta property="og:url" content="https://www.zhongxin.website/article/f02e8a93.html">
   <meta property="og:image" content="https://www.zhongxin.website/images/article-covers/f02e8a93.webp">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Jenkins 流水线 · 第 08 篇｜实现参数化流水线与 Jenkins 共享库 · 测试游记">
+  <meta name="twitter:title" content="实现参数化流水线与 Jenkins 共享库 · 测试游记">
   <meta name="twitter:description" content="为 Jenkins 流水线增加构建参数，了解不同参数类型和扩展选项，再用共享库复用流水线逻辑。">
   <meta name="twitter:image" content="https://www.zhongxin.website/images/article-covers/f02e8a93.webp">
   <link rel="canonical" href="https://www.zhongxin.website/article/f02e8a93.html">
   <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
   <link rel="icon" href="/images/trail.svg" type="image/svg+xml">
   <script src="/js/appearance.js"></script>
-  <link rel="stylesheet" href="/css/blog.css?v=20261212">
+  <link rel="stylesheet" href="/css/blog.css?v=20261212-guides">
   <script src="/js/blog.js?v=20261212" defer></script>
   <script id="site-analytics" src="/js/site-analytics.js" data-website-id="1b24a540-f89e-43de-bf0f-d783133d4a28" defer></script>
 
 <meta name="robots" content="max-image-preview:large">
+<meta name="author" content="听白">
+<meta property="article:published_time" content="2019-07-13T22:48:00+08:00">
 <meta name="giscus:backlink" content="https://www.zhongxin.website/article/f02e8a93.html">
 <script src="/js/comments.js?v=4" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"Jenkins 流水线 · 第 08 篇｜实现参数化流水线与 Jenkins 共享库","description":"为 Jenkins 流水线增加构建参数，了解不同参数类型和扩展选项，再用共享库复用流水线逻辑。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/f02e8a93.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/f02e8a93.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"datePublished":"2019-07-13T22:48:00+08:00","image":"https://www.zhongxin.website/images/article-covers/f02e8a93.webp","articleSection":["工程工具","持续集成"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"工程工具","item":"https://www.zhongxin.website/categories/engineering/"},{"@type":"ListItem","position":3,"name":"持续集成","item":"https://www.zhongxin.website/categories/engineering/ci/"},{"@type":"ListItem","position":4,"name":"Jenkins 流水线 · 第 08 篇｜实现参数化流水线与 Jenkins 共享库","item":"https://www.zhongxin.website/article/f02e8a93.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"实现参数化流水线与 Jenkins 共享库","description":"为 Jenkins 流水线增加构建参数，了解不同参数类型和扩展选项，再用共享库复用流水线逻辑。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/f02e8a93.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/f02e8a93.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"abstract":"参数提供本次任务的可变输入，共享库保存多个流水线都要执行的逻辑，两者分开后便于统一维护。","keywords":["Jenkins","CI"],"datePublished":"2019-07-13T22:48:00+08:00","dateModified":"2026-12-12","image":"https://www.zhongxin.website/images/article-covers/f02e8a93.webp","articleSection":["工程工具","持续集成"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"工程工具","item":"https://www.zhongxin.website/categories/engineering/"},{"@type":"ListItem","position":3,"name":"持续集成","item":"https://www.zhongxin.website/categories/engineering/ci/"},{"@type":"ListItem","position":4,"name":"实现参数化流水线与 Jenkins 共享库","item":"https://www.zhongxin.website/article/f02e8a93.html"}]}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
@@ -52,7 +54,7 @@
     <header class="article-header">
       <figure class="article-cover"><img src="/images/article-covers/f02e8a93.webp" alt="" width="1440" height="668" srcset="/images/cover-variants/384/f02e8a93.webp 384w, /images/cover-variants/768/f02e8a93.webp 768w, /images/article-covers/f02e8a93.webp 1440w" sizes="(max-width: 760px) clamp(4.8rem, 24vw, 8rem), min(30vw, 22rem)" decoding="async"></figure>
       <div class="wrap article-heading">
-        <h1 class="post-title" data-topic-title="实现参数化流水线与 Jenkins 共享库">Jenkins 流水线 · 第 08 篇｜实现参数化流水线与 Jenkins 共享库</h1>
+        <h1 class="post-title" data-topic-title="实现参数化流水线与 Jenkins 共享库">实现参数化流水线与 Jenkins 共享库</h1>
         <div class="entry-meta"><span class="post-author"><a href="/about/" rel="author">听白</a></span><time itemprop="datePublished" datetime="2019-07-13T22:48:00+08:00">2019-07-13</time>
           <span class="post-category" hidden><a href="/categories/Jenkins/">Jenkins</a></span>
           <span class="read-time">约 3 分钟</span>
@@ -63,7 +65,7 @@
     <div class="wrap article-layout with-outline">
       <aside class="outline"><details open><summary><span class="outline-label">本文目录</span><span class="outline-rail-icon" aria-hidden="true"></span><span class="outline-rail-label">目录</span></summary><ol><li><a href="#%E5%8F%82%E6%95%B0%E5%8C%96%E6%B5%81%E6%B0%B4%E7%BA%BF">参数化流水线</a></li><li><a href="#%E6%94%AF%E6%8C%81%E7%9A%84%E5%8F%82%E6%95%B0%E7%B1%BB%E5%9E%8B">支持的参数类型</a></li><li><a href="#Extended-Choice-Parameter">Extended Choice Parameter</a></li><li><a href="#%E6%9C%80%E5%90%8E">最后</a></li></ol></details></aside>
       <div class="article-main">
-        <aside class="reading-guide" data-reading-kind="sections" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">本文速读</h2><nav aria-label="可核对的原文段落"><ul><li><a href="#%E5%8F%82%E6%95%B0%E5%8C%96%E6%B5%81%E6%B0%B4%E7%BA%BF">参数化流水线</a></li><li><a href="#%E6%94%AF%E6%8C%81%E7%9A%84%E5%8F%82%E6%95%B0%E7%B1%BB%E5%9E%8B">支持的参数类型</a></li><li><a href="#%E4%BD%BF%E7%94%A8%E5%85%B1%E4%BA%AB%E5%BA%93">使用共享库</a></li></ul></nav><p class="reading-scope"><strong>主题：</strong><a href="/categories/engineering/ci/">持续集成</a></p></aside>
+        <section class="reading-guide" data-reading-kind="reviewed" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">Jenkins 参数化构建和共享库如何配合？</h2><p class="takeaway">参数提供本次任务的可变输入，共享库保存多个流水线都要执行的逻辑，两者分开后便于统一维护。</p><p class="reading-scope">对照原文<a href="#%E5%8F%82%E6%95%B0%E5%8C%96%E6%B5%81%E6%B0%B4%E7%BA%BF">参数化流水线</a> <small>速读更新于 <time datetime="2026-12-12">2026-12-12</time></small></p></section>
         <div class="post-body" id="article-text"><span id="Jenkins-八"></span><h2 id="参数化流水线"><a class="headerlink" href="#参数化流水线" title="参数化流水线"></a>参数化流水线</h2><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="同一组阶段旁有两张可选输入卡，其中一张送入入口" decoding="async" height="591" loading="lazy" src="/images/article-figures/f02e8a93-pipeline-parameters-inputs.webp" width="1050"/><figcaption>参数让同一份流水线按本次输入处理，不必为每一组选择复制一整条流水线。</figcaption></figure><p id="passage-967abe22773c">Jenkins pipeline中定义参数使用<code>parameters</code>指令，只允许放在pipeline块下</p>
 <p id="passage-ec3a3df1256a">在<a href="http://127.0.0.1:8080/directive-generator/%E5%8F%AF%E4%BB%A5%E8%87%AA%E5%8A%A8%E7%94%9F%E6%88%90" rel="noopener" target="_blank">http://127.0.0.1:8080/directive-generator/可以自动生成</a></p>
 <p><img alt="生成" decoding="async" height="688" loading="lazy" src="/images/blog-media/1e5e24348249c7eeb9f5.webp" width="1080"/></p>

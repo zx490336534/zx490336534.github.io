@@ -4,31 +4,33 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Agent 任务跑到一半崩了，Temporal 怎么让它接着跑？ · 测试游记</title>
-  <meta name="description" content="用一次丢失回执的故障解释 Temporal 的事件重放、Activity 重试和业务幂等。">
-  <meta property="og:title" content="Agent 任务跑到一半崩了，Temporal 怎么让它接着跑？ · 测试游记">
-  <meta property="og:description" content="用一次丢失回执的故障解释 Temporal 的事件重放、Activity 重试和业务幂等。">
+  <title>Temporal 如何恢复中断的 Agent 任务并避免重复写入 · 测试游记</title>
+  <meta name="description" content="Temporal 能重放工作流，外部写入仍可能重复。用保存成功后回执丢失的本地实验，核对 Activity 重试次数、业务幂等和实际记录数。">
+  <meta property="og:title" content="Temporal 如何恢复中断的 Agent 任务并避免重复写入 · 测试游记">
+  <meta property="og:description" content="Temporal 能重放工作流，外部写入仍可能重复。用保存成功后回执丢失的本地实验，核对 Activity 重试次数、业务幂等和实际记录数。">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="测试游记">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:url" content="https://www.zhongxin.website/article/temporal-agent-recovery.html">
   <meta property="og:image" content="https://www.zhongxin.website/images/article-covers/temporal-agent-recovery.webp">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Agent 任务跑到一半崩了，Temporal 怎么让它接着跑？ · 测试游记">
-  <meta name="twitter:description" content="用一次丢失回执的故障解释 Temporal 的事件重放、Activity 重试和业务幂等。">
+  <meta name="twitter:title" content="Temporal 如何恢复中断的 Agent 任务并避免重复写入 · 测试游记">
+  <meta name="twitter:description" content="Temporal 能重放工作流，外部写入仍可能重复。用保存成功后回执丢失的本地实验，核对 Activity 重试次数、业务幂等和实际记录数。">
   <meta name="twitter:image" content="https://www.zhongxin.website/images/article-covers/temporal-agent-recovery.webp">
   <link rel="canonical" href="https://www.zhongxin.website/article/temporal-agent-recovery.html">
   <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
   <link rel="icon" href="/images/trail.svg" type="image/svg+xml">
   <script src="/js/appearance.js"></script>
-  <link rel="stylesheet" href="/css/blog.css?v=20261212">
+  <link rel="stylesheet" href="/css/blog.css?v=20261212-guides">
   <script src="/js/blog.js?v=20261212" defer></script>
   <script id="site-analytics" src="/js/site-analytics.js" data-website-id="1b24a540-f89e-43de-bf0f-d783133d4a28" defer></script>
 
 <meta name="robots" content="max-image-preview:large">
+<meta name="author" content="听白">
+<meta property="article:published_time" content="2026-11-25T14:52:11+08:00">
 <meta name="giscus:backlink" content="https://www.zhongxin.website/article/temporal-agent-recovery.html">
 <script src="/js/comments.js?v=4" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"Agent 任务跑到一半崩了，Temporal 怎么让它接着跑？","description":"用一次丢失回执的故障解释 Temporal 的事件重放、Activity 重试和业务幂等。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/temporal-agent-recovery.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/temporal-agent-recovery.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"datePublished":"2026-11-25T14:52:11+08:00","dateModified":"2026-11-25T14:52:11+08:00","image":"https://www.zhongxin.website/images/article-covers/temporal-agent-recovery.webp","articleSection":["AI 工程","Agent 与工作流","工作流与多 Agent"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"AI 工程","item":"https://www.zhongxin.website/categories/ai/"},{"@type":"ListItem","position":3,"name":"Agent 与工作流","item":"https://www.zhongxin.website/categories/ai/agents/"},{"@type":"ListItem","position":4,"name":"工作流与多 Agent","item":"https://www.zhongxin.website/categories/ai/agents/workflows/"},{"@type":"ListItem","position":5,"name":"Agent 任务跑到一半崩了，Temporal 怎么让它接着跑？","item":"https://www.zhongxin.website/article/temporal-agent-recovery.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"Agent 任务跑到一半崩了，Temporal 怎么让它接着跑？","description":"Temporal 能重放工作流，外部写入仍可能重复。用保存成功后回执丢失的本地实验，核对 Activity 重试次数、业务幂等和实际记录数。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/temporal-agent-recovery.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/temporal-agent-recovery.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"abstract":"分开验证流程能继续和下游写入幂等，不能从恢复成功推导出只写一次。","keywords":["Temporal","工作流","幂等"],"datePublished":"2026-11-25T14:52:11+08:00","dateModified":"2026-11-25T14:52:11+08:00","image":"https://www.zhongxin.website/images/article-covers/temporal-agent-recovery.webp","articleSection":["AI 工程","Agent 与工作流","工作流与多 Agent"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"AI 工程","item":"https://www.zhongxin.website/categories/ai/"},{"@type":"ListItem","position":3,"name":"Agent 与工作流","item":"https://www.zhongxin.website/categories/ai/agents/"},{"@type":"ListItem","position":4,"name":"工作流与多 Agent","item":"https://www.zhongxin.website/categories/ai/agents/workflows/"},{"@type":"ListItem","position":5,"name":"Agent 任务跑到一半崩了，Temporal 怎么让它接着跑？","item":"https://www.zhongxin.website/article/temporal-agent-recovery.html"}]}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>

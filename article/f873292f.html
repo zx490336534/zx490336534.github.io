@@ -4,31 +4,33 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Java 自动化测试 · 第 35 篇｜用 Appium 操作滑动与多点触摸 · 测试游记</title>
-  <meta name="description" content="Java自动化测试(App特殊元素定位 34)手势操作-滑动 滑动操作 = 点击屏幕某一点 + 移动 + 松开">
-  <meta property="og:title" content="Java 自动化测试 · 第 35 篇｜用 Appium 操作滑动与多点触摸 · 测试游记">
-  <meta property="og:description" content="Java自动化测试(App特殊元素定位 34)手势操作-滑动 滑动操作 = 点击屏幕某一点 + 移动 + 松开">
+  <title>用 Appium 操作滑动与多点触摸 · 测试游记</title>
+  <meta name="description" content="滑动手势为什么在不同设备上效果不同？起止位置、移动距离和持续时间共同影响结果。换设备时还要检查坐标与实际屏幕区域是否对应。">
+  <meta property="og:title" content="用 Appium 操作滑动与多点触摸 · 测试游记">
+  <meta property="og:description" content="滑动手势为什么在不同设备上效果不同？起止位置、移动距离和持续时间共同影响结果。换设备时还要检查坐标与实际屏幕区域是否对应。">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="测试游记">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:url" content="https://www.zhongxin.website/article/f873292f.html">
   <meta property="og:image" content="https://www.zhongxin.website/images/article-covers/f873292f.webp">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Java 自动化测试 · 第 35 篇｜用 Appium 操作滑动与多点触摸 · 测试游记">
-  <meta name="twitter:description" content="Java自动化测试(App特殊元素定位 34)手势操作-滑动 滑动操作 = 点击屏幕某一点 + 移动 + 松开">
+  <meta name="twitter:title" content="用 Appium 操作滑动与多点触摸 · 测试游记">
+  <meta name="twitter:description" content="滑动手势为什么在不同设备上效果不同？起止位置、移动距离和持续时间共同影响结果。换设备时还要检查坐标与实际屏幕区域是否对应。">
   <meta name="twitter:image" content="https://www.zhongxin.website/images/article-covers/f873292f.webp">
   <link rel="canonical" href="https://www.zhongxin.website/article/f873292f.html">
   <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
   <link rel="icon" href="/images/trail.svg" type="image/svg+xml">
   <script src="/js/appearance.js"></script>
-  <link rel="stylesheet" href="/css/blog.css?v=20261212">
+  <link rel="stylesheet" href="/css/blog.css?v=20261212-guides">
   <script src="/js/blog.js?v=20261212" defer></script>
   <script id="site-analytics" src="/js/site-analytics.js" data-website-id="1b24a540-f89e-43de-bf0f-d783133d4a28" defer></script>
 
 <meta name="robots" content="max-image-preview:large">
+<meta name="author" content="听白">
+<meta property="article:published_time" content="2020-10-13T21:28:31+08:00">
 <meta name="giscus:backlink" content="https://www.zhongxin.website/article/f873292f.html">
 <script src="/js/comments.js?v=4" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"Java 自动化测试 · 第 35 篇｜用 Appium 操作滑动与多点触摸","description":"Java自动化测试(App特殊元素定位 34)手势操作-滑动 滑动操作 = 点击屏幕某一点 + 移动 + 松开","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/f873292f.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/f873292f.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"datePublished":"2020-10-13T21:28:31+08:00","image":"https://www.zhongxin.website/images/article-covers/f873292f.webp","articleSection":["测试与质量","自动化测试","移动端与小程序"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"测试与质量","item":"https://www.zhongxin.website/categories/testing/"},{"@type":"ListItem","position":3,"name":"自动化测试","item":"https://www.zhongxin.website/categories/testing/automation/"},{"@type":"ListItem","position":4,"name":"移动端与小程序","item":"https://www.zhongxin.website/categories/testing/automation/mobile/"},{"@type":"ListItem","position":5,"name":"Java 自动化测试 · 第 35 篇｜用 Appium 操作滑动与多点触摸","item":"https://www.zhongxin.website/article/f873292f.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"用 Appium 操作滑动与多点触摸","description":"滑动手势为什么在不同设备上效果不同？起止位置、移动距离和持续时间共同影响结果。换设备时还要检查坐标与实际屏幕区域是否对应。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/f873292f.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/f873292f.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"abstract":"起止位置、移动距离和持续时间共同影响结果。换设备时还要检查坐标与实际屏幕区域是否对应。","keywords":["Java","Appium","元素定位","自动化测试"],"datePublished":"2020-10-13T21:28:31+08:00","dateModified":"2026-12-12","image":"https://www.zhongxin.website/images/article-covers/f873292f.webp","articleSection":["测试与质量","自动化测试","移动端与小程序"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"测试与质量","item":"https://www.zhongxin.website/categories/testing/"},{"@type":"ListItem","position":3,"name":"自动化测试","item":"https://www.zhongxin.website/categories/testing/automation/"},{"@type":"ListItem","position":4,"name":"移动端与小程序","item":"https://www.zhongxin.website/categories/testing/automation/mobile/"},{"@type":"ListItem","position":5,"name":"用 Appium 操作滑动与多点触摸","item":"https://www.zhongxin.website/article/f873292f.html"}]}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
@@ -52,7 +54,7 @@
     <header class="article-header">
       <figure class="article-cover"><img src="/images/article-covers/f873292f.webp" alt="" width="1440" height="668" srcset="/images/cover-variants/384/f873292f.webp 384w, /images/cover-variants/768/f873292f.webp 768w, /images/article-covers/f873292f.webp 1440w" sizes="(max-width: 760px) clamp(4.8rem, 24vw, 8rem), min(30vw, 22rem)" decoding="async"></figure>
       <div class="wrap article-heading">
-        <h1 class="post-title" data-topic-title="用 Appium 操作滑动与多点触摸">Java 自动化测试 · 第 35 篇｜用 Appium 操作滑动与多点触摸</h1>
+        <h1 class="post-title" data-topic-title="用 Appium 操作滑动与多点触摸">用 Appium 操作滑动与多点触摸</h1>
         <div class="entry-meta"><span class="post-author"><a href="/about/" rel="author">听白</a></span><time itemprop="datePublished" datetime="2020-10-13T21:28:31+08:00">2020-10-13</time>
           <span class="post-category" hidden><a href="/categories/Java%E8%87%AA%E5%8A%A8%E5%8C%96%E6%B5%8B%E8%AF%95/">Java自动化测试</a></span>
           <span class="read-time">约 3 分钟</span>
@@ -63,7 +65,7 @@
     <div class="wrap article-layout with-outline">
       <aside class="outline"><details open><summary><span class="outline-label">本文目录</span><span class="outline-rail-icon" aria-hidden="true"></span><span class="outline-rail-label">目录</span></summary><ol><li><a href="#%E6%89%8B%E5%8A%BF%E6%93%8D%E4%BD%9C-%E6%BB%91%E5%8A%A8">手势操作-滑动</a></li><li><a href="#%E6%BB%91%E5%8A%A8%E5%86%B3%E5%AE%9A%E5%9B%A0%E7%B4%A0%EF%BC%9A%E8%B7%9D%E7%A6%BB-%E6%97%B6%E9%97%B4">滑动决定因素：距离/时间</a></li><li><a href="#%E6%89%8B%E5%8A%BF%E6%93%8D%E4%BD%9C-%E5%A4%9A%E7%82%B9%E8%A7%A6%E6%91%B8">手势操作-多点触摸</a></li></ol></details></aside>
       <div class="article-main">
-        <aside class="reading-guide" data-reading-kind="sections" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">本文速读</h2><nav aria-label="可核对的原文段落"><ul><li><a href="#%E6%89%8B%E5%8A%BF%E6%93%8D%E4%BD%9C-%E6%BB%91%E5%8A%A8">手势操作-滑动</a></li><li><a href="#%E6%BB%91%E5%8A%A8%E5%86%B3%E5%AE%9A%E5%9B%A0%E7%B4%A0%EF%BC%9A%E8%B7%9D%E7%A6%BB-%E6%97%B6%E9%97%B4">滑动决定因素：距离/时间</a></li><li><a href="#%E6%89%8B%E5%8A%BF%E6%93%8D%E4%BD%9C-%E5%A4%9A%E7%82%B9%E8%A7%A6%E6%91%B8">手势操作-多点触摸</a></li></ul></nav><p class="reading-scope"><strong>主题：</strong><a href="/categories/testing/automation/mobile/">移动端与小程序</a></p></aside>
+        <section class="reading-guide" data-reading-kind="reviewed" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">滑动手势为什么在不同设备上效果不同？</h2><p class="takeaway">起止位置、移动距离和持续时间共同影响结果。换设备时还要检查坐标与实际屏幕区域是否对应。</p><p class="reading-scope">对照原文<a href="#%E6%BB%91%E5%8A%A8%E5%86%B3%E5%AE%9A%E5%9B%A0%E7%B4%A0%EF%BC%9A%E8%B7%9D%E7%A6%BB-%E6%97%B6%E9%97%B4">滑动决定因素：距离/时间</a> <small>速读更新于 <time datetime="2026-12-12">2026-12-12</time></small></p></section>
         <div class="post-body" id="article-text"><span id="Java自动化测试-App特殊元素定位-34"></span><h2 id="手势操作-滑动"><a class="headerlink" href="#手势操作-滑动" title="手势操作-滑动"></a>手势操作-滑动</h2><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="玻璃屏幕上一条青色轨迹从黄色接触点出发，指尖在空心终点上方抬起。" decoding="async" height="734" loading="lazy" src="/images/article-figures/f873292f-swipe-contact-motion-release.webp" width="1100"/><figcaption>一次滑动是一个连续手势：先在起点按下，再保持接触移动，最后在终点松开。只点一下起点和终点，不能代替滑动。</figcaption></figure><blockquote id="passage-454972f7c7f7">
 <p id="passage-1c83c654a3ac">滑动操作 = 点击屏幕某一点 + 移动 + 松开</p>
 </blockquote>

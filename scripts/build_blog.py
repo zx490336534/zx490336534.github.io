@@ -331,6 +331,7 @@ def update_resource_head_tags():
 
 def shell(title, path, content, description=DESCRIPTION, extra_head="", *, canonical_path=None, noindex=False, image=""):
     is_article = path.startswith("/article/")
+    style_version = "20261212-guides" if is_article else "20261212"
     title_tag = discovery.HOME_TITLE if path == "/" else f"{title} · {NAME}"
     nav = [
         ("首页", "/"), ("归档", "/archives/"), ("分类", "/categories/"),
@@ -380,7 +381,7 @@ def shell(title, path, content, description=DESCRIPTION, extra_head="", *, canon
   <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
   <link rel="icon" href="/images/trail.svg" type="image/svg+xml">
   <script src="/js/appearance.js"></script>
-  <link rel="stylesheet" href="/css/blog.css?v=20261212">
+  <link rel="stylesheet" href="/css/blog.css?v={style_version}">
   <script src="/js/blog.js?v=20261212" defer></script>
   {analytics_script()}
   {extra_head}
@@ -700,6 +701,75 @@ def article_video(post):
         </section>"""
 
 
+# Keep the published headline and historical links when clarifying older search titles.
+SEARCH_TITLES = {
+    "freehand-agent-harness": "Freehand 论文对照实验：精简 Agent Harness 对得分和成本的影响",
+    "skill-regression-testing": "Skill 回归测试：改完 SKILL.md 或更换模型后怎么验证",
+    "temporal-agent-recovery": "Temporal 如何恢复中断的 Agent 任务并避免重复写入",
+    "llm-judge-empty-output": "LLM 裁判评测：空输出如何抬高一致率，同题排序怎么验",
+    "traffic-replay-diff-report": "流量回放差异报告：用 Allure、Flask 和 SQLite 核对字段",
+    "wechat-285cca9b54720c": "如何记录测试提前发现的风险和实际贡献",
+    "wechat-d6c316f1669a4d": "Qwen3-Coder 安装、配置与 MCP 接入实践",
+    "wechat-d0e0128e614f40": "用 uv 和 Python REPL 验证 MCP 计算结果",
+    "wechat-a84143254a28b8": "uv 管理 Python 环境与项目依赖：从 pip 工作流入门",
+    "wechat-8ac957ab2e7916": "LangServe 入门：安装、创建应用与运行接口",
+    "wechat-aca1f8899f2c7a": "FastAPI 入门：请求参数、路由与返回数据",
+    "wechat-ddf5980c864e88": "DeepSeek Janus Pro 的图像理解与图像生成",
+    "wechat-55e872dc3f34ae": "用 Agent 组织 Python 代码生成与执行流程",
+    "wechat-0c5228473aad24": "CrewAI 多智能体协作：角色、任务与分工",
+    "wechat-4797282d80581d": "用 Python 制作 AI 资讯日报并自动推送",
+    "wechat-14810b41883ac9": "用 Ollama 在本地运行 DeepSeek-R1：模型选择与环境准备",
+    "wechat-adf302cb713be8": "browser-use 实践：观察 AI 如何操作浏览器",
+    "wechat-212caeb6a10ce2": "从一则高薪招聘谈测试工程师的职业转型",
+    "wechat-48ceabad0ac724": "测试岗位薪资怎么读：招聘背景与个人观察",
+    "wechat-dcecea936432d2": "用 Java 把 Confluence 页面和图片转换为 Markdown",
+    "wechat-9deb09367494c2": "FastGPT 二次开发：将代码审查接入应用库",
+    "wechat-c2d88a44f52130": "用 MutationObserver 验证页面提示的显示时长",
+    "wechat-1237d7e55a11d7": "Electron 自动化测试选型：四种框架的桌面应用实验",
+    "wechat-25e2a41533a6aa": "旧版 Chrome 播放 HEVC 视频只有声音的排查过程",
+    "wechat-3e149d6ca19aba": "用 Python 3 改造 Alfred Faker 中文测试数据工作流",
+    "wechat-28b85caf78264a": "Debookee 局域网调试旧文：设备范围与授权边界",
+    "wechat-788ac6924272e0": "Chrome 更新后如何匹配 ChromeDriver 版本",
+    "wechat-5e22737c73366b": "自动化测试为什么会拖累团队：脚本维护与失败排查成本",
+    "wechat-2bf112d121a436": "macOS Alfred 入门：自定义网页搜索与默认查找",
+    "wechat-33354eb4562507": "Android 截图为空与 FLAG_SECURE 的关系",
+    "wechat-bd925d2b69be2d": "iOS 时间格式解析异常：模拟器复现与格式转换",
+    "wechat-16421ce31797cd": "用 Python ORM 映射已有数据库表",
+    "wechat-5aee92bf5095d0": "XMind2TestCase：把脑图转换为可管理的测试用例",
+    "wechat-b1bcc0bd35b2e8": "用 Git 同步桌面和 iOS 端的 Obsidian 笔记",
+    "wechat-34343e464a4913": "Python 排序算法：选择、冒泡、插入与快速排序",
+    "wechat-a538bc6a4a9799": "Python 查找算法笔记：顺序查找与查找条件",
+    "wechat-379ef5c1805ec9": "Selenium 页面对象设计：用 YAML 管理元素定位",
+    "wechat-31ba26f18379f7": "Java 基础笔记：变量、运算符和常用语法",
+    "f4dd79f5": "pytest 与 Allure 实践：叠加装饰器简化报告配置",
+    "fea5375c": "在 macOS 上安装和启动 Tomcat",
+    "edff8f63": "Excel 多工作表合并：为数据透视整理源数据",
+    "bc052415": "Windows 自动化：识别控件类型、文本和子元素",
+    "wechat-e0ab4d3f54e678": "Django REST framework 学习思维导图",
+    "wechat-415eec7fd14f87": "PyCon China 2019 杭州站会议笔记",
+    "wechat-282f12278e5def": "REST API 设计思维导图",
+    "wechat-fd61a26139b851": "c2py 试用：在 Python 中调用 C++ 库",
+    "wechat-9ef35f4a981b24": "Django 基础知识图解与学习笔记",
+    "wechat-f91068c37e08c7": "用 Python 装饰器自动保存页面异常截图",
+    "wechat-c3f9108fe68cbb": "PyCon China 2019 上海站会议笔记",
+    "wechat-71a289bcb49dd8": "Python 高阶编程学习思维导图",
+    "wechat-e07aac85b1f0dd": "用 Pipenv 创建和激活 Python 虚拟环境",
+    "8a8ca739": "测试开发常用 Chrome 插件：元素定位、JSON 与代码浏览",
+    "wechat-b827a65e9ce216": "iOS 开发第一天：Xcode 工程与控件布局",
+    "b88e3cf": "2019 年自动化测试实践回顾：适用场景与收益",
+    "wechat-232b7942508df0": "微信漫画小程序：接口数据与页面图片展示",
+    "wechat-89772e050c48c4": "Sweetest 自动化测试框架源码阅读：初始化与用例执行",
+    "61ec1818": "早期抖音回复数据的页面结构与使用边界",
+    "wechat-d84cc2817f5da3": "Python 装饰器笔记：包装函数和公共逻辑",
+    "wechat-adf68034b20a43": "Python 与早期微博登录流程的学习记录",
+    "wechat-5e848e31670dac": "SQLAlchemy 入门：理解 ORM 与数据表映射",
+    "wechat-29907cd688a63e": "用 Python 和 pymediainfo 读取音频元数据",
+    "b44aa9e7": "Python 文本处理：转换 HTTP 响应头字段",
+    "44218b5c": "早期淘宝商品页面的数据结构学习笔记",
+    "782d6fd3": "Python 数据整理练习：斗鱼频道页面样例",
+}
+
+
 def article(post, older, newer, series_position=None, follow_up=None):
     toc = "".join(f'<li><a href="#{quote(anchor, safe="")}">{html(label)}</a></li>' for anchor, label in post.toc)
     outline = (
@@ -779,7 +849,7 @@ def article(post, older, newer, series_position=None, follow_up=None):
     <header class="article-header">
       {cover_image}
       <div class="wrap article-heading">
-        <h1 class="post-title"{topic_title}>{headline(post.display_title)}</h1>
+        <h1 class="post-title"{topic_title}>{headline(post.title)}</h1>
         <div class="entry-meta"><span class="post-author">{author}</span><time itemprop="datePublished" datetime="{html(post.published)}">{html(post.day)}</time>
           <span class="post-category" hidden>{original_categories}</span>
           <span class="read-time">{reading_time(post)}</span>
@@ -802,11 +872,13 @@ def article(post, older, newer, series_position=None, follow_up=None):
     </div>
   </article>'''
     head = (
-        f'{cover_meta}\n<meta name="giscus:backlink" content="{html(SITE + post.path)}">\n'
+        f'{cover_meta}\n<meta name="author" content="{html(post.author)}">\n'
+        f'<meta property="article:published_time" content="{html(post.published)}">\n'
+        f'<meta name="giscus:backlink" content="{html(SITE + post.path)}">\n'
         '<script src="/js/comments.js?v=4" defer></script>\n'
         + discovery.article_metadata(post, SITE)
     )
-    return shell(post.display_title, post.path, content, post.description, head, image=post.display_cover)
+    return shell(SEARCH_TITLES.get(stem, post.title), post.path, content, post.description, head, image=post.display_cover)
 
 
 def listing(title, path, posts, pagination="", intro="", *, canonical_path=None, noindex=False):

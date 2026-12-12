@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Python 测试开发进阶 · 第 42 篇｜用 awk 分析测试日志并统计用例结果 · 测试游记</title>
+  <title>用 awk 分析测试日志并统计用例结果 · 测试游记</title>
   <meta name="description" content="用 awk 按测试人员统计日志中的用例通过数和失败数，再按 ERROR 和 CRITICAL 等级汇总。通过 BEGIN、条件规则和 END 生成表格报告。">
-  <meta property="og:title" content="Python 测试开发进阶 · 第 42 篇｜用 awk 分析测试日志并统计用例结果 · 测试游记">
+  <meta property="og:title" content="用 awk 分析测试日志并统计用例结果 · 测试游记">
   <meta property="og:description" content="用 awk 按测试人员统计日志中的用例通过数和失败数，再按 ERROR 和 CRITICAL 等级汇总。通过 BEGIN、条件规则和 END 生成表格报告。">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="测试游记">
@@ -14,21 +14,23 @@
   <meta property="og:url" content="https://www.zhongxin.website/article/16c0776c.html">
   <meta property="og:image" content="https://www.zhongxin.website/images/article-covers/16c0776c.webp">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Python 测试开发进阶 · 第 42 篇｜用 awk 分析测试日志并统计用例结果 · 测试游记">
+  <meta name="twitter:title" content="用 awk 分析测试日志并统计用例结果 · 测试游记">
   <meta name="twitter:description" content="用 awk 按测试人员统计日志中的用例通过数和失败数，再按 ERROR 和 CRITICAL 等级汇总。通过 BEGIN、条件规则和 END 生成表格报告。">
   <meta name="twitter:image" content="https://www.zhongxin.website/images/article-covers/16c0776c.webp">
   <link rel="canonical" href="https://www.zhongxin.website/article/16c0776c.html">
   <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
   <link rel="icon" href="/images/trail.svg" type="image/svg+xml">
   <script src="/js/appearance.js"></script>
-  <link rel="stylesheet" href="/css/blog.css?v=20261212">
+  <link rel="stylesheet" href="/css/blog.css?v=20261212-guides">
   <script src="/js/blog.js?v=20261212" defer></script>
   <script id="site-analytics" src="/js/site-analytics.js" data-website-id="1b24a540-f89e-43de-bf0f-d783133d4a28" defer></script>
 
 <meta name="robots" content="max-image-preview:large">
+<meta name="author" content="听白">
+<meta property="article:published_time" content="2019-12-01T17:51:39+08:00">
 <meta name="giscus:backlink" content="https://www.zhongxin.website/article/16c0776c.html">
 <script src="/js/comments.js?v=4" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"Python 测试开发进阶 · 第 42 篇｜用 awk 分析测试日志并统计用例结果","description":"用 awk 按测试人员统计日志中的用例通过数和失败数，再按 ERROR 和 CRITICAL 等级汇总。通过 BEGIN、条件规则和 END 生成表格报告。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/16c0776c.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/16c0776c.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"datePublished":"2019-12-01T17:51:39+08:00","image":"https://www.zhongxin.website/images/article-covers/16c0776c.webp","articleSection":["工程工具","系统与调试工具"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"工程工具","item":"https://www.zhongxin.website/categories/engineering/"},{"@type":"ListItem","position":3,"name":"系统与调试工具","item":"https://www.zhongxin.website/categories/engineering/systems/"},{"@type":"ListItem","position":4,"name":"Python 测试开发进阶 · 第 42 篇｜用 awk 分析测试日志并统计用例结果","item":"https://www.zhongxin.website/article/16c0776c.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"用 awk 分析测试日志并统计用例结果","description":"用 awk 按测试人员统计日志中的用例通过数和失败数，再按 ERROR 和 CRITICAL 等级汇总。通过 BEGIN、条件规则和 END 生成表格报告。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/16c0776c.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/16c0776c.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"abstract":"逐行提取人员与状态字段，以人员为键分别累加通过和失败次数，在输入结束后汇总输出。","keywords":["awk","Shell","文本处理"],"datePublished":"2019-12-01T17:51:39+08:00","dateModified":"2026-12-12","image":"https://www.zhongxin.website/images/article-covers/16c0776c.webp","articleSection":["工程工具","系统与调试工具"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"工程工具","item":"https://www.zhongxin.website/categories/engineering/"},{"@type":"ListItem","position":3,"name":"系统与调试工具","item":"https://www.zhongxin.website/categories/engineering/systems/"},{"@type":"ListItem","position":4,"name":"用 awk 分析测试日志并统计用例结果","item":"https://www.zhongxin.website/article/16c0776c.html"}]}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
@@ -52,7 +54,7 @@
     <header class="article-header">
       <figure class="article-cover"><img src="/images/article-covers/16c0776c.webp" alt="" width="1440" height="668" srcset="/images/cover-variants/384/16c0776c.webp 384w, /images/cover-variants/768/16c0776c.webp 768w, /images/article-covers/16c0776c.webp 1440w" sizes="(max-width: 760px) clamp(4.8rem, 24vw, 8rem), min(30vw, 22rem)" decoding="async"></figure>
       <div class="wrap article-heading">
-        <h1 class="post-title" data-topic-title="用 awk 分析测试日志并统计用例结果">Python 测试开发进阶 · 第 42 篇｜用 awk 分析测试日志并统计用例结果</h1>
+        <h1 class="post-title" data-topic-title="用 awk 分析测试日志并统计用例结果">用 awk 分析测试日志并统计用例结果</h1>
         <div class="entry-meta"><span class="post-author"><a href="/about/" rel="author">听白</a></span><time itemprop="datePublished" datetime="2019-12-01T17:51:39+08:00">2019-12-01</time>
           <span class="post-category" hidden><a href="/categories/Python%E6%B5%8B%E8%AF%95%E5%BC%80%E5%8F%91%E8%BF%9B%E9%98%B6/">Python测试开发进阶</a></span>
           <span class="read-time">约 3 分钟</span>
@@ -63,7 +65,7 @@
     <div class="wrap article-layout with-outline">
       <aside class="outline"><details open><summary><span class="outline-label">本文目录</span><span class="outline-rail-icon" aria-hidden="true"></span><span class="outline-rail-label">目录</span></summary><ol><li><a href="#awk">awk</a></li><li><a href="#%E5%86%85%E7%BD%AE%E5%8F%98%E9%87%8F">内置变量</a></li><li><a href="#printf%E6%A0%BC%E5%BC%8F%E7%AC%A6">printf格式符</a></li><li><a href="#%E4%BD%BF%E7%94%A8%E6%96%87%E4%BB%B6">使用文件</a></li><li><a href="#%E6%97%A5%E5%BF%97%E5%88%86%E6%9E%90">日志分析</a></li><li><a href="#%E8%8E%B7%E5%8F%96%E6%AF%8F%E4%B8%AA%E6%B5%8B%E8%AF%95%E4%BA%BA%E5%91%98%E6%89%A7%E8%A1%8C%E7%9A%84%E7%94%A8%E4%BE%8B%E6%95%B0">获取每个测试人员执行的用例数</a></li><li><a href="#%E7%BB%9F%E8%AE%A1%E6%AF%8F%E4%BD%8D%E6%B5%8B%E8%AF%95%E4%BA%BA%E5%91%98%E6%89%A7%E8%A1%8C%E7%94%A8%E4%BE%8B%E6%88%90%E5%8A%9F%E5%92%8C%E5%A4%B1%E8%B4%A5%E7%9A%84%E6%80%BB%E6%95%B0">统计每位测试人员执行用例成功和失败的总数</a></li><li><a href="#%E5%90%8C%E6%97%B6%E5%88%86%E5%88%AB%E7%BB%9F%E8%AE%A1%E6%AF%8F%E4%BD%8D%E6%B5%8B%E8%AF%95%E4%BA%BA%E5%91%98%E6%89%A7%E8%A1%8C%E7%94%A8%E4%BE%8BCRITICAL%E3%80%81ERROR%E6%97%A5%E5%BF%97%E7%AD%89%E7%BA%A7%E6%95%B0%E4%BB%A5%E5%8F%8A%E6%89%80%E6%9C%89%E6%B5%8B%E8%AF%95%E4%BA%BA%E5%91%98%E6%AF%8F%E9%A1%B9%E6%80%BB%E6%95%B0">同时分别统计每位测试人员执行用例CRITICAL、ERROR日志等级数以及所有测试人员每项总数</a></li><li><a href="#%E4%BD%BF%E7%94%A8shell%E8%84%9A%E6%9C%AC%E6%9D%A5%E5%AE%9E%E7%8E%B0%EF%BC%8C%E5%B9%B6%E6%98%BE%E7%A4%BA%E8%8F%9C%E5%8D%95%EF%BC%8C%E9%80%89%E6%8B%A9%E4%B8%8D%E5%90%8C%E7%9A%84%E9%80%89%E9%A1%B9%E5%88%99%E6%89%93%E5%8D%B0%E4%B8%8D%E5%90%8C%E7%9A%84%E5%86%85%E5%AE%B9">使用shell脚本来实现，并显示菜单，选择不同的选项则打印不同的内容</a></li></ol></details></aside>
       <div class="article-main">
-        <aside class="reading-guide" data-reading-kind="sections" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">本文速读</h2><nav aria-label="可核对的原文段落"><ul><li><a href="#%E8%8E%B7%E5%8F%96%E6%AF%8F%E4%B8%AA%E6%B5%8B%E8%AF%95%E4%BA%BA%E5%91%98%E6%89%A7%E8%A1%8C%E7%9A%84%E7%94%A8%E4%BE%8B%E6%95%B0">获取每个测试人员执行的用例数</a></li><li><a href="#%E7%BB%9F%E8%AE%A1%E6%AF%8F%E4%BD%8D%E6%B5%8B%E8%AF%95%E4%BA%BA%E5%91%98%E6%89%A7%E8%A1%8C%E7%94%A8%E4%BE%8B%E6%88%90%E5%8A%9F%E5%92%8C%E5%A4%B1%E8%B4%A5%E7%9A%84%E6%80%BB%E6%95%B0">统计每位测试人员执行用例成功和失败的总数</a></li><li><a href="#%E5%90%8C%E6%97%B6%E5%88%86%E5%88%AB%E7%BB%9F%E8%AE%A1%E6%AF%8F%E4%BD%8D%E6%B5%8B%E8%AF%95%E4%BA%BA%E5%91%98%E6%89%A7%E8%A1%8C%E7%94%A8%E4%BE%8BCRITICAL%E3%80%81ERROR%E6%97%A5%E5%BF%97%E7%AD%89%E7%BA%A7%E6%95%B0%E4%BB%A5%E5%8F%8A%E6%89%80%E6%9C%89%E6%B5%8B%E8%AF%95%E4%BA%BA%E5%91%98%E6%AF%8F%E9%A1%B9%E6%80%BB%E6%95%B0">同时分别统计每位测试人员执行用例CRITICAL、ERROR日志等级数以及所有测试人员每项总数</a></li></ul></nav><p class="reading-scope"><strong>主题：</strong><a href="/categories/engineering/systems/">系统与调试工具</a></p></aside>
+        <section class="reading-guide" data-reading-kind="reviewed" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">awk 怎样按人员统计测试结果？</h2><p class="takeaway">逐行提取人员与状态字段，以人员为键分别累加通过和失败次数，在输入结束后汇总输出。</p><p class="reading-scope">对照原文<a href="#%E5%90%8C%E6%97%B6%E5%88%86%E5%88%AB%E7%BB%9F%E8%AE%A1%E6%AF%8F%E4%BD%8D%E6%B5%8B%E8%AF%95%E4%BA%BA%E5%91%98%E6%89%A7%E8%A1%8C%E7%94%A8%E4%BE%8BCRITICAL%E3%80%81ERROR%E6%97%A5%E5%BF%97%E7%AD%89%E7%BA%A7%E6%95%B0%E4%BB%A5%E5%8F%8A%E6%89%80%E6%9C%89%E6%B5%8B%E8%AF%95%E4%BA%BA%E5%91%98%E6%AF%8F%E9%A1%B9%E6%80%BB%E6%95%B0">同时分别统计每位测试人员执行用例CRITICAL、ERROR日志等级数以及所有测试人员每项总数</a> <small>速读更新于 <time datetime="2026-12-12">2026-12-12</time></small></p></section>
         <div class="post-body" id="article-text"><span id="测试开发进阶-四十二"></span><h2 id="awk"><a class="headerlink" href="#awk" title="awk"></a>awk</h2><blockquote id="passage-95b93c3a09ae">
 <p id="passage-c2abf76d4381">文本处理工具，处理数据并生成结果报告</p>
 </blockquote>

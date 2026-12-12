@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Jenkins 流水线 · 第 04 篇｜在 Jenkinsfile 中操作文件、命令和构建产物 · 测试游记</title>
+  <title>在 Jenkinsfile 中操作文件、命令和构建产物 · 测试游记</title>
   <meta name="description" content="Jenkinsfile 里如何组织工作目录和构建产物？按文件操作、命令执行和制品处理整理常用步骤。">
-  <meta property="og:title" content="Jenkins 流水线 · 第 04 篇｜在 Jenkinsfile 中操作文件、命令和构建产物 · 测试游记">
+  <meta property="og:title" content="在 Jenkinsfile 中操作文件、命令和构建产物 · 测试游记">
   <meta property="og:description" content="Jenkinsfile 里如何组织工作目录和构建产物？按文件操作、命令执行和制品处理整理常用步骤。">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="测试游记">
@@ -14,21 +14,23 @@
   <meta property="og:url" content="https://www.zhongxin.website/article/39d0321a.html">
   <meta property="og:image" content="https://www.zhongxin.website/images/article-covers/39d0321a.webp">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Jenkins 流水线 · 第 04 篇｜在 Jenkinsfile 中操作文件、命令和构建产物 · 测试游记">
+  <meta name="twitter:title" content="在 Jenkinsfile 中操作文件、命令和构建产物 · 测试游记">
   <meta name="twitter:description" content="Jenkinsfile 里如何组织工作目录和构建产物？按文件操作、命令执行和制品处理整理常用步骤。">
   <meta name="twitter:image" content="https://www.zhongxin.website/images/article-covers/39d0321a.webp">
   <link rel="canonical" href="https://www.zhongxin.website/article/39d0321a.html">
   <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
   <link rel="icon" href="/images/trail.svg" type="image/svg+xml">
   <script src="/js/appearance.js"></script>
-  <link rel="stylesheet" href="/css/blog.css?v=20261212">
+  <link rel="stylesheet" href="/css/blog.css?v=20261212-guides">
   <script src="/js/blog.js?v=20261212" defer></script>
   <script id="site-analytics" src="/js/site-analytics.js" data-website-id="1b24a540-f89e-43de-bf0f-d783133d4a28" defer></script>
 
 <meta name="robots" content="max-image-preview:large">
+<meta name="author" content="听白">
+<meta property="article:published_time" content="2019-07-12T21:23:00+08:00">
 <meta name="giscus:backlink" content="https://www.zhongxin.website/article/39d0321a.html">
 <script src="/js/comments.js?v=4" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"Jenkins 流水线 · 第 04 篇｜在 Jenkinsfile 中操作文件、命令和构建产物","description":"Jenkinsfile 里如何组织工作目录和构建产物？按文件操作、命令执行和制品处理整理常用步骤。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/39d0321a.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/39d0321a.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"datePublished":"2019-07-12T21:23:00+08:00","image":"https://www.zhongxin.website/images/article-covers/39d0321a.webp","articleSection":["工程工具","持续集成"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"工程工具","item":"https://www.zhongxin.website/categories/engineering/"},{"@type":"ListItem","position":3,"name":"持续集成","item":"https://www.zhongxin.website/categories/engineering/ci/"},{"@type":"ListItem","position":4,"name":"Jenkins 流水线 · 第 04 篇｜在 Jenkinsfile 中操作文件、命令和构建产物","item":"https://www.zhongxin.website/article/39d0321a.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"在 Jenkinsfile 中操作文件、命令和构建产物","description":"Jenkinsfile 里如何组织工作目录和构建产物？按文件操作、命令执行和制品处理整理常用步骤。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/39d0321a.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/39d0321a.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"abstract":"工作区供当前步骤读写，归档产物用于构建结束后回查。需要保留的文件要明确指定归档位置。","keywords":["Jenkins","CI"],"datePublished":"2019-07-12T21:23:00+08:00","dateModified":"2026-12-12","image":"https://www.zhongxin.website/images/article-covers/39d0321a.webp","articleSection":["工程工具","持续集成"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"工程工具","item":"https://www.zhongxin.website/categories/engineering/"},{"@type":"ListItem","position":3,"name":"持续集成","item":"https://www.zhongxin.website/categories/engineering/ci/"},{"@type":"ListItem","position":4,"name":"在 Jenkinsfile 中操作文件、命令和构建产物","item":"https://www.zhongxin.website/article/39d0321a.html"}]}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
@@ -52,7 +54,7 @@
     <header class="article-header">
       <figure class="article-cover"><img src="/images/article-covers/39d0321a.webp" alt="" width="1440" height="668" srcset="/images/cover-variants/384/39d0321a.webp 384w, /images/cover-variants/768/39d0321a.webp 768w, /images/article-covers/39d0321a.webp 1440w" sizes="(max-width: 760px) clamp(4.8rem, 24vw, 8rem), min(30vw, 22rem)" decoding="async"></figure>
       <div class="wrap article-heading">
-        <h1 class="post-title" data-topic-title="在 Jenkinsfile 中操作文件、命令和构建产物">Jenkins 流水线 · 第 04 篇｜在 Jenkinsfile 中操作文件、命令和构建产物</h1>
+        <h1 class="post-title" data-topic-title="在 Jenkinsfile 中操作文件、命令和构建产物">在 Jenkinsfile 中操作文件、命令和构建产物</h1>
         <div class="entry-meta"><span class="post-author"><a href="/about/" rel="author">听白</a></span><time itemprop="datePublished" datetime="2019-07-12T21:23:00+08:00">2019-07-12</time>
           <span class="post-category" hidden><a href="/categories/Jenkins/">Jenkins</a></span>
           <span class="read-time">约 4 分钟</span>
@@ -63,7 +65,7 @@
     <div class="wrap article-layout with-outline">
       <aside class="outline"><details open><summary><span class="outline-label">本文目录</span><span class="outline-rail-icon" aria-hidden="true"></span><span class="outline-rail-label">目录</span></summary><ol><li><a href="#%E6%96%87%E4%BB%B6%E7%9B%AE%E5%BD%95%E7%9B%B8%E5%85%B3%E6%93%8D%E4%BD%9C">文件目录相关操作</a></li><li><a href="#%E5%88%B6%E5%93%81%E7%9B%B8%E5%85%B3%E6%AD%A5%E9%AA%A4">制品相关步骤</a></li><li><a href="#%E5%91%BD%E4%BB%A4%E7%9B%B8%E5%85%B3">命令相关</a></li><li><a href="#%E5%85%B6%E4%BB%96%E6%AD%A5%E9%AA%A4">其他步骤</a></li><li><a href="#%E7%BC%96%E5%86%99Jenkinsfile">编写Jenkinsfile</a></li></ol></details></aside>
       <div class="article-main">
-        <aside class="reading-guide" data-reading-kind="sections" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">本文速读</h2><nav aria-label="可核对的原文段落"><ul><li><a href="#%E6%96%87%E4%BB%B6%E7%9B%AE%E5%BD%95%E7%9B%B8%E5%85%B3%E6%93%8D%E4%BD%9C">文件目录相关操作</a></li><li><a href="#%E5%88%B6%E5%93%81%E7%9B%B8%E5%85%B3%E6%AD%A5%E9%AA%A4">制品相关步骤</a></li><li><a href="#%E5%91%BD%E4%BB%A4%E7%9B%B8%E5%85%B3">命令相关</a></li></ul></nav><p class="reading-scope"><strong>主题：</strong><a href="/categories/engineering/ci/">持续集成</a></p></aside>
+        <section class="reading-guide" data-reading-kind="reviewed" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">Jenkins 工作区文件和构建产物有什么区别？</h2><p class="takeaway">工作区供当前步骤读写，归档产物用于构建结束后回查。需要保留的文件要明确指定归档位置。</p><p class="reading-scope">对照原文<a href="#%E5%88%B6%E5%93%81%E7%9B%B8%E5%85%B3%E6%AD%A5%E9%AA%A4">制品相关步骤</a> <small>速读更新于 <time datetime="2026-12-12">2026-12-12</time></small></p></section>
         <div class="post-body" id="article-text"><span id="Jenkins-四"></span><h2 id="文件目录相关操作"><a class="headerlink" href="#文件目录相关操作" title="文件目录相关操作"></a>文件目录相关操作</h2><ul>
 <li id="passage-74ff0421ca45"><p id="passage-e5c3d342bb29">deleteDir：删除当前目录</p>
 </li>

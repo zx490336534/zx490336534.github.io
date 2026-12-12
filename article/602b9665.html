@@ -4,31 +4,33 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>性能测试入门与实践 · 第 08 篇｜用 JMeter JSON 提取器关联响应数据 · 测试游记</title>
-  <meta name="description" content="8-Json提取器属性函数属性以.properties结尾的文件，都是属性配置文件">
-  <meta property="og:title" content="性能测试入门与实践 · 第 08 篇｜用 JMeter JSON 提取器关联响应数据 · 测试游记">
-  <meta property="og:description" content="8-Json提取器属性函数属性以.properties结尾的文件，都是属性配置文件">
+  <title>用 JMeter JSON 提取器关联响应数据 · 测试游记</title>
+  <meta name="description" content="接口间如何传递 JSON 响应里的值？在产生数据的请求后提取目标字段，保存为变量，再让下一次请求引用。匹配多项时还要核对数量和顺序。">
+  <meta property="og:title" content="用 JMeter JSON 提取器关联响应数据 · 测试游记">
+  <meta property="og:description" content="接口间如何传递 JSON 响应里的值？在产生数据的请求后提取目标字段，保存为变量，再让下一次请求引用。匹配多项时还要核对数量和顺序。">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="测试游记">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:url" content="https://www.zhongxin.website/article/602b9665.html">
   <meta property="og:image" content="https://www.zhongxin.website/images/article-covers/602b9665.webp">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="性能测试入门与实践 · 第 08 篇｜用 JMeter JSON 提取器关联响应数据 · 测试游记">
-  <meta name="twitter:description" content="8-Json提取器属性函数属性以.properties结尾的文件，都是属性配置文件">
+  <meta name="twitter:title" content="用 JMeter JSON 提取器关联响应数据 · 测试游记">
+  <meta name="twitter:description" content="接口间如何传递 JSON 响应里的值？在产生数据的请求后提取目标字段，保存为变量，再让下一次请求引用。匹配多项时还要核对数量和顺序。">
   <meta name="twitter:image" content="https://www.zhongxin.website/images/article-covers/602b9665.webp">
   <link rel="canonical" href="https://www.zhongxin.website/article/602b9665.html">
   <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
   <link rel="icon" href="/images/trail.svg" type="image/svg+xml">
   <script src="/js/appearance.js"></script>
-  <link rel="stylesheet" href="/css/blog.css?v=20261212">
+  <link rel="stylesheet" href="/css/blog.css?v=20261212-guides">
   <script src="/js/blog.js?v=20261212" defer></script>
   <script id="site-analytics" src="/js/site-analytics.js" data-website-id="1b24a540-f89e-43de-bf0f-d783133d4a28" defer></script>
 
 <meta name="robots" content="max-image-preview:large">
+<meta name="author" content="听白">
+<meta property="article:published_time" content="2021-04-16T06:39:00+08:00">
 <meta name="giscus:backlink" content="https://www.zhongxin.website/article/602b9665.html">
 <script src="/js/comments.js?v=4" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"性能测试入门与实践 · 第 08 篇｜用 JMeter JSON 提取器关联响应数据","description":"8-Json提取器属性函数属性以.properties结尾的文件，都是属性配置文件","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/602b9665.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/602b9665.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"datePublished":"2021-04-16T06:39:00+08:00","image":"https://www.zhongxin.website/images/article-covers/602b9665.webp","articleSection":["测试与质量","性能与监控","性能测试与压测"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"测试与质量","item":"https://www.zhongxin.website/categories/testing/"},{"@type":"ListItem","position":3,"name":"性能与监控","item":"https://www.zhongxin.website/categories/testing/performance/"},{"@type":"ListItem","position":4,"name":"性能测试与压测","item":"https://www.zhongxin.website/categories/testing/performance/load/"},{"@type":"ListItem","position":5,"name":"性能测试入门与实践 · 第 08 篇｜用 JMeter JSON 提取器关联响应数据","item":"https://www.zhongxin.website/article/602b9665.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"用 JMeter JSON 提取器关联响应数据","description":"接口间如何传递 JSON 响应里的值？在产生数据的请求后提取目标字段，保存为变量，再让下一次请求引用。匹配多项时还要核对数量和顺序。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/602b9665.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/602b9665.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"abstract":"在产生数据的请求后提取目标字段，保存为变量，再让下一次请求引用。匹配多项时还要核对数量和顺序。","keywords":["JMeter","性能测试","JSON"],"datePublished":"2021-04-16T06:39:00+08:00","dateModified":"2026-12-12","image":"https://www.zhongxin.website/images/article-covers/602b9665.webp","articleSection":["测试与质量","性能与监控","性能测试与压测"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"测试与质量","item":"https://www.zhongxin.website/categories/testing/"},{"@type":"ListItem","position":3,"name":"性能与监控","item":"https://www.zhongxin.website/categories/testing/performance/"},{"@type":"ListItem","position":4,"name":"性能测试与压测","item":"https://www.zhongxin.website/categories/testing/performance/load/"},{"@type":"ListItem","position":5,"name":"用 JMeter JSON 提取器关联响应数据","item":"https://www.zhongxin.website/article/602b9665.html"}]}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
@@ -52,7 +54,7 @@
     <header class="article-header">
       <figure class="article-cover"><img src="/images/article-covers/602b9665.webp" alt="" width="1440" height="668" srcset="/images/cover-variants/384/602b9665.webp 384w, /images/cover-variants/768/602b9665.webp 768w, /images/article-covers/602b9665.webp 1440w" sizes="(max-width: 760px) clamp(4.8rem, 24vw, 8rem), min(30vw, 22rem)" decoding="async"></figure>
       <div class="wrap article-heading">
-        <h1 class="post-title" data-topic-title="用 JMeter JSON 提取器关联响应数据">性能测试入门与实践 · 第 08 篇｜用 JMeter JSON 提取器关联响应数据</h1>
+        <h1 class="post-title" data-topic-title="用 JMeter JSON 提取器关联响应数据">用 JMeter JSON 提取器关联响应数据</h1>
         <div class="entry-meta"><span class="post-author"><a href="/about/" rel="author">听白</a></span><time itemprop="datePublished" datetime="2021-04-16T06:39:00+08:00">2021-04-16</time>
           <span class="post-category" hidden><a href="/categories/%E6%80%A7%E8%83%BD%E6%B5%8B%E8%AF%95/">性能测试</a></span>
           <span class="read-time">约 1 分钟</span>
@@ -63,7 +65,7 @@
     <div class="wrap article-layout with-outline">
       <aside class="outline"><details open><summary><span class="outline-label">本文目录</span><span class="outline-rail-icon" aria-hidden="true"></span><span class="outline-rail-label">目录</span></summary><ol><li><a href="#%E5%B1%9E%E6%80%A7%E5%87%BD%E6%95%B0">属性函数</a></li><li><a href="#%E5%B1%9E%E6%80%A7">属性</a></li><li><a href="#%E5%8F%98%E9%87%8F%E4%B8%8E%E5%B1%9E%E6%80%A7">变量与属性</a></li><li><a href="#%E8%8E%B7%E5%8F%96%E5%B1%9E%E6%80%A7">获取属性</a></li><li><a href="#%E8%AE%BE%E7%BD%AE%E5%B1%9E%E6%80%A7">设置属性</a></li><li><a href="#%E4%BD%BF%E7%94%A8%E5%9C%BA%E6%99%AF">使用场景</a></li><li><a href="#%E6%8B%BC%E6%8E%A5%E5%87%BD%E6%95%B0">拼接函数</a></li><li><a href="#%E4%BD%BF%E7%94%A8%E5%9C%BA%E6%99%AF-1">使用场景</a></li><li><a href="#Json%E6%8F%90%E5%8F%96%E5%99%A8">Json提取器</a></li><li><a href="#%E6%8F%90%E5%8F%96%E5%A4%9A%E4%B8%AA%E5%80%BC">提取多个值</a></li></ol></details></aside>
       <div class="article-main">
-        <aside class="reading-guide" data-reading-kind="sections" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">本文速读</h2><nav aria-label="可核对的原文段落"><ul><li><a href="#%E5%B1%9E%E6%80%A7%E5%87%BD%E6%95%B0">属性函数</a></li><li><a href="#%E6%8B%BC%E6%8E%A5%E5%87%BD%E6%95%B0">拼接函数</a></li><li><a href="#Json%E6%8F%90%E5%8F%96%E5%99%A8">Json提取器</a></li></ul></nav><p class="reading-scope"><strong>主题：</strong><a href="/categories/testing/performance/load/">性能测试与压测</a></p></aside>
+        <section class="reading-guide" data-reading-kind="reviewed" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">接口间如何传递 JSON 响应里的值？</h2><p class="takeaway">在产生数据的请求后提取目标字段，保存为变量，再让下一次请求引用。匹配多项时还要核对数量和顺序。</p><p class="reading-scope">对照原文<a href="#Json%E6%8F%90%E5%8F%96%E5%99%A8">Json提取器</a> <small>速读更新于 <time datetime="2026-12-12">2026-12-12</time></small></p></section>
         <div class="post-body" id="article-text"><span id="8-Json提取器"></span><h2 id="属性函数"><a class="headerlink" href="#属性函数" title="属性函数"></a>属性函数</h2><h3 id="属性"><a class="headerlink" href="#属性" title="属性"></a>属性</h3><p id="passage-77cd41d4f18a">以<code>.properties</code>结尾的文件，都是属性配置文件</p>
 <span id="more"></span>
 <h3 id="变量与属性"><a class="headerlink" href="#变量与属性" title="变量与属性"></a>变量与属性</h3><ul>

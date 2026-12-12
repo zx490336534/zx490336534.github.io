@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>抓包与 H5 调试 · 第 03 篇｜用 HttpCanary 抓取 Android 应用请求 · 测试游记</title>
+  <title>用 HttpCanary 抓取 Android 应用请求 · 测试游记</title>
   <meta name="description" content="记录早期 Android 应用测试中使用 HttpCanary 观察网络请求的场景，供回顾移动端调试工具时参考。">
-  <meta property="og:title" content="抓包与 H5 调试 · 第 03 篇｜用 HttpCanary 抓取 Android 应用请求 · 测试游记">
+  <meta property="og:title" content="用 HttpCanary 抓取 Android 应用请求 · 测试游记">
   <meta property="og:description" content="记录早期 Android 应用测试中使用 HttpCanary 观察网络请求的场景，供回顾移动端调试工具时参考。">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="测试游记">
@@ -14,21 +14,23 @@
   <meta property="og:url" content="https://www.zhongxin.website/article/wechat-cd827baa82fa50.html">
   <meta property="og:image" content="https://www.zhongxin.website/images/article-covers/wechat-cd827baa82fa50.webp">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="抓包与 H5 调试 · 第 03 篇｜用 HttpCanary 抓取 Android 应用请求 · 测试游记">
+  <meta name="twitter:title" content="用 HttpCanary 抓取 Android 应用请求 · 测试游记">
   <meta name="twitter:description" content="记录早期 Android 应用测试中使用 HttpCanary 观察网络请求的场景，供回顾移动端调试工具时参考。">
   <meta name="twitter:image" content="https://www.zhongxin.website/images/article-covers/wechat-cd827baa82fa50.webp">
   <link rel="canonical" href="https://www.zhongxin.website/article/wechat-cd827baa82fa50.html">
   <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
   <link rel="icon" href="/images/trail.svg" type="image/svg+xml">
   <script src="/js/appearance.js"></script>
-  <link rel="stylesheet" href="/css/blog.css?v=20261212">
+  <link rel="stylesheet" href="/css/blog.css?v=20261212-guides">
   <script src="/js/blog.js?v=20261212" defer></script>
   <script id="site-analytics" src="/js/site-analytics.js" data-website-id="1b24a540-f89e-43de-bf0f-d783133d4a28" defer></script>
 
 <meta name="robots" content="max-image-preview:large">
+<meta name="author" content="zx钟">
+<meta property="article:published_time" content="2022-02-14T11:42:34+08:00">
 <meta name="giscus:backlink" content="https://www.zhongxin.website/article/wechat-cd827baa82fa50.html">
 <script src="/js/comments.js?v=4" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"抓包与 H5 调试 · 第 03 篇｜用 HttpCanary 抓取 Android 应用请求","description":"记录早期 Android 应用测试中使用 HttpCanary 观察网络请求的场景，供回顾移动端调试工具时参考。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/wechat-cd827baa82fa50.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/wechat-cd827baa82fa50.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"datePublished":"2022-02-14T11:42:34+08:00","image":"https://www.zhongxin.website/images/article-covers/wechat-cd827baa82fa50.webp","articleSection":["工程工具","系统与调试工具"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"工程工具","item":"https://www.zhongxin.website/categories/engineering/"},{"@type":"ListItem","position":3,"name":"系统与调试工具","item":"https://www.zhongxin.website/categories/engineering/systems/"},{"@type":"ListItem","position":4,"name":"抓包与 H5 调试 · 第 03 篇｜用 HttpCanary 抓取 Android 应用请求","item":"https://www.zhongxin.website/article/wechat-cd827baa82fa50.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"用 HttpCanary 抓取 Android 应用请求","description":"记录早期 Android 应用测试中使用 HttpCanary 观察网络请求的场景，供回顾移动端调试工具时参考。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/wechat-cd827baa82fa50.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/wechat-cd827baa82fa50.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"abstract":"经授权的测试环境中，客户端记录能说明当次观察到了什么。业务结果仍要回到应用的实际状态核对。","keywords":["Android","HttpCanary","网络抓包"],"datePublished":"2022-02-14T11:42:34+08:00","dateModified":"2026-12-12","image":"https://www.zhongxin.website/images/article-covers/wechat-cd827baa82fa50.webp","articleSection":["工程工具","系统与调试工具"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"工程工具","item":"https://www.zhongxin.website/categories/engineering/"},{"@type":"ListItem","position":3,"name":"系统与调试工具","item":"https://www.zhongxin.website/categories/engineering/systems/"},{"@type":"ListItem","position":4,"name":"用 HttpCanary 抓取 Android 应用请求","item":"https://www.zhongxin.website/article/wechat-cd827baa82fa50.html"}]}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
@@ -52,7 +54,7 @@
     <header class="article-header">
       <figure class="article-cover"><img src="/images/article-covers/wechat-cd827baa82fa50.webp" alt="" width="1440" height="668" srcset="/images/cover-variants/384/wechat-cd827baa82fa50.webp 384w, /images/cover-variants/768/wechat-cd827baa82fa50.webp 768w, /images/article-covers/wechat-cd827baa82fa50.webp 1440w" sizes="(max-width: 760px) clamp(4.8rem, 24vw, 8rem), min(30vw, 22rem)" decoding="async"></figure>
       <div class="wrap article-heading">
-        <h1 class="post-title" data-topic-title="用 HttpCanary 抓取 Android 应用请求">抓包与 H5 调试 · 第 03 篇｜用 HttpCanary 抓取 Android 应用请求</h1>
+        <h1 class="post-title" data-topic-title="用 HttpCanary 抓取 Android 应用请求">用 HttpCanary 抓取 Android 应用请求</h1>
         <div class="entry-meta"><span class="post-author"><a href="/about/" rel="author">zx钟</a></span><time itemprop="datePublished" datetime="2022-02-14T11:42:34+08:00">2022-02-14</time>
           <span class="post-category" hidden><a href="/categories/%E5%85%AC%E4%BC%97%E5%8F%B7/">公众号</a></span>
           <span class="read-time">约 1 分钟</span>
@@ -63,7 +65,7 @@
     <div class="wrap article-layout with-outline">
       <aside class="outline"><details open><summary><span class="outline-label">本文目录</span><span class="outline-rail-icon" aria-hidden="true"></span><span class="outline-rail-label">目录</span></summary><ol><li><a href="#IOS%E6%8A%93%E5%8C%85%E8%BD%AF%E4%BB%B6Stream%E7%9A%84%E5%AE%89%E8%A3%85%E4%B8%8E%E4%BD%BF%E7%94%A8">IOS抓包软件Stream的安装与使用</a></li><li><a href="#HttpCanary%E4%BB%8B%E7%BB%8D">HttpCanary介绍</a></li><li><a href="#%E5%AE%89%E8%A3%85%E6%8A%93%E5%8C%85%E8%BD%AF%E4%BB%B6HttpCanary_v2-8-1">安装抓包软件HttpCanary_v2.8.1</a></li><li><a href="#%E5%AE%89%E8%A3%85%E8%AF%81%E4%B9%A6">安装证书</a></li><li><a href="#%E4%BD%BF%E7%94%A8">使用</a></li></ol></details></aside>
       <div class="article-main">
-        <aside class="reading-guide" data-reading-kind="restricted" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">本文速读</h2><p><strong>阅读范围：</strong>系统与调试工具。涉及外部环境时，仅在获授权的场景中参考。</p><p>原文入口：<a href="#article-text">跳到正文</a></p></aside>
+        <section class="reading-guide" data-reading-kind="restricted" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">Android 请求观察记录能证明什么？</h2><p class="takeaway">经授权的测试环境中，客户端记录能说明当次观察到了什么。业务结果仍要回到应用的实际状态核对。</p><p class="reading-scope"><a href="#article-text">对照正文</a> <small>速读更新于 <time datetime="2026-12-12">2026-12-12</time></small></p></section>
         <div class="post-body" id="article-text"><section><h2 id="IOS抓包软件Stream的安装与使用">IOS抓包软件Stream的安装与使用</h2><p id="passage-fef22819691a"><a href="http://mp.weixin.qq.com/s?__biz=MzU5NTI3NDcxOA==&amp;mid=2247485710&amp;idx=1&amp;sn=f0e27e3766c8d5ff4c098eb4a50e3014&amp;chksm=fe7537bfc902bea9de4e8c6da7707a637c0a667a1463de83b62f328dce3687fe9501ff823213&amp;scene=21#wechat_redirect" rel="noopener noreferrer">使用「Stream」进行IOS抓包</a><br/></p><p id="passage-4070e44c9ca5">同样的代码，有时候在安卓端会出现不同的问题，所以还需要进行安卓的抓包</p><p id="passage-105a61ab3e50">另外安卓非Root用户的抓包比较麻烦，需要安装指定版本的HttpCannary（小黄鸟）<br/></p><section><h2 id="HttpCanary介绍"><span>HttpCanary介绍</span></h2><p id="passage-af30f89bd0a1">1、观看抓包软件的結果还能抓取音频以及视频。</p><p id="passage-9db151f88687">2、可以自动式的存储http和https请求，而且不用ROOT。</p><p id="passage-acc43f1be179">3、还能够进行悬浮球功效设置允许此外去运用要抓的应用。</p><p id="passage-9068e1608af3">4、针对安卓手机https互联网技术请求的一个抓取以及剖析。</p></section><h2 id="安装抓包软件HttpCanary_v2-8-1"><span>安装抓包软件HttpCanary_v2.8.1</span></h2><blockquote id="passage-9254955c0c14"><p id="passage-a74994926ea1">最新版 HttpCanary v3.3.6版本 一直会显示 [在“设置”中安装CA证书]  非root手机进入设置后无法找到该文件</p></blockquote><p id="passage-eed143237694">百度网盘：</p><p id="passage-1b474dab8479">链接: https://pan.baidu.com/s/1QvNy0zVVBTD-WljM7Xou9A 提取码: fmlm</p><h2 id="安装证书"><span>安装证书</span></h2><p id="passage-60bb92c39580">进入<code>HttpCanary</code> APP里面的</p><p id="passage-deb4132821c4">「设置」-「SSL证书设置」-「导出HttpCanary根证书」-「Privacy Enhanced Mail(.pem)」</p><p id="passage-d0605ecfd44a">进入<code>小米系统</code>手机「设置」-「密码与安全」-「系统安全」-「加密与凭据」-「安装证书」-「ca证书」-「仍然安装」-「选路径(httpcanary/cert/HttpCanary.pem)」</p><section class="channels_iframe_wrp"></section><h2 id="使用"><span>使用</span></h2><p id="passage-a043304692a2">注意：抓包的时候,会提示还需要安装证书, 这时候已经可以抓到https的报文了可以无视</p><p id="passage-6002a42b6680">点击「开始抓包」然后直接去操作需要抓包的软件就行了</p></section></div><section class="article-video" aria-labelledby="article-video-title">
           <header class="article-video-header">
             <h2 id="article-video-title">本文视频讲解</h2>

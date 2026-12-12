@@ -4,31 +4,33 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Flask Web 开发 · 第 08 篇｜用 WTForms 校验表单 · 测试游记</title>
-  <meta name="description" content="Flask(表单验证 八)WTForms安装1$ pip install flask-wtf 导入1from flask_wtf import FlaskForm">
-  <meta property="og:title" content="Flask Web 开发 · 第 08 篇｜用 WTForms 校验表单 · 测试游记">
-  <meta property="og:description" content="Flask(表单验证 八)WTForms安装1$ pip install flask-wtf 导入1from flask_wtf import FlaskForm">
+  <title>用 WTForms 校验表单 · 测试游记</title>
+  <meta name="description" content="WTForms 校验失败时从哪里看原因？表单把字段和校验器组织在一起，提交后按字段读取校验错误，区分缺失、格式不符和业务限制。">
+  <meta property="og:title" content="用 WTForms 校验表单 · 测试游记">
+  <meta property="og:description" content="WTForms 校验失败时从哪里看原因？表单把字段和校验器组织在一起，提交后按字段读取校验错误，区分缺失、格式不符和业务限制。">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="测试游记">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:url" content="https://www.zhongxin.website/article/8f02b7de.html">
   <meta property="og:image" content="https://www.zhongxin.website/images/article-covers/8f02b7de.webp">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Flask Web 开发 · 第 08 篇｜用 WTForms 校验表单 · 测试游记">
-  <meta name="twitter:description" content="Flask(表单验证 八)WTForms安装1$ pip install flask-wtf 导入1from flask_wtf import FlaskForm">
+  <meta name="twitter:title" content="用 WTForms 校验表单 · 测试游记">
+  <meta name="twitter:description" content="WTForms 校验失败时从哪里看原因？表单把字段和校验器组织在一起，提交后按字段读取校验错误，区分缺失、格式不符和业务限制。">
   <meta name="twitter:image" content="https://www.zhongxin.website/images/article-covers/8f02b7de.webp">
   <link rel="canonical" href="https://www.zhongxin.website/article/8f02b7de.html">
   <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
   <link rel="icon" href="/images/trail.svg" type="image/svg+xml">
   <script src="/js/appearance.js"></script>
-  <link rel="stylesheet" href="/css/blog.css?v=20261212">
+  <link rel="stylesheet" href="/css/blog.css?v=20261212-guides">
   <script src="/js/blog.js?v=20261212" defer></script>
   <script id="site-analytics" src="/js/site-analytics.js" data-website-id="1b24a540-f89e-43de-bf0f-d783133d4a28" defer></script>
 
 <meta name="robots" content="max-image-preview:large">
+<meta name="author" content="听白">
+<meta property="article:published_time" content="2020-06-27T17:33:00+08:00">
 <meta name="giscus:backlink" content="https://www.zhongxin.website/article/8f02b7de.html">
 <script src="/js/comments.js?v=4" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"Flask Web 开发 · 第 08 篇｜用 WTForms 校验表单","description":"Flask(表单验证 八)WTForms安装1$ pip install flask-wtf 导入1from flask_wtf import FlaskForm","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/8f02b7de.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/8f02b7de.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"datePublished":"2020-06-27T17:33:00+08:00","image":"https://www.zhongxin.website/images/article-covers/8f02b7de.webp","articleSection":["开发技术","后端开发","Python Web"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"开发技术","item":"https://www.zhongxin.website/categories/development/"},{"@type":"ListItem","position":3,"name":"后端开发","item":"https://www.zhongxin.website/categories/development/backend/"},{"@type":"ListItem","position":4,"name":"Python Web","item":"https://www.zhongxin.website/categories/development/backend/python-web/"},{"@type":"ListItem","position":5,"name":"Flask Web 开发 · 第 08 篇｜用 WTForms 校验表单","item":"https://www.zhongxin.website/article/8f02b7de.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"用 WTForms 校验表单","description":"WTForms 校验失败时从哪里看原因？表单把字段和校验器组织在一起，提交后按字段读取校验错误，区分缺失、格式不符和业务限制。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/8f02b7de.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/8f02b7de.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"abstract":"表单把字段和校验器组织在一起，提交后按字段读取校验错误，区分缺失、格式不符和业务限制。","keywords":["Flask","Python","数据校验"],"datePublished":"2020-06-27T17:33:00+08:00","dateModified":"2026-12-12","image":"https://www.zhongxin.website/images/article-covers/8f02b7de.webp","articleSection":["开发技术","后端开发","Python Web"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"开发技术","item":"https://www.zhongxin.website/categories/development/"},{"@type":"ListItem","position":3,"name":"后端开发","item":"https://www.zhongxin.website/categories/development/backend/"},{"@type":"ListItem","position":4,"name":"Python Web","item":"https://www.zhongxin.website/categories/development/backend/python-web/"},{"@type":"ListItem","position":5,"name":"用 WTForms 校验表单","item":"https://www.zhongxin.website/article/8f02b7de.html"}]}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
@@ -52,7 +54,7 @@
     <header class="article-header">
       <figure class="article-cover"><img src="/images/article-covers/8f02b7de.webp" alt="" width="1440" height="668" srcset="/images/cover-variants/384/8f02b7de.webp 384w, /images/cover-variants/768/8f02b7de.webp 768w, /images/article-covers/8f02b7de.webp 1440w" sizes="(max-width: 760px) clamp(4.8rem, 24vw, 8rem), min(30vw, 22rem)" decoding="async"></figure>
       <div class="wrap article-heading">
-        <h1 class="post-title" data-topic-title="用 WTForms 校验表单">Flask Web 开发 · 第 08 篇｜用 WTForms 校验表单</h1>
+        <h1 class="post-title" data-topic-title="用 WTForms 校验表单">用 WTForms 校验表单</h1>
         <div class="entry-meta"><span class="post-author"><a href="/about/" rel="author">听白</a></span><time itemprop="datePublished" datetime="2020-06-27T17:33:00+08:00">2020-06-27</time>
           <span class="post-category" hidden><a href="/categories/Flask%E5%9F%BA%E7%A1%80/">Flask基础</a></span>
           <span class="read-time">约 2 分钟</span>
@@ -63,7 +65,7 @@
     <div class="wrap article-layout with-outline">
       <aside class="outline"><details open><summary><span class="outline-label">本文目录</span><span class="outline-rail-icon" aria-hidden="true"></span><span class="outline-rail-label">目录</span></summary><ol><li><a href="#Flask-%E8%A1%A8%E5%8D%95%E9%AA%8C%E8%AF%81-%E5%85%AB">Flask(表单验证 八)</a></li><li><a href="#WTForms">WTForms</a></li><li><a href="#%E5%AE%89%E8%A3%85">安装</a></li><li><a href="#%E5%AF%BC%E5%85%A5">导入</a></li><li><a href="#%E7%BC%96%E5%86%99%E6%A0%A1%E9%AA%8C%E5%99%A8">编写校验器</a></li><li><a href="#%E6%B5%8B%E8%AF%95">测试</a></li><li><a href="#CSRF">CSRF</a></li><li><a href="#%E4%BC%98%E5%8C%96%E9%A1%B5%E9%9D%A2">优化页面</a></li></ol></details></aside>
       <div class="article-main">
-        <aside class="reading-guide" data-reading-kind="sections" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">本文速读</h2><nav aria-label="可核对的原文段落"><ul><li><a href="#Flask-%E8%A1%A8%E5%8D%95%E9%AA%8C%E8%AF%81-%E5%85%AB">Flask(表单验证 八)</a></li><li><a href="#%E7%BC%96%E5%86%99%E6%A0%A1%E9%AA%8C%E5%99%A8">编写校验器</a></li><li><a href="#%E4%BC%98%E5%8C%96%E9%A1%B5%E9%9D%A2">优化页面</a></li></ul></nav><p class="reading-scope"><strong>主题：</strong><a href="/categories/development/backend/python-web/">Python Web</a></p></aside>
+        <section class="reading-guide" data-reading-kind="reviewed" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">WTForms 校验失败时从哪里看原因？</h2><p class="takeaway">表单把字段和校验器组织在一起，提交后按字段读取校验错误，区分缺失、格式不符和业务限制。</p><p class="reading-scope">对照原文<a href="#WTForms">WTForms</a> <small>速读更新于 <time datetime="2026-12-12">2026-12-12</time></small></p></section>
         <div class="post-body" id="article-text"><h2 id="Flask-表单验证-八"><a class="headerlink" href="#Flask-表单验证-八" title="Flask(表单验证 八)"></a>Flask(表单验证 八)</h2><h2 id="WTForms"><a class="headerlink" href="#WTForms" title="WTForms"></a>WTForms</h2><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="一张图书表单经过检视，右边的黄色指示指向缺少内容的那一格。" decoding="async" height="734" loading="lazy" src="/images/article-figures/8f02b7de-library-form-point-to-missing-field.webp" width="1100"/><figcaption>用图书登记表举例，书名等必填项缺失时，校验应指出具体字段。这样用户可以只补出错的那一项，不必从头填整张表。</figcaption></figure><h3 id="安装"><a class="headerlink" href="#安装" title="安装"></a>安装</h3><figure class="highlight shell"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/></pre></td><td class="code"><pre id="passage-e3d34688fc9a"><span class="line"><span class="meta">$</span><span class="bash"> pip install flask-wtf</span></span><br/></pre></td></tr></tbody></table></figure>
 <h3 id="导入"><a class="headerlink" href="#导入" title="导入"></a>导入</h3><figure class="highlight python"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/></pre></td><td class="code"><pre id="passage-b0c059f00e16"><span class="line"><span class="keyword">from</span> flask_wtf <span class="keyword">import</span> FlaskForm</span><br/></pre></td></tr></tbody></table></figure>
 <span id="more"></span>

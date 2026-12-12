@@ -4,31 +4,33 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>性能测试入门与实践 · 第 12 篇｜用 JMeter JDBC 读写数据库并批量构造测试数据 · 测试游记</title>
-  <meta name="description" content="12-使用JDBC读取与写入数据JDBC注意点SQL语句建议不要带; 一个jdbc request中不要写多个sql，默认只能支持一条sql">
-  <meta property="og:title" content="性能测试入门与实践 · 第 12 篇｜用 JMeter JDBC 读写数据库并批量构造测试数据 · 测试游记">
-  <meta property="og:description" content="12-使用JDBC读取与写入数据JDBC注意点SQL语句建议不要带; 一个jdbc request中不要写多个sql，默认只能支持一条sql">
+  <title>用 JMeter JDBC 读写数据库并批量构造测试数据 · 测试游记</title>
+  <meta name="description" content="JMeter 用 JDBC 构造数据后怎么核对？用独立查询检查目标记录和字段值，再将准备好的数据交给后续请求，避免把准备失败算进业务压测。">
+  <meta property="og:title" content="用 JMeter JDBC 读写数据库并批量构造测试数据 · 测试游记">
+  <meta property="og:description" content="JMeter 用 JDBC 构造数据后怎么核对？用独立查询检查目标记录和字段值，再将准备好的数据交给后续请求，避免把准备失败算进业务压测。">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="测试游记">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:url" content="https://www.zhongxin.website/article/b1e20de1.html">
   <meta property="og:image" content="https://www.zhongxin.website/images/article-covers/b1e20de1.webp">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="性能测试入门与实践 · 第 12 篇｜用 JMeter JDBC 读写数据库并批量构造测试数据 · 测试游记">
-  <meta name="twitter:description" content="12-使用JDBC读取与写入数据JDBC注意点SQL语句建议不要带; 一个jdbc request中不要写多个sql，默认只能支持一条sql">
+  <meta name="twitter:title" content="用 JMeter JDBC 读写数据库并批量构造测试数据 · 测试游记">
+  <meta name="twitter:description" content="JMeter 用 JDBC 构造数据后怎么核对？用独立查询检查目标记录和字段值，再将准备好的数据交给后续请求，避免把准备失败算进业务压测。">
   <meta name="twitter:image" content="https://www.zhongxin.website/images/article-covers/b1e20de1.webp">
   <link rel="canonical" href="https://www.zhongxin.website/article/b1e20de1.html">
   <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
   <link rel="icon" href="/images/trail.svg" type="image/svg+xml">
   <script src="/js/appearance.js"></script>
-  <link rel="stylesheet" href="/css/blog.css?v=20261212">
+  <link rel="stylesheet" href="/css/blog.css?v=20261212-guides">
   <script src="/js/blog.js?v=20261212" defer></script>
   <script id="site-analytics" src="/js/site-analytics.js" data-website-id="1b24a540-f89e-43de-bf0f-d783133d4a28" defer></script>
 
 <meta name="robots" content="max-image-preview:large">
+<meta name="author" content="听白">
+<meta property="article:published_time" content="2021-04-23T19:48:00+08:00">
 <meta name="giscus:backlink" content="https://www.zhongxin.website/article/b1e20de1.html">
 <script src="/js/comments.js?v=4" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"性能测试入门与实践 · 第 12 篇｜用 JMeter JDBC 读写数据库并批量构造测试数据","description":"12-使用JDBC读取与写入数据JDBC注意点SQL语句建议不要带; 一个jdbc request中不要写多个sql，默认只能支持一条sql","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/b1e20de1.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/b1e20de1.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"datePublished":"2021-04-23T19:48:00+08:00","image":"https://www.zhongxin.website/images/article-covers/b1e20de1.webp","articleSection":["测试与质量","性能与监控","性能测试与压测"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"测试与质量","item":"https://www.zhongxin.website/categories/testing/"},{"@type":"ListItem","position":3,"name":"性能与监控","item":"https://www.zhongxin.website/categories/testing/performance/"},{"@type":"ListItem","position":4,"name":"性能测试与压测","item":"https://www.zhongxin.website/categories/testing/performance/load/"},{"@type":"ListItem","position":5,"name":"性能测试入门与实践 · 第 12 篇｜用 JMeter JDBC 读写数据库并批量构造测试数据","item":"https://www.zhongxin.website/article/b1e20de1.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"用 JMeter JDBC 读写数据库并批量构造测试数据","description":"JMeter 用 JDBC 构造数据后怎么核对？用独立查询检查目标记录和字段值，再将准备好的数据交给后续请求，避免把准备失败算进业务压测。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/b1e20de1.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/b1e20de1.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"abstract":"用独立查询检查目标记录和字段值，再将准备好的数据交给后续请求，避免把准备失败算进业务压测。","keywords":["性能测试","JDBC"],"datePublished":"2021-04-23T19:48:00+08:00","dateModified":"2026-12-12","image":"https://www.zhongxin.website/images/article-covers/b1e20de1.webp","articleSection":["测试与质量","性能与监控","性能测试与压测"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"测试与质量","item":"https://www.zhongxin.website/categories/testing/"},{"@type":"ListItem","position":3,"name":"性能与监控","item":"https://www.zhongxin.website/categories/testing/performance/"},{"@type":"ListItem","position":4,"name":"性能测试与压测","item":"https://www.zhongxin.website/categories/testing/performance/load/"},{"@type":"ListItem","position":5,"name":"用 JMeter JDBC 读写数据库并批量构造测试数据","item":"https://www.zhongxin.website/article/b1e20de1.html"}]}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
@@ -52,7 +54,7 @@
     <header class="article-header">
       <figure class="article-cover"><img src="/images/article-covers/b1e20de1.webp" alt="" width="1440" height="668" srcset="/images/cover-variants/384/b1e20de1.webp 384w, /images/cover-variants/768/b1e20de1.webp 768w, /images/article-covers/b1e20de1.webp 1440w" sizes="(max-width: 760px) clamp(4.8rem, 24vw, 8rem), min(30vw, 22rem)" decoding="async"></figure>
       <div class="wrap article-heading">
-        <h1 class="post-title" data-topic-title="用 JMeter JDBC 读写数据库并批量构造测试数据">性能测试入门与实践 · 第 12 篇｜用 JMeter JDBC 读写数据库并批量构造测试数据</h1>
+        <h1 class="post-title" data-topic-title="用 JMeter JDBC 读写数据库并批量构造测试数据">用 JMeter JDBC 读写数据库并批量构造测试数据</h1>
         <div class="entry-meta"><span class="post-author"><a href="/about/" rel="author">听白</a></span><time itemprop="datePublished" datetime="2021-04-23T19:48:00+08:00">2021-04-23</time>
           <span class="post-category" hidden><a href="/categories/%E6%80%A7%E8%83%BD%E6%B5%8B%E8%AF%95/">性能测试</a></span>
           <span class="read-time">约 2 分钟</span>
@@ -63,7 +65,7 @@
     <div class="wrap article-layout with-outline">
       <aside class="outline"><details open><summary><span class="outline-label">本文目录</span><span class="outline-rail-icon" aria-hidden="true"></span><span class="outline-rail-label">目录</span></summary><ol><li><a href="#JDBC%E6%B3%A8%E6%84%8F%E7%82%B9">JDBC注意点</a></li><li><a href="#SQL%E8%AF%AD%E5%8F%A5">SQL语句</a></li><li><a href="#%E4%BD%BF%E7%94%A8">使用</a></li><li><a href="#%E4%BD%BF%E7%94%A8JDBC%E6%89%B9%E9%87%8F%E9%80%A0%E6%95%B0%E6%8D%AE">使用JDBC批量造数据</a></li><li><a href="#%E4%BD%BF%E7%94%A8SQLite%E5%AD%98%E5%82%A8%E6%95%B0%E6%8D%AE">使用 SQLite 存储数据</a></li><li><a href="#%E5%B0%8F%E7%BB%93">小结</a></li></ol></details></aside>
       <div class="article-main">
-        <aside class="reading-guide" data-reading-kind="sections" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">本文速读</h2><nav aria-label="可核对的原文段落"><ul><li><a href="#JDBC%E6%B3%A8%E6%84%8F%E7%82%B9">JDBC注意点</a></li><li><a href="#SQL%E8%AF%AD%E5%8F%A5">SQL语句</a></li><li><a href="#%E4%BD%BF%E7%94%A8JDBC%E6%89%B9%E9%87%8F%E9%80%A0%E6%95%B0%E6%8D%AE">使用JDBC批量造数据</a></li></ul></nav><p class="reading-scope"><strong>主题：</strong><a href="/categories/testing/performance/load/">性能测试与压测</a></p></aside>
+        <section class="reading-guide" data-reading-kind="reviewed" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">JMeter 用 JDBC 构造数据后怎么核对？</h2><p class="takeaway">用独立查询检查目标记录和字段值，再将准备好的数据交给后续请求，避免把准备失败算进业务压测。</p><p class="reading-scope">对照原文<a href="#JDBC%E6%B3%A8%E6%84%8F%E7%82%B9">JDBC注意点</a> <small>速读更新于 <time datetime="2026-12-12">2026-12-12</time></small></p></section>
         <div class="post-body" id="article-text"><span id="12-使用JDBC读取与写入数据"></span><h2 id="JDBC注意点"><a class="headerlink" href="#JDBC注意点" title="JDBC注意点"></a>JDBC注意点</h2><h3 id="SQL语句"><a class="headerlink" href="#SQL语句" title="SQL语句"></a>SQL语句</h3><p id="passage-b267c4af79d5">建议不要带<code>;</code></p>
 <p id="passage-767ab32734be">一个jdbc request中不要写多个sql，默认只能支持一条sql</p>
 <span id="more"></span>

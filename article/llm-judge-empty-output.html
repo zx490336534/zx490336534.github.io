@@ -4,31 +4,33 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>为什么一批空输出，能让 AI 裁判看起来更准？ · 测试游记</title>
-  <meta name="description" content="用八条构造数据算两次一致率，说明混入空输出怎样改变对模型裁判的判断。">
-  <meta property="og:title" content="为什么一批空输出，能让 AI 裁判看起来更准？ · 测试游记">
-  <meta property="og:description" content="用八条构造数据算两次一致率，说明混入空输出怎样改变对模型裁判的判断。">
+  <title>LLM 裁判评测：空输出如何抬高一致率，同题排序怎么验 · 测试游记</title>
+  <meta name="description" content="八条构造样本中，混入四条空输出让裁判总体一致率从 50% 升到 75%。用分组统计和同题排序说明如何校准 LLM 评测。">
+  <meta property="og:title" content="LLM 裁判评测：空输出如何抬高一致率，同题排序怎么验 · 测试游记">
+  <meta property="og:description" content="八条构造样本中，混入四条空输出让裁判总体一致率从 50% 升到 75%。用分组统计和同题排序说明如何校准 LLM 评测。">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="测试游记">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:url" content="https://www.zhongxin.website/article/llm-judge-empty-output.html">
   <meta property="og:image" content="https://www.zhongxin.website/images/article-covers/llm-judge-empty-output.webp">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="为什么一批空输出，能让 AI 裁判看起来更准？ · 测试游记">
-  <meta name="twitter:description" content="用八条构造数据算两次一致率，说明混入空输出怎样改变对模型裁判的判断。">
+  <meta name="twitter:title" content="LLM 裁判评测：空输出如何抬高一致率，同题排序怎么验 · 测试游记">
+  <meta name="twitter:description" content="八条构造样本中，混入四条空输出让裁判总体一致率从 50% 升到 75%。用分组统计和同题排序说明如何校准 LLM 评测。">
   <meta name="twitter:image" content="https://www.zhongxin.website/images/article-covers/llm-judge-empty-output.webp">
   <link rel="canonical" href="https://www.zhongxin.website/article/llm-judge-empty-output.html">
   <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
   <link rel="icon" href="/images/trail.svg" type="image/svg+xml">
   <script src="/js/appearance.js"></script>
-  <link rel="stylesheet" href="/css/blog.css?v=20261212">
+  <link rel="stylesheet" href="/css/blog.css?v=20261212-guides">
   <script src="/js/blog.js?v=20261212" defer></script>
   <script id="site-analytics" src="/js/site-analytics.js" data-website-id="1b24a540-f89e-43de-bf0f-d783133d4a28" defer></script>
 
 <meta name="robots" content="max-image-preview:large">
+<meta name="author" content="听白">
+<meta property="article:published_time" content="2026-11-25T14:52:11+08:00">
 <meta name="giscus:backlink" content="https://www.zhongxin.website/article/llm-judge-empty-output.html">
 <script src="/js/comments.js?v=4" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"为什么一批空输出，能让 AI 裁判看起来更准？","description":"用八条构造数据算两次一致率，说明混入空输出怎样改变对模型裁判的判断。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/llm-judge-empty-output.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/llm-judge-empty-output.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"datePublished":"2026-11-25T14:52:11+08:00","dateModified":"2026-11-25T14:52:11+08:00","image":"https://www.zhongxin.website/images/article-covers/llm-judge-empty-output.webp","articleSection":["测试与质量","质量工程"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"测试与质量","item":"https://www.zhongxin.website/categories/testing/"},{"@type":"ListItem","position":3,"name":"质量工程","item":"https://www.zhongxin.website/categories/testing/quality/"},{"@type":"ListItem","position":4,"name":"为什么一批空输出，能让 AI 裁判看起来更准？","item":"https://www.zhongxin.website/article/llm-judge-empty-output.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"为什么一批空输出，能让 AI 裁判看起来更准？","description":"八条构造样本中，混入四条空输出让裁判总体一致率从 50% 升到 75%。用分组统计和同题排序说明如何校准 LLM 评测。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/llm-judge-empty-output.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/llm-judge-empty-output.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"abstract":"把终态无产物、有产物时的质量判断和同题候选排序分开统计。","keywords":["Agent 评测","LLM Judge","测试数据"],"datePublished":"2026-11-25T14:52:11+08:00","dateModified":"2026-11-25T14:52:11+08:00","image":"https://www.zhongxin.website/images/article-covers/llm-judge-empty-output.webp","articleSection":["测试与质量","质量工程"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"测试与质量","item":"https://www.zhongxin.website/categories/testing/"},{"@type":"ListItem","position":3,"name":"质量工程","item":"https://www.zhongxin.website/categories/testing/quality/"},{"@type":"ListItem","position":4,"name":"为什么一批空输出，能让 AI 裁判看起来更准？","item":"https://www.zhongxin.website/article/llm-judge-empty-output.html"}]}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>

@@ -4,31 +4,33 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>模型够强，马具轻一点，活反而干得更好 · 测试游记</title>
-  <meta name="description" content="微软 Freehand 的实验里，前沿模型用更轻的 Harness，任务得分也更高。换成能力较弱的模型，原厂框架反而占优。什么时候该给 Agent 加规则，可以拿手头的任务重新测。">
-  <meta property="og:title" content="模型够强，马具轻一点，活反而干得更好 · 测试游记">
-  <meta property="og:description" content="微软 Freehand 的实验里，前沿模型用更轻的 Harness，任务得分也更高。换成能力较弱的模型，原厂框架反而占优。什么时候该给 Agent 加规则，可以拿手头的任务重新测。">
+  <title>Freehand 论文对照实验：精简 Agent Harness 对得分和成本的影响 · 测试游记</title>
+  <meta name="description" content="Freehand 论文中，三种前沿模型的 11 组对照平均提升 5.1 个百分点，较弱模型却可能退步。结合超时与财报案例看 Harness 的成本和适用条件。">
+  <meta property="og:title" content="Freehand 论文对照实验：精简 Agent Harness 对得分和成本的影响 · 测试游记">
+  <meta property="og:description" content="Freehand 论文中，三种前沿模型的 11 组对照平均提升 5.1 个百分点，较弱模型却可能退步。结合超时与财报案例看 Harness 的成本和适用条件。">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="测试游记">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:url" content="https://www.zhongxin.website/article/freehand-agent-harness.html">
   <meta property="og:image" content="https://www.zhongxin.website/images/blog-media/68909d57a4f56c1a5b0.webp">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="模型够强，马具轻一点，活反而干得更好 · 测试游记">
-  <meta name="twitter:description" content="微软 Freehand 的实验里，前沿模型用更轻的 Harness，任务得分也更高。换成能力较弱的模型，原厂框架反而占优。什么时候该给 Agent 加规则，可以拿手头的任务重新测。">
+  <meta name="twitter:title" content="Freehand 论文对照实验：精简 Agent Harness 对得分和成本的影响 · 测试游记">
+  <meta name="twitter:description" content="Freehand 论文中，三种前沿模型的 11 组对照平均提升 5.1 个百分点，较弱模型却可能退步。结合超时与财报案例看 Harness 的成本和适用条件。">
   <meta name="twitter:image" content="https://www.zhongxin.website/images/blog-media/68909d57a4f56c1a5b0.webp">
   <link rel="canonical" href="https://www.zhongxin.website/article/freehand-agent-harness.html">
   <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
   <link rel="icon" href="/images/trail.svg" type="image/svg+xml">
   <script src="/js/appearance.js"></script>
-  <link rel="stylesheet" href="/css/blog.css?v=20261212">
+  <link rel="stylesheet" href="/css/blog.css?v=20261212-guides">
   <script src="/js/blog.js?v=20261212" defer></script>
   <script id="site-analytics" src="/js/site-analytics.js" data-website-id="1b24a540-f89e-43de-bf0f-d783133d4a28" defer></script>
   <meta name="blog-cover" content="/images/blog-media/68909d57a4f56c1a5b0.webp">
 <meta name="robots" content="max-image-preview:large">
+<meta name="author" content="听白">
+<meta property="article:published_time" content="2026-12-11">
 <meta name="giscus:backlink" content="https://www.zhongxin.website/article/freehand-agent-harness.html">
 <script src="/js/comments.js?v=4" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"模型够强，马具轻一点，活反而干得更好","description":"微软 Freehand 的实验里，前沿模型用更轻的 Harness，任务得分也更高。换成能力较弱的模型，原厂框架反而占优。什么时候该给 Agent 加规则，可以拿手头的任务重新测。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/freehand-agent-harness.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/freehand-agent-harness.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"datePublished":"2026-12-11","dateModified":"2026-12-12","image":"https://www.zhongxin.website/images/blog-media/68909d57a4f56c1a5b0.webp","articleSection":["AI 工程","Agent 与工作流","Agent 架构与开发"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"AI 工程","item":"https://www.zhongxin.website/categories/ai/"},{"@type":"ListItem","position":3,"name":"Agent 与工作流","item":"https://www.zhongxin.website/categories/ai/agents/"},{"@type":"ListItem","position":4,"name":"Agent 架构与开发","item":"https://www.zhongxin.website/categories/ai/agents/build/"},{"@type":"ListItem","position":5,"name":"模型够强，马具轻一点，活反而干得更好","item":"https://www.zhongxin.website/article/freehand-agent-harness.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"模型够强，马具轻一点，活反而干得更好","description":"Freehand 论文中，三种前沿模型的 11 组对照平均提升 5.1 个百分点，较弱模型却可能退步。结合超时与财报案例看 Harness 的成本和适用条件。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/freehand-agent-harness.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/freehand-agent-harness.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"abstract":"结果取决于模型和任务。比较框架时，要让同一模型做同一批任务，同时记录得分和成本。","keywords":["Freehand","Harness","Agent 评测"],"datePublished":"2026-12-11","dateModified":"2026-12-12","image":"https://www.zhongxin.website/images/blog-media/68909d57a4f56c1a5b0.webp","articleSection":["AI 工程","Agent 与工作流","Agent 架构与开发"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"AI 工程","item":"https://www.zhongxin.website/categories/ai/"},{"@type":"ListItem","position":3,"name":"Agent 与工作流","item":"https://www.zhongxin.website/categories/ai/agents/"},{"@type":"ListItem","position":4,"name":"Agent 架构与开发","item":"https://www.zhongxin.website/categories/ai/agents/build/"},{"@type":"ListItem","position":5,"name":"模型够强，马具轻一点，活反而干得更好","item":"https://www.zhongxin.website/article/freehand-agent-harness.html"}]}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>

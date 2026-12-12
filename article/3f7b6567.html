@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Jenkins 流水线 · 第 05 篇｜在 Jenkins 流水线中使用环境变量 · 测试游记</title>
+  <title>在 Jenkins 流水线中使用环境变量 · 测试游记</title>
   <meta name="description" content="在 Jenkins 流水线中读取内置变量、定义自己的变量，比较全局配置和局部使用时的区别。">
-  <meta property="og:title" content="Jenkins 流水线 · 第 05 篇｜在 Jenkins 流水线中使用环境变量 · 测试游记">
+  <meta property="og:title" content="在 Jenkins 流水线中使用环境变量 · 测试游记">
   <meta property="og:description" content="在 Jenkins 流水线中读取内置变量、定义自己的变量，比较全局配置和局部使用时的区别。">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="测试游记">
@@ -14,21 +14,23 @@
   <meta property="og:url" content="https://www.zhongxin.website/article/3f7b6567.html">
   <meta property="og:image" content="https://www.zhongxin.website/images/article-covers/3f7b6567.webp">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Jenkins 流水线 · 第 05 篇｜在 Jenkins 流水线中使用环境变量 · 测试游记">
+  <meta name="twitter:title" content="在 Jenkins 流水线中使用环境变量 · 测试游记">
   <meta name="twitter:description" content="在 Jenkins 流水线中读取内置变量、定义自己的变量，比较全局配置和局部使用时的区别。">
   <meta name="twitter:image" content="https://www.zhongxin.website/images/article-covers/3f7b6567.webp">
   <link rel="canonical" href="https://www.zhongxin.website/article/3f7b6567.html">
   <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
   <link rel="icon" href="/images/trail.svg" type="image/svg+xml">
   <script src="/js/appearance.js"></script>
-  <link rel="stylesheet" href="/css/blog.css?v=20261212">
+  <link rel="stylesheet" href="/css/blog.css?v=20261212-guides">
   <script src="/js/blog.js?v=20261212" defer></script>
   <script id="site-analytics" src="/js/site-analytics.js" data-website-id="1b24a540-f89e-43de-bf0f-d783133d4a28" defer></script>
 
 <meta name="robots" content="max-image-preview:large">
+<meta name="author" content="听白">
+<meta property="article:published_time" content="2019-07-13T12:57:00+08:00">
 <meta name="giscus:backlink" content="https://www.zhongxin.website/article/3f7b6567.html">
 <script src="/js/comments.js?v=4" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"Jenkins 流水线 · 第 05 篇｜在 Jenkins 流水线中使用环境变量","description":"在 Jenkins 流水线中读取内置变量、定义自己的变量，比较全局配置和局部使用时的区别。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/3f7b6567.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/3f7b6567.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"datePublished":"2019-07-13T12:57:00+08:00","image":"https://www.zhongxin.website/images/article-covers/3f7b6567.webp","articleSection":["工程工具","持续集成"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"工程工具","item":"https://www.zhongxin.website/categories/engineering/"},{"@type":"ListItem","position":3,"name":"持续集成","item":"https://www.zhongxin.website/categories/engineering/ci/"},{"@type":"ListItem","position":4,"name":"Jenkins 流水线 · 第 05 篇｜在 Jenkins 流水线中使用环境变量","item":"https://www.zhongxin.website/article/3f7b6567.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"在 Jenkins 流水线中使用环境变量","description":"在 Jenkins 流水线中读取内置变量、定义自己的变量，比较全局配置和局部使用时的区别。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/3f7b6567.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/3f7b6567.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"abstract":"先查构建内置变量，再核对自定义变量的作用范围。脚本运行时看到的值取决于当前任务和阶段。","keywords":["Jenkins","CI"],"datePublished":"2019-07-13T12:57:00+08:00","dateModified":"2026-12-12","image":"https://www.zhongxin.website/images/article-covers/3f7b6567.webp","articleSection":["工程工具","持续集成"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"工程工具","item":"https://www.zhongxin.website/categories/engineering/"},{"@type":"ListItem","position":3,"name":"持续集成","item":"https://www.zhongxin.website/categories/engineering/ci/"},{"@type":"ListItem","position":4,"name":"在 Jenkins 流水线中使用环境变量","item":"https://www.zhongxin.website/article/3f7b6567.html"}]}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
@@ -52,7 +54,7 @@
     <header class="article-header">
       <figure class="article-cover"><img src="/images/article-covers/3f7b6567.webp" alt="" width="1440" height="668" srcset="/images/cover-variants/384/3f7b6567.webp 384w, /images/cover-variants/768/3f7b6567.webp 768w, /images/article-covers/3f7b6567.webp 1440w" sizes="(max-width: 760px) clamp(4.8rem, 24vw, 8rem), min(30vw, 22rem)" decoding="async"></figure>
       <div class="wrap article-heading">
-        <h1 class="post-title" data-topic-title="在 Jenkins 流水线中使用环境变量">Jenkins 流水线 · 第 05 篇｜在 Jenkins 流水线中使用环境变量</h1>
+        <h1 class="post-title" data-topic-title="在 Jenkins 流水线中使用环境变量">在 Jenkins 流水线中使用环境变量</h1>
         <div class="entry-meta"><span class="post-author"><a href="/about/" rel="author">听白</a></span><time itemprop="datePublished" datetime="2019-07-13T12:57:00+08:00">2019-07-13</time>
           <span class="post-category" hidden><a href="/categories/Jenkins/">Jenkins</a></span>
           <span class="read-time">约 1 分钟</span>
@@ -63,7 +65,7 @@
     <div class="wrap article-layout with-outline">
       <aside class="outline"><details open><summary><span class="outline-label">本文目录</span><span class="outline-rail-icon" aria-hidden="true"></span><span class="outline-rail-label">目录</span></summary><ol><li><a href="#%E7%8E%AF%E5%A2%83%E5%8F%98%E9%87%8F">环境变量</a></li><li><a href="#Jenkins%E5%86%85%E7%BD%AE%E5%8F%98%E9%87%8F">Jenkins内置变量</a></li><li><a href="#%E8%87%AA%E5%AE%9A%E4%B9%89%E7%8E%AF%E5%A2%83%E5%8F%98%E9%87%8F">自定义环境变量</a></li><li><a href="#%E8%87%AA%E5%AE%9A%E4%B9%89%E5%85%A8%E5%B1%80%E5%8F%98%E9%87%8F">自定义全局变量</a></li></ol></details></aside>
       <div class="article-main">
-        <aside class="reading-guide" data-reading-kind="sections" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">本文速读</h2><nav aria-label="可核对的原文段落"><ul><li><a href="#%E7%8E%AF%E5%A2%83%E5%8F%98%E9%87%8F">环境变量</a></li><li><a href="#Jenkins%E5%86%85%E7%BD%AE%E5%8F%98%E9%87%8F">Jenkins内置变量</a></li><li><a href="#%E8%87%AA%E5%AE%9A%E4%B9%89%E5%85%A8%E5%B1%80%E5%8F%98%E9%87%8F">自定义全局变量</a></li></ul></nav><p class="reading-scope"><strong>主题：</strong><a href="/categories/engineering/ci/">持续集成</a></p></aside>
+        <section class="reading-guide" data-reading-kind="reviewed" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">Jenkins 环境变量的值来自哪里？</h2><p class="takeaway">先查构建内置变量，再核对自定义变量的作用范围。脚本运行时看到的值取决于当前任务和阶段。</p><p class="reading-scope">对照原文<a href="#Jenkins%E5%86%85%E7%BD%AE%E5%8F%98%E9%87%8F">Jenkins内置变量</a> <small>速读更新于 <time datetime="2026-12-12">2026-12-12</time></small></p></section>
         <div class="post-body" id="article-text"><span id="Jenkins-五"></span><h2 id="环境变量"><a class="headerlink" href="#环境变量" title="环境变量"></a>环境变量</h2><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="左侧机器盖出一张运行标记，右侧手动选择一枚虚构橙色开关。" decoding="async" height="457" loading="lazy" src="/images/article-figures/3f7b6567-jenkins-built-in-metadata-vs-user-defined-value.webp" width="1400"/><figcaption>内置变量由平台提供，例如当次运行标识；自定义变量由流程声明者指定，例如是否生成摘要。两类值来源不同，不应互相冒充。</figcaption></figure><p id="passage-70b15c11b4c3">环境变量可以分为：</p>
 <ul>
 <li id="passage-bc810cfe476d">Jenkins内置变量</li>

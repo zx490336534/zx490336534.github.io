@@ -17,7 +17,7 @@ from blog_discovery import (
     AUTHOR_ALIASES, AUTHOR_NAME, AUTHOR_PATH, EDITORIAL_LASTMOD, EVIDENCE, SERIES_PATH,
     SITEMAP_PATH, VIDEO_SITEMAP_PATH, WATCH, caption_cues, watch_path,
 )
-from blog_geo import HARD_RISK, SENSITIVE_LINE, SENSITIVE_TOPIC, compact, fragments, safe
+from blog_geo import GUIDES, NOTES, HARD_RISK, SENSITIVE_LINE, SENSITIVE_TOPIC, compact, fragments, safe
 from blog_portfolio import dimensions
 from build_public_courses import COURSE_REDIRECTS, public_course_paths
 
@@ -188,6 +188,10 @@ def main():
     guide_counts = Counter()
     recommendations = {}
     calendar = defaultdict(lambda: defaultdict(list))
+    assert not (GUIDES.keys() & (NOTES.keys() | EVIDENCE.keys()))
+    assert (GUIDES.keys() | NOTES.keys() | EVIDENCE.keys()) <= {article.stem for article in articles}
+    assert not (NOTES.keys() & EVIDENCE.keys())
+    seen_titles, seen_summaries, seen_questions, seen_answers = set(), set(), set(), set()
     for article in articles:
         path = "/article/" + article.name
         markup = page(path)
@@ -205,6 +209,8 @@ def main():
         assert posting["headline"] == headline and (
             author["name"] == byline_name
             or (author["name"] == AUTHOR_NAME and byline_name in author.get("alternateName", []))), path
+        assert markup.title.string == markup.select_one('meta[property="og:title"]')["content"] == markup.select_one('meta[name="twitter:title"]')["content"], path
+        assert posting["description"] == markup.select_one('meta[property="og:description"]')["content"] == markup.select_one('meta[name="twitter:description"]')["content"], path
         assert posting["description"] == markup.select_one('meta[name="description"]')["content"], path
         assert "http://" not in posting["description"] and "https://" not in posting["description"], path
         assert posting["description"] != headline, path
@@ -213,7 +219,10 @@ def main():
         if byline_name in (AUTHOR_NAME, *AUTHOR_ALIASES):
             assert author["url"] == SITE + AUTHOR_PATH and author["@id"] == SITE + AUTHOR_PATH + "#tingbai", path
             assert byline.select_one('a[rel="author"]')["href"] == AUTHOR_PATH, path
+        elif byline_name == "测试游记":
+            assert author["@type"] == "Organization" and author["url"] == SITE + "/", path
         else:
+            assert author["@type"] == "Person", path
             assert "@id" not in author and "url" not in author and not byline.a, path
         if "image" in posting:
             assert markup.select_one('meta[name="robots"]')["content"] == "max-image-preview:large", path
@@ -228,6 +237,32 @@ def main():
         assert bool(guide) != bool(card), path
         guide_counts[guide["data-reading-kind"] if guide else "original-editorial"] += 1
         original_body = markup.select_one(".post-body")
+        assert markup.select_one('meta[name="author"]')["content"] == byline_name, path
+        assert markup.select_one('meta[property="article:published_time"]')["content"] == published, path
+        assert posting.get("keywords", []) == [a.get_text(strip=True) for a in markup.select(".post-tags a")], path
+        if markup.select_one(".series-progress"):
+            assert "篇｜" not in headline and "篇｜" not in markup.title.string, path
+        for seen, text in [(seen_titles, markup.title.string), (seen_summaries, posting["description"])]:
+            assert text and text not in seen, path
+            seen.add(text)
+        review = GUIDES.get(article.stem) or NOTES.get(article.stem) or EVIDENCE.get(article.stem)
+        if review:
+            question, answer = review[:2]
+            panel = card or guide
+            assert panel.h2.get_text(strip=True) == question and question.endswith("？"), path
+            assert answer == posting["abstract"] and answer in panel.get_text(" ", strip=True), path
+            assert question not in seen_questions and answer not in seen_answers, path
+            seen_questions.add(question)
+            seen_answers.add(answer)
+        if article.stem in GUIDES:
+            anchor = review[2]
+            reference = guide.select_one(".reading-scope a")
+            assert unquote(reference["href"]) == "#" + anchor, path
+            assert guide.time["datetime"] == posting["dateModified"][:10], path
+            if anchor != "article-text":
+                source = original_body.find(id=anchor)
+                assert source and compact(source.get_text(" ", strip=True)) == reference.get_text(strip=True), path
+                assert not SENSITIVE_LINE.search(anchor) and not HARD_RISK.search(anchor), path
         if card:
             links = card.select('dd a[href^="#"]')
             for link, anchor in zip(links, EVIDENCE[article.stem][4], strict=True):
@@ -254,7 +289,7 @@ def main():
             assert guide.find_next_sibling() == original_body and guide.select_one("h2"), path
             assert not guide.select("script, code, pre, img, iframe"), path
             kind = guide["data-reading-kind"]
-            assert guide.name == ("section" if kind == "editorial" else "aside"), path
+            assert guide.name == ("section" if kind == "editorial" or article.stem in GUIDES else "aside"), path
             for entry in guide.select('a[href^="#"]'):
                 fragment = unquote(entry["href"][1:])
                 assert fragment == "article-text" or original_body.find(id=fragment), (path, fragment)
@@ -510,6 +545,7 @@ def main():
                 assert dimensions(path, ROOT)[0] == int(width[:-1])
     print(f"OK: {len(expected)} Xiaoxiao library entries; 25-series navigation; exact archive alias consolidation; footer contacts.")
     assert sum(guide_counts.values()) == len(articles)
+    print(f"OK: {len(seen_questions)}/{len(articles)} distinct reviewed questions with visible answers and source links.")
     print("OK: cited article reading leads: " + ", ".join(f"{k}={v}" for k, v in sorted(guide_counts.items())))
     print(f"OK: {len(paths)} canonical sitemap routes; {len(articles)} articles; {len(EVIDENCE)} evidence cards; {len(WATCH)} complete watch transcripts.")
 

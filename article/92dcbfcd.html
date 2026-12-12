@@ -4,31 +4,33 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Python 测试开发进阶 · 第 47 篇｜App 性能测试：采集日志、CPU、启动时间与流量 · 测试游记</title>
-  <meta name="description" content="测试开发进阶(四十七)日志分析使用adb获取日志 12$ adb logcat $ adb logcat &gt; logcat_1215.log">
-  <meta property="og:title" content="Python 测试开发进阶 · 第 47 篇｜App 性能测试：采集日志、CPU、启动时间与流量 · 测试游记">
-  <meta property="og:description" content="测试开发进阶(四十七)日志分析使用adb获取日志 12$ adb logcat $ adb logcat &gt; logcat_1215.log">
+  <title>App 性能测试：采集日志、CPU、启动时间与流量 · 测试游记</title>
+  <meta name="description" content="App 性能指标怎么和用户动作对应？先明确启动、浏览或等待的起止时刻，再把日志、CPU 和网络流量按同一时间段对齐。">
+  <meta property="og:title" content="App 性能测试：采集日志、CPU、启动时间与流量 · 测试游记">
+  <meta property="og:description" content="App 性能指标怎么和用户动作对应？先明确启动、浏览或等待的起止时刻，再把日志、CPU 和网络流量按同一时间段对齐。">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="测试游记">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:url" content="https://www.zhongxin.website/article/92dcbfcd.html">
   <meta property="og:image" content="https://www.zhongxin.website/images/article-covers/92dcbfcd.webp">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Python 测试开发进阶 · 第 47 篇｜App 性能测试：采集日志、CPU、启动时间与流量 · 测试游记">
-  <meta name="twitter:description" content="测试开发进阶(四十七)日志分析使用adb获取日志 12$ adb logcat $ adb logcat &gt; logcat_1215.log">
+  <meta name="twitter:title" content="App 性能测试：采集日志、CPU、启动时间与流量 · 测试游记">
+  <meta name="twitter:description" content="App 性能指标怎么和用户动作对应？先明确启动、浏览或等待的起止时刻，再把日志、CPU 和网络流量按同一时间段对齐。">
   <meta name="twitter:image" content="https://www.zhongxin.website/images/article-covers/92dcbfcd.webp">
   <link rel="canonical" href="https://www.zhongxin.website/article/92dcbfcd.html">
   <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
   <link rel="icon" href="/images/trail.svg" type="image/svg+xml">
   <script src="/js/appearance.js"></script>
-  <link rel="stylesheet" href="/css/blog.css?v=20261212">
+  <link rel="stylesheet" href="/css/blog.css?v=20261212-guides">
   <script src="/js/blog.js?v=20261212" defer></script>
   <script id="site-analytics" src="/js/site-analytics.js" data-website-id="1b24a540-f89e-43de-bf0f-d783133d4a28" defer></script>
 
 <meta name="robots" content="max-image-preview:large">
+<meta name="author" content="听白">
+<meta property="article:published_time" content="2019-12-15T17:51:39+08:00">
 <meta name="giscus:backlink" content="https://www.zhongxin.website/article/92dcbfcd.html">
 <script src="/js/comments.js?v=4" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"Python 测试开发进阶 · 第 47 篇｜App 性能测试：采集日志、CPU、启动时间与流量","description":"测试开发进阶(四十七)日志分析使用adb获取日志 12$ adb logcat $ adb logcat > logcat_1215.log","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/92dcbfcd.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/92dcbfcd.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"datePublished":"2019-12-15T17:51:39+08:00","image":"https://www.zhongxin.website/images/article-covers/92dcbfcd.webp","articleSection":["测试与质量","自动化测试","移动端与小程序"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"测试与质量","item":"https://www.zhongxin.website/categories/testing/"},{"@type":"ListItem","position":3,"name":"自动化测试","item":"https://www.zhongxin.website/categories/testing/automation/"},{"@type":"ListItem","position":4,"name":"移动端与小程序","item":"https://www.zhongxin.website/categories/testing/automation/mobile/"},{"@type":"ListItem","position":5,"name":"Python 测试开发进阶 · 第 47 篇｜App 性能测试：采集日志、CPU、启动时间与流量","item":"https://www.zhongxin.website/article/92dcbfcd.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"App 性能测试：采集日志、CPU、启动时间与流量","description":"App 性能指标怎么和用户动作对应？先明确启动、浏览或等待的起止时刻，再把日志、CPU 和网络流量按同一时间段对齐。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/92dcbfcd.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/92dcbfcd.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"abstract":"先明确启动、浏览或等待的起止时刻，再把日志、CPU 和网络流量按同一时间段对齐。","keywords":["Android","ADB","日志","自动化测试"],"datePublished":"2019-12-15T17:51:39+08:00","dateModified":"2026-12-12","image":"https://www.zhongxin.website/images/article-covers/92dcbfcd.webp","articleSection":["测试与质量","自动化测试","移动端与小程序"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"测试与质量","item":"https://www.zhongxin.website/categories/testing/"},{"@type":"ListItem","position":3,"name":"自动化测试","item":"https://www.zhongxin.website/categories/testing/automation/"},{"@type":"ListItem","position":4,"name":"移动端与小程序","item":"https://www.zhongxin.website/categories/testing/automation/mobile/"},{"@type":"ListItem","position":5,"name":"App 性能测试：采集日志、CPU、启动时间与流量","item":"https://www.zhongxin.website/article/92dcbfcd.html"}]}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
@@ -52,7 +54,7 @@
     <header class="article-header">
       <figure class="article-cover"><img src="/images/article-covers/92dcbfcd.webp" alt="" width="1440" height="668" srcset="/images/cover-variants/384/92dcbfcd.webp 384w, /images/cover-variants/768/92dcbfcd.webp 768w, /images/article-covers/92dcbfcd.webp 1440w" sizes="(max-width: 760px) clamp(4.8rem, 24vw, 8rem), min(30vw, 22rem)" decoding="async"></figure>
       <div class="wrap article-heading">
-        <h1 class="post-title" data-topic-title="App 性能测试：采集日志、CPU、启动时间与流量">Python 测试开发进阶 · 第 47 篇｜App 性能测试：采集日志、CPU、启动时间与流量</h1>
+        <h1 class="post-title" data-topic-title="App 性能测试：采集日志、CPU、启动时间与流量"><span class="phrase">App 性能测试：</span>采集日志、CPU、启动时间与流量</h1>
         <div class="entry-meta"><span class="post-author"><a href="/about/" rel="author">听白</a></span><time itemprop="datePublished" datetime="2019-12-15T17:51:39+08:00">2019-12-15</time>
           <span class="post-category" hidden><a href="/categories/Python%E6%B5%8B%E8%AF%95%E5%BC%80%E5%8F%91%E8%BF%9B%E9%98%B6/">Python测试开发进阶</a></span>
           <span class="read-time">约 3 分钟</span>
@@ -63,7 +65,7 @@
     <div class="wrap article-layout with-outline">
       <aside class="outline"><details open><summary><span class="outline-label">本文目录</span><span class="outline-rail-icon" aria-hidden="true"></span><span class="outline-rail-label">目录</span></summary><ol><li><a href="#%E6%97%A5%E5%BF%97%E5%88%86%E6%9E%90">日志分析</a></li><li><a href="#%E5%85%B3%E9%94%AE%E5%AD%97">关键字</a></li><li><a href="#%E6%80%A7%E8%83%BD%E6%8C%87%E6%A0%87">性能指标</a></li><li><a href="#CPU">CPU</a></li><li><a href="#%E5%90%AF%E5%8A%A8%E6%97%B6%E9%97%B4">启动时间</a></li><li><a href="#%E6%B5%81%E9%87%8F">流量</a></li><li><a href="#%E7%94%B5%E9%87%8F">电量</a></li></ol></details></aside>
       <div class="article-main">
-        <aside class="reading-guide" data-reading-kind="sections" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">本文速读</h2><nav aria-label="可核对的原文段落"><ul><li><a href="#%E6%97%A5%E5%BF%97%E5%88%86%E6%9E%90">日志分析</a></li><li><a href="#%E6%80%A7%E8%83%BD%E6%8C%87%E6%A0%87">性能指标</a></li><li><a href="#%E8%AF%BB%E5%8F%96proc%E6%96%87%E4%BB%B6">读取proc文件</a></li></ul></nav><p class="reading-scope"><strong>主题：</strong><a href="/categories/testing/automation/mobile/">移动端与小程序</a></p></aside>
+        <section class="reading-guide" data-reading-kind="reviewed" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">App 性能指标怎么和用户动作对应？</h2><p class="takeaway">先明确启动、浏览或等待的起止时刻，再把日志、CPU 和网络流量按同一时间段对齐。</p><p class="reading-scope">对照原文<a href="#%E6%80%A7%E8%83%BD%E6%8C%87%E6%A0%87">性能指标</a> <small>速读更新于 <time datetime="2026-12-12">2026-12-12</time></small></p></section>
         <div class="post-body" id="article-text"><span id="测试开发进阶-四十七"></span><h2 id="日志分析"><a class="headerlink" href="#日志分析" title="日志分析"></a>日志分析</h2><p id="passage-a0503475e8f3">使用adb获取日志</p>
 <figure class="highlight shell"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/><span class="line">2</span><br/></pre></td><td class="code"><pre id="passage-8612a25b751f"><span class="line"><span class="meta">$</span><span class="bash"> adb logcat</span> </span><br/><span class="line"><span class="meta">$</span><span class="bash"> adb logcat &gt; logcat_1215.log</span></span><br/></pre></td></tr></tbody></table></figure>
 <span id="more"></span>

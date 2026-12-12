@@ -4,31 +4,33 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Git 与 GitLab 协作 · 第 11 篇｜复现 GitLab 合并冲突并处理并行改动 · 测试游记</title>
-  <meta name="description" content="Gitlab合并代码的几种情况开发者权限提交代码并请求合并如下图新建一个 Issue点击提交">
-  <meta property="og:title" content="Git 与 GitLab 协作 · 第 11 篇｜复现 GitLab 合并冲突并处理并行改动 · 测试游记">
-  <meta property="og:description" content="Gitlab合并代码的几种情况开发者权限提交代码并请求合并如下图新建一个 Issue点击提交">
+  <title>复现 GitLab 合并冲突并处理并行改动 · 测试游记</title>
+  <meta name="description" content="两个合并请求分别通过检查，为什么还会冲突？先合入的改动改变了目标分支，另一个请求要对照新的基线重新检查重叠修改。">
+  <meta property="og:title" content="复现 GitLab 合并冲突并处理并行改动 · 测试游记">
+  <meta property="og:description" content="两个合并请求分别通过检查，为什么还会冲突？先合入的改动改变了目标分支，另一个请求要对照新的基线重新检查重叠修改。">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="测试游记">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:url" content="https://www.zhongxin.website/article/500537c1.html">
   <meta property="og:image" content="https://www.zhongxin.website/images/article-covers/500537c1.webp">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Git 与 GitLab 协作 · 第 11 篇｜复现 GitLab 合并冲突并处理并行改动 · 测试游记">
-  <meta name="twitter:description" content="Gitlab合并代码的几种情况开发者权限提交代码并请求合并如下图新建一个 Issue点击提交">
+  <meta name="twitter:title" content="复现 GitLab 合并冲突并处理并行改动 · 测试游记">
+  <meta name="twitter:description" content="两个合并请求分别通过检查，为什么还会冲突？先合入的改动改变了目标分支，另一个请求要对照新的基线重新检查重叠修改。">
   <meta name="twitter:image" content="https://www.zhongxin.website/images/article-covers/500537c1.webp">
   <link rel="canonical" href="https://www.zhongxin.website/article/500537c1.html">
   <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
   <link rel="icon" href="/images/trail.svg" type="image/svg+xml">
   <script src="/js/appearance.js"></script>
-  <link rel="stylesheet" href="/css/blog.css?v=20261212">
+  <link rel="stylesheet" href="/css/blog.css?v=20261212-guides">
   <script src="/js/blog.js?v=20261212" defer></script>
   <script id="site-analytics" src="/js/site-analytics.js" data-website-id="1b24a540-f89e-43de-bf0f-d783133d4a28" defer></script>
 
 <meta name="robots" content="max-image-preview:large">
+<meta name="author" content="听白">
+<meta property="article:published_time" content="2020-06-13T08:43:00+08:00">
 <meta name="giscus:backlink" content="https://www.zhongxin.website/article/500537c1.html">
 <script src="/js/comments.js?v=4" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"Git 与 GitLab 协作 · 第 11 篇｜复现 GitLab 合并冲突并处理并行改动","description":"Gitlab合并代码的几种情况开发者权限提交代码并请求合并如下图新建一个 Issue点击提交","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/500537c1.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/500537c1.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"datePublished":"2020-06-13T08:43:00+08:00","image":"https://www.zhongxin.website/images/article-covers/500537c1.webp","articleSection":["工程工具","Git 与代码协作"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"工程工具","item":"https://www.zhongxin.website/categories/engineering/"},{"@type":"ListItem","position":3,"name":"Git 与代码协作","item":"https://www.zhongxin.website/categories/engineering/git/"},{"@type":"ListItem","position":4,"name":"Git 与 GitLab 协作 · 第 11 篇｜复现 GitLab 合并冲突并处理并行改动","item":"https://www.zhongxin.website/article/500537c1.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"复现 GitLab 合并冲突并处理并行改动","description":"两个合并请求分别通过检查，为什么还会冲突？先合入的改动改变了目标分支，另一个请求要对照新的基线重新检查重叠修改。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/500537c1.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/500537c1.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"abstract":"先合入的改动改变了目标分支，另一个请求要对照新的基线重新检查重叠修改。","keywords":["Git","GitLab","合并请求"],"datePublished":"2020-06-13T08:43:00+08:00","dateModified":"2026-12-12","image":"https://www.zhongxin.website/images/article-covers/500537c1.webp","articleSection":["工程工具","Git 与代码协作"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"工程工具","item":"https://www.zhongxin.website/categories/engineering/"},{"@type":"ListItem","position":3,"name":"Git 与代码协作","item":"https://www.zhongxin.website/categories/engineering/git/"},{"@type":"ListItem","position":4,"name":"复现 GitLab 合并冲突并处理并行改动","item":"https://www.zhongxin.website/article/500537c1.html"}]}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
@@ -52,7 +54,7 @@
     <header class="article-header">
       <figure class="article-cover"><img src="/images/article-covers/500537c1.webp" alt="" width="1440" height="668" srcset="/images/cover-variants/384/500537c1.webp 384w, /images/cover-variants/768/500537c1.webp 768w, /images/article-covers/500537c1.webp 1440w" sizes="(max-width: 760px) clamp(4.8rem, 24vw, 8rem), min(30vw, 22rem)" decoding="async"></figure>
       <div class="wrap article-heading">
-        <h1 class="post-title" data-topic-title="复现 GitLab 合并冲突并处理并行改动">Git 与 GitLab 协作 · 第 11 篇｜复现 GitLab 合并冲突并处理并行改动</h1>
+        <h1 class="post-title" data-topic-title="复现 GitLab 合并冲突并处理并行改动">复现 GitLab 合并冲突并处理并行改动</h1>
         <div class="entry-meta"><span class="post-author"><a href="/about/" rel="author">听白</a></span><time itemprop="datePublished" datetime="2020-06-13T08:43:00+08:00">2020-06-13</time>
           <span class="post-category" hidden><a href="/categories/Git/">Git</a></span>
           <span class="read-time">约 1 分钟</span>
@@ -63,7 +65,7 @@
     <div class="wrap article-layout with-outline">
       <aside class="outline"><details open><summary><span class="outline-label">本文目录</span><span class="outline-rail-icon" aria-hidden="true"></span><span class="outline-rail-label">目录</span></summary><ol><li><a href="#%E5%BC%80%E5%8F%91%E8%80%85%E6%9D%83%E9%99%90%E6%8F%90%E4%BA%A4%E4%BB%A3%E7%A0%81%E5%B9%B6%E8%AF%B7%E6%B1%82%E5%90%88%E5%B9%B6">开发者权限提交代码并请求合并</a></li><li><a href="#%E4%B8%A4%E4%B8%AA%E5%90%88%E5%B9%B6%E5%85%88%E5%90%8E%E4%BF%AE%E6%94%B9%E4%BA%86%E6%96%87%E4%BB%B6%E4%B8%8D%E5%90%8C%E4%BD%8D%E7%BD%AE">两个合并先后修改了文件不同位置</a></li><li><a href="#%E4%B8%A4%E4%B8%AA%E5%90%88%E5%B9%B6%E5%85%88%E5%90%8E%E4%BF%AE%E6%94%B9%E4%BA%86%E6%96%87%E4%BB%B6%E5%90%8C%E4%B8%80%E4%B8%AA%E4%BD%8D%E7%BD%AE">两个合并先后修改了文件同一个位置</a></li></ol></details></aside>
       <div class="article-main">
-        <aside class="reading-guide" data-reading-kind="sections" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">本文速读</h2><nav aria-label="可核对的原文段落"><ul><li><a href="#%E5%BC%80%E5%8F%91%E8%80%85%E6%9D%83%E9%99%90%E6%8F%90%E4%BA%A4%E4%BB%A3%E7%A0%81%E5%B9%B6%E8%AF%B7%E6%B1%82%E5%90%88%E5%B9%B6">开发者权限提交代码并请求合并</a></li><li><a href="#%E4%B8%A4%E4%B8%AA%E5%90%88%E5%B9%B6%E5%85%88%E5%90%8E%E4%BF%AE%E6%94%B9%E4%BA%86%E6%96%87%E4%BB%B6%E4%B8%8D%E5%90%8C%E4%BD%8D%E7%BD%AE">两个合并先后修改了文件不同位置</a></li><li><a href="#%E4%B8%A4%E4%B8%AA%E5%90%88%E5%B9%B6%E5%85%88%E5%90%8E%E4%BF%AE%E6%94%B9%E4%BA%86%E6%96%87%E4%BB%B6%E5%90%8C%E4%B8%80%E4%B8%AA%E4%BD%8D%E7%BD%AE">两个合并先后修改了文件同一个位置</a></li></ul></nav><p class="reading-scope"><strong>主题：</strong><a href="/categories/engineering/git/">Git 与代码协作</a></p></aside>
+        <section class="reading-guide" data-reading-kind="reviewed" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">两个合并请求分别通过检查，为什么还会冲突？</h2><p class="takeaway">先合入的改动改变了目标分支，另一个请求要对照新的基线重新检查重叠修改。</p><p class="reading-scope">对照原文<a href="#%E4%B8%A4%E4%B8%AA%E5%90%88%E5%B9%B6%E5%85%88%E5%90%8E%E4%BF%AE%E6%94%B9%E4%BA%86%E6%96%87%E4%BB%B6%E4%B8%8D%E5%90%8C%E4%BD%8D%E7%BD%AE">两个合并先后修改了文件不同位置</a> <small>速读更新于 <time datetime="2026-12-12">2026-12-12</time></small></p></section>
         <div class="post-body" id="article-text"><span id="Gitlab合并代码的几种情况"></span><h2 id="开发者权限提交代码并请求合并"><a class="headerlink" href="#开发者权限提交代码并请求合并" title="开发者权限提交代码并请求合并"></a>开发者权限提交代码并请求合并</h2><p id="passage-4a4213b2262f">如下图新建一个 <code>Issue</code>点击提交</p>
 <p><img alt="Issue创建" decoding="async" height="716" loading="lazy" src="/images/blog-media/e3e44befac04c150825d.webp" width="1080"/></p>
 <span id="more"></span>

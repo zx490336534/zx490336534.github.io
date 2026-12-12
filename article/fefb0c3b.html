@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Python 测试开发进阶 · 第 35 篇｜导入测试平台数据并生成项目统计 · 测试游记</title>
+  <title>导入测试平台数据并生成项目统计 · 测试游记</title>
   <meta name="description" content="记录测试平台如何导入已有测试数据，从连接数据库、选择执行目标到生成项目统计。">
-  <meta property="og:title" content="Python 测试开发进阶 · 第 35 篇｜导入测试平台数据并生成项目统计 · 测试游记">
+  <meta property="og:title" content="导入测试平台数据并生成项目统计 · 测试游记">
   <meta property="og:description" content="记录测试平台如何导入已有测试数据，从连接数据库、选择执行目标到生成项目统计。">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="测试游记">
@@ -14,21 +14,23 @@
   <meta property="og:url" content="https://www.zhongxin.website/article/fefb0c3b.html">
   <meta property="og:image" content="https://www.zhongxin.website/images/article-covers/fefb0c3b.webp">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Python 测试开发进阶 · 第 35 篇｜导入测试平台数据并生成项目统计 · 测试游记">
+  <meta name="twitter:title" content="导入测试平台数据并生成项目统计 · 测试游记">
   <meta name="twitter:description" content="记录测试平台如何导入已有测试数据，从连接数据库、选择执行目标到生成项目统计。">
   <meta name="twitter:image" content="https://www.zhongxin.website/images/article-covers/fefb0c3b.webp">
   <link rel="canonical" href="https://www.zhongxin.website/article/fefb0c3b.html">
   <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
   <link rel="icon" href="/images/trail.svg" type="image/svg+xml">
   <script src="/js/appearance.js"></script>
-  <link rel="stylesheet" href="/css/blog.css?v=20261212">
+  <link rel="stylesheet" href="/css/blog.css?v=20261212-guides">
   <script src="/js/blog.js?v=20261212" defer></script>
   <script id="site-analytics" src="/js/site-analytics.js" data-website-id="1b24a540-f89e-43de-bf0f-d783133d4a28" defer></script>
 
 <meta name="robots" content="max-image-preview:large">
+<meta name="author" content="听白">
+<meta property="article:published_time" content="2019-11-07T17:51:38+08:00">
 <meta name="giscus:backlink" content="https://www.zhongxin.website/article/fefb0c3b.html">
 <script src="/js/comments.js?v=4" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"Python 测试开发进阶 · 第 35 篇｜导入测试平台数据并生成项目统计","description":"记录测试平台如何导入已有测试数据，从连接数据库、选择执行目标到生成项目统计。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/fefb0c3b.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/fefb0c3b.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"datePublished":"2019-11-07T17:51:38+08:00","image":"https://www.zhongxin.website/images/article-covers/fefb0c3b.webp","articleSection":["测试与质量","测试平台与工具"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"测试与质量","item":"https://www.zhongxin.website/categories/testing/"},{"@type":"ListItem","position":3,"name":"测试平台与工具","item":"https://www.zhongxin.website/categories/testing/platforms/"},{"@type":"ListItem","position":4,"name":"Python 测试开发进阶 · 第 35 篇｜导入测试平台数据并生成项目统计","item":"https://www.zhongxin.website/article/fefb0c3b.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"导入测试平台数据并生成项目统计","description":"记录测试平台如何导入已有测试数据，从连接数据库、选择执行目标到生成项目统计。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/fefb0c3b.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/fefb0c3b.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"abstract":"按项目核对导入前后的明细数量，再用相同范围重算统计值，检查关联错位或重复导入。","keywords":["测试平台","Django","数据建模"],"datePublished":"2019-11-07T17:51:38+08:00","dateModified":"2026-12-12","image":"https://www.zhongxin.website/images/article-covers/fefb0c3b.webp","articleSection":["测试与质量","测试平台与工具"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"测试与质量","item":"https://www.zhongxin.website/categories/testing/"},{"@type":"ListItem","position":3,"name":"测试平台与工具","item":"https://www.zhongxin.website/categories/testing/platforms/"},{"@type":"ListItem","position":4,"name":"导入测试平台数据并生成项目统计","item":"https://www.zhongxin.website/article/fefb0c3b.html"}]}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
@@ -52,7 +54,7 @@
     <header class="article-header">
       <figure class="article-cover"><img src="/images/article-covers/fefb0c3b.webp" alt="" width="1440" height="668" srcset="/images/cover-variants/384/fefb0c3b.webp 384w, /images/cover-variants/768/fefb0c3b.webp 768w, /images/article-covers/fefb0c3b.webp 1440w" sizes="(max-width: 760px) clamp(4.8rem, 24vw, 8rem), min(30vw, 22rem)" decoding="async"></figure>
       <div class="wrap article-heading">
-        <h1 class="post-title" data-topic-title="导入测试平台数据并生成项目统计">Python 测试开发进阶 · 第 35 篇｜导入测试平台数据并生成项目统计</h1>
+        <h1 class="post-title" data-topic-title="导入测试平台数据并生成项目统计">导入测试平台数据并生成项目统计</h1>
         <div class="entry-meta"><span class="post-author"><a href="/about/" rel="author">听白</a></span><time itemprop="datePublished" datetime="2019-11-07T17:51:38+08:00">2019-11-07</time>
           <span class="post-category" hidden><a href="/categories/Python%E6%B5%8B%E8%AF%95%E5%BC%80%E5%8F%91%E8%BF%9B%E9%98%B6/">Python测试开发进阶</a></span>
           <span class="read-time">约 4 分钟</span>
@@ -63,7 +65,7 @@
     <div class="wrap article-layout with-outline">
       <aside class="outline"><details open><summary><span class="outline-label">本文目录</span><span class="outline-rail-icon" aria-hidden="true"></span><span class="outline-rail-label">目录</span></summary><ol><li><a href="#%E5%AF%BC%E5%85%A5%E6%B5%8B%E8%AF%95%E6%95%B0%E6%8D%AE">导入测试数据</a></li><li><a href="#%E5%9C%A8Pycharm%E4%B8%AD%E8%BF%9E%E6%8E%A5%E6%95%B0%E6%8D%AE%E5%BA%93">在Pycharm中连接数据库</a></li><li><a href="#%E6%89%A7%E8%A1%8Csql">执行sql</a></li><li><a href="#%E9%80%89%E6%8B%A9%E6%89%A7%E8%A1%8C%E7%9A%84%E7%9B%AE%E6%A0%87">选择执行的目标</a></li><li><a href="#%E5%A4%84%E7%90%86%E6%97%B6%E9%97%B4%E6%A0%BC%E5%BC%8F">处理时间格式</a></li><li><a href="#%E8%8E%B7%E5%8F%96%E9%A1%B9%E7%9B%AE%E6%95%B0%E6%8D%AE">获取项目数据</a></li><li><a href="#%E8%8E%B7%E5%8F%96%E6%8E%A5%E5%8F%A3%E6%80%BB%E6%95%B0">获取接口总数</a></li><li><a href="#%E8%8E%B7%E5%8F%96%E7%94%A8%E4%BE%8B%E6%80%BB%E6%95%B0">获取用例总数</a></li><li><a href="#%E8%8E%B7%E5%8F%96%E9%85%8D%E7%BD%AE%E6%95%B0%E9%87%8F">获取配置数量</a></li><li><a href="#%E8%8E%B7%E5%8F%96%E6%B5%8B%E8%AF%95%E5%A5%97%E4%BB%B6%E6%80%BB%E6%95%B0">获取测试套件总数</a></li><li><a href="#%E6%95%B4%E4%B8%AA%E5%87%BD%E6%95%B0">整个函数</a></li><li><a href="#%E7%BB%93%E6%9E%9C">结果</a></li><li><a href="#%E8%BF%94%E5%9B%9E%E5%88%86%E9%A1%B5%E5%86%85%E5%AE%B9">返回分页内容</a></li></ol></details></aside>
       <div class="article-main">
-        <aside class="reading-guide" data-reading-kind="sections" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">本文速读</h2><nav aria-label="可核对的原文段落"><ul><li><a href="#%E5%AF%BC%E5%85%A5%E6%B5%8B%E8%AF%95%E6%95%B0%E6%8D%AE">导入测试数据</a></li><li><a href="#%E9%80%89%E6%8B%A9%E6%89%A7%E8%A1%8C%E7%9A%84%E7%9B%AE%E6%A0%87">选择执行的目标</a></li><li><a href="#%E5%A4%84%E7%90%86%E6%97%B6%E9%97%B4%E6%A0%BC%E5%BC%8F">处理时间格式</a></li></ul></nav><p class="reading-scope"><strong>主题：</strong><a href="/categories/testing/platforms/">测试平台与工具</a></p></aside>
+        <section class="reading-guide" data-reading-kind="reviewed" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">历史测试数据导入后怎样验证统计？</h2><p class="takeaway">按项目核对导入前后的明细数量，再用相同范围重算统计值，检查关联错位或重复导入。</p><p class="reading-scope">对照原文<a href="#%E5%AF%BC%E5%85%A5%E6%B5%8B%E8%AF%95%E6%95%B0%E6%8D%AE">导入测试数据</a> <small>速读更新于 <time datetime="2026-12-12">2026-12-12</time></small></p></section>
         <div class="post-body" id="article-text"><span id="测试开发进阶-三十五"></span><h2 id="导入测试数据"><a class="headerlink" href="#导入测试数据" title="导入测试数据"></a>导入测试数据</h2><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="三组颜色不同的虚构样例进入空目录，最后形成可核对的静态记录集。" decoding="async" height="466" loading="lazy" src="/images/article-figures/fefb0c3b-api-counts-import-known-offline-fixtures.webp" width="1400"/><figcaption>先准备一批数量和归属都已知的测试样例。这样看到项目统计时，就能判断差异出在计数逻辑，还是测试数据本身。</figcaption></figure><h3 id="在Pycharm中连接数据库"><a class="headerlink" href="#在Pycharm中连接数据库" title="在Pycharm中连接数据库"></a>在Pycharm中连接数据库</h3><p><img alt="Pycharm连接数据库" decoding="async" height="1088" loading="lazy" src="/images/blog-media/7b65f0e116c7e5bd4df5.webp" width="612"/></p>
 <h3 id="执行sql"><a class="headerlink" href="#执行sql" title="执行sql"></a>执行sql</h3><p id="passage-16c731c43b56">测试数据在：<code>https://github.com/zx490336534/ApiTest/tree/master/test</code>按照顺序执行</p>
 <p><img alt="执行sql" decoding="async" height="1184" loading="lazy" src="/images/blog-media/08a976e9948d91d325b7.webp" width="726"/></p>

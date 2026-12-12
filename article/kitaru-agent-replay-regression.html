@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>用 Kitaru 把一次 Agent 失败变成回归测试 · 测试游记</title>
-  <meta name="description" content="用构造的退款样本演示如何按工具调用判定失败，在 Kitaru 重放中固定输入和策略，再比较基线与候选结果。">
+  <meta name="description" content="如何验证 Agent 从未尝试退款？通过 Kitaru 回放工具事件，对照转人工、退款失败和未行动三个样例，检查断言能否识别错误路径。">
   <meta property="og:title" content="用 Kitaru 把一次 Agent 失败变成回归测试 · 测试游记">
-  <meta property="og:description" content="用构造的退款样本演示如何按工具调用判定失败，在 Kitaru 重放中固定输入和策略，再比较基线与候选结果。">
+  <meta property="og:description" content="如何验证 Agent 从未尝试退款？通过 Kitaru 回放工具事件，对照转人工、退款失败和未行动三个样例，检查断言能否识别错误路径。">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="测试游记">
   <meta property="og:locale" content="zh_CN">
@@ -15,20 +15,22 @@
   <meta property="og:image" content="https://www.zhongxin.website/images/article-covers/kitaru-agent-replay-regression.webp">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="用 Kitaru 把一次 Agent 失败变成回归测试 · 测试游记">
-  <meta name="twitter:description" content="用构造的退款样本演示如何按工具调用判定失败，在 Kitaru 重放中固定输入和策略，再比较基线与候选结果。">
+  <meta name="twitter:description" content="如何验证 Agent 从未尝试退款？通过 Kitaru 回放工具事件，对照转人工、退款失败和未行动三个样例，检查断言能否识别错误路径。">
   <meta name="twitter:image" content="https://www.zhongxin.website/images/article-covers/kitaru-agent-replay-regression.webp">
   <link rel="canonical" href="https://www.zhongxin.website/article/kitaru-agent-replay-regression.html">
   <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
   <link rel="icon" href="/images/trail.svg" type="image/svg+xml">
   <script src="/js/appearance.js"></script>
-  <link rel="stylesheet" href="/css/blog.css?v=20261212">
+  <link rel="stylesheet" href="/css/blog.css?v=20261212-guides">
   <script src="/js/blog.js?v=20261212" defer></script>
   <script id="site-analytics" src="/js/site-analytics.js" data-website-id="1b24a540-f89e-43de-bf0f-d783133d4a28" defer></script>
   <meta name="blog-cover" content="/images/blog-covers/kitaru-agent-replay-regression.webp">
 <meta name="robots" content="max-image-preview:large">
+<meta name="author" content="听白">
+<meta property="article:published_time" content="2026-11-25">
 <meta name="giscus:backlink" content="https://www.zhongxin.website/article/kitaru-agent-replay-regression.html">
 <script src="/js/comments.js?v=4" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"用 Kitaru 把一次 Agent 失败变成回归测试","description":"用构造的退款样本演示如何按工具调用判定失败，在 Kitaru 重放中固定输入和策略，再比较基线与候选结果。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/kitaru-agent-replay-regression.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/kitaru-agent-replay-regression.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"datePublished":"2026-11-25","dateModified":"2026-11-25","image":"https://www.zhongxin.website/images/article-covers/kitaru-agent-replay-regression.webp","articleSection":["测试与质量","质量工程"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"测试与质量","item":"https://www.zhongxin.website/categories/testing/"},{"@type":"ListItem","position":3,"name":"质量工程","item":"https://www.zhongxin.website/categories/testing/quality/"},{"@type":"ListItem","position":4,"name":"用 Kitaru 把一次 Agent 失败变成回归测试","item":"https://www.zhongxin.website/article/kitaru-agent-replay-regression.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"用 Kitaru 把一次 Agent 失败变成回归测试","description":"如何验证 Agent 从未尝试退款？通过 Kitaru 回放工具事件，对照转人工、退款失败和未行动三个样例，检查断言能否识别错误路径。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/kitaru-agent-replay-regression.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/kitaru-agent-replay-regression.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"abstract":"用完整工具事件校验「没有尝试退款」且「成功升级人工」，不只看最后一句回复。","keywords":["Kitaru","Agent 评测","回归测试"],"datePublished":"2026-11-25","dateModified":"2026-11-25","image":"https://www.zhongxin.website/images/article-covers/kitaru-agent-replay-regression.webp","articleSection":["测试与质量","质量工程"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"测试与质量","item":"https://www.zhongxin.website/categories/testing/"},{"@type":"ListItem","position":3,"name":"质量工程","item":"https://www.zhongxin.website/categories/testing/quality/"},{"@type":"ListItem","position":4,"name":"用 Kitaru 把一次 Agent 失败变成回归测试","item":"https://www.zhongxin.website/article/kitaru-agent-replay-regression.html"}]}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>

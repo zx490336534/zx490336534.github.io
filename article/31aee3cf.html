@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Python 测试开发进阶 · 第 38 篇｜在测试平台生成并执行 YAML 用例 · 测试游记</title>
+  <title>在测试平台生成并执行 YAML 用例 · 测试游记</title>
   <meta name="description" content="从测试平台里的用例数据生成 YAML 文件，再执行生成的用例，串起编辑和运行两个环节。">
-  <meta property="og:title" content="Python 测试开发进阶 · 第 38 篇｜在测试平台生成并执行 YAML 用例 · 测试游记">
+  <meta property="og:title" content="在测试平台生成并执行 YAML 用例 · 测试游记">
   <meta property="og:description" content="从测试平台里的用例数据生成 YAML 文件，再执行生成的用例，串起编辑和运行两个环节。">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="测试游记">
@@ -14,21 +14,23 @@
   <meta property="og:url" content="https://www.zhongxin.website/article/31aee3cf.html">
   <meta property="og:image" content="https://www.zhongxin.website/images/article-covers/31aee3cf.webp">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Python 测试开发进阶 · 第 38 篇｜在测试平台生成并执行 YAML 用例 · 测试游记">
+  <meta name="twitter:title" content="在测试平台生成并执行 YAML 用例 · 测试游记">
   <meta name="twitter:description" content="从测试平台里的用例数据生成 YAML 文件，再执行生成的用例，串起编辑和运行两个环节。">
   <meta name="twitter:image" content="https://www.zhongxin.website/images/article-covers/31aee3cf.webp">
   <link rel="canonical" href="https://www.zhongxin.website/article/31aee3cf.html">
   <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
   <link rel="icon" href="/images/trail.svg" type="image/svg+xml">
   <script src="/js/appearance.js"></script>
-  <link rel="stylesheet" href="/css/blog.css?v=20261212">
+  <link rel="stylesheet" href="/css/blog.css?v=20261212-guides">
   <script src="/js/blog.js?v=20261212" defer></script>
   <script id="site-analytics" src="/js/site-analytics.js" data-website-id="1b24a540-f89e-43de-bf0f-d783133d4a28" defer></script>
 
 <meta name="robots" content="max-image-preview:large">
+<meta name="author" content="听白">
+<meta property="article:published_time" content="2019-11-15T17:51:38+08:00">
 <meta name="giscus:backlink" content="https://www.zhongxin.website/article/31aee3cf.html">
 <script src="/js/comments.js?v=4" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"Python 测试开发进阶 · 第 38 篇｜在测试平台生成并执行 YAML 用例","description":"从测试平台里的用例数据生成 YAML 文件，再执行生成的用例，串起编辑和运行两个环节。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/31aee3cf.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/31aee3cf.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"datePublished":"2019-11-15T17:51:38+08:00","image":"https://www.zhongxin.website/images/article-covers/31aee3cf.webp","articleSection":["测试与质量","测试平台与工具"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"测试与质量","item":"https://www.zhongxin.website/categories/testing/"},{"@type":"ListItem","position":3,"name":"测试平台与工具","item":"https://www.zhongxin.website/categories/testing/platforms/"},{"@type":"ListItem","position":4,"name":"Python 测试开发进阶 · 第 38 篇｜在测试平台生成并执行 YAML 用例","item":"https://www.zhongxin.website/article/31aee3cf.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"在测试平台生成并执行 YAML 用例","description":"从测试平台里的用例数据生成 YAML 文件，再执行生成的用例，串起编辑和运行两个环节。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/31aee3cf.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/31aee3cf.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"abstract":"把页面保存的步骤和参数组织成 YAML，先核对生成内容，再执行文件并把结果关联回原用例。","keywords":["测试平台","Django","HttpRunner"],"datePublished":"2019-11-15T17:51:38+08:00","dateModified":"2026-12-12","image":"https://www.zhongxin.website/images/article-covers/31aee3cf.webp","articleSection":["测试与质量","测试平台与工具"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"测试与质量","item":"https://www.zhongxin.website/categories/testing/"},{"@type":"ListItem","position":3,"name":"测试平台与工具","item":"https://www.zhongxin.website/categories/testing/platforms/"},{"@type":"ListItem","position":4,"name":"在测试平台生成并执行 YAML 用例","item":"https://www.zhongxin.website/article/31aee3cf.html"}]}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
@@ -52,7 +54,7 @@
     <header class="article-header">
       <figure class="article-cover"><img src="/images/article-covers/31aee3cf.webp" alt="" width="1440" height="668" srcset="/images/cover-variants/384/31aee3cf.webp 384w, /images/cover-variants/768/31aee3cf.webp 768w, /images/article-covers/31aee3cf.webp 1440w" sizes="(max-width: 760px) clamp(4.8rem, 24vw, 8rem), min(30vw, 22rem)" decoding="async"></figure>
       <div class="wrap article-heading">
-        <h1 class="post-title" data-topic-title="在测试平台生成并执行 YAML 用例">Python 测试开发进阶 · 第 38 篇｜在测试平台生成并执行 YAML 用例</h1>
+        <h1 class="post-title" data-topic-title="在测试平台生成并执行 YAML 用例">在测试平台生成并执行 YAML 用例</h1>
         <div class="entry-meta"><span class="post-author"><a href="/about/" rel="author">听白</a></span><time itemprop="datePublished" datetime="2019-11-15T17:51:38+08:00">2019-11-15</time>
           <span class="post-category" hidden><a href="/categories/Python%E6%B5%8B%E8%AF%95%E5%BC%80%E5%8F%91%E8%BF%9B%E9%98%B6/">Python测试开发进阶</a></span>
           <span class="read-time">约 7 分钟</span>
@@ -63,7 +65,7 @@
     <div class="wrap article-layout with-outline">
       <aside class="outline"><details open><summary><span class="outline-label">本文目录</span><span class="outline-rail-icon" aria-hidden="true"></span><span class="outline-rail-label">目录</span></summary><ol><li><a href="#%E7%94%A8%E4%BE%8B%E6%A8%A1%E5%9D%97">用例模块</a></li><li><a href="#%E7%94%9F%E6%88%90yaml%E7%94%A8%E4%BE%8B">生成yaml用例</a></li><li><a href="#%E6%89%A7%E8%A1%8Cyaml%E6%96%87%E4%BB%B6">执行yaml文件</a></li></ol></details></aside>
       <div class="article-main">
-        <aside class="reading-guide" data-reading-kind="sections" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">本文速读</h2><nav aria-label="可核对的原文段落"><ul><li><a href="#%E7%94%A8%E4%BE%8B%E6%A8%A1%E5%9D%97">用例模块</a></li><li><a href="#%E7%94%9F%E6%88%90yaml%E7%94%A8%E4%BE%8B">生成yaml用例</a></li><li><a href="#%E6%89%A7%E8%A1%8Cyaml%E6%96%87%E4%BB%B6">执行yaml文件</a></li></ul></nav><p class="reading-scope"><strong>主题：</strong><a href="/categories/testing/platforms/">测试平台与工具</a></p></aside>
+        <section class="reading-guide" data-reading-kind="reviewed" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">平台里的用例如何变成可执行文件？</h2><p class="takeaway">把页面保存的步骤和参数组织成 YAML，先核对生成内容，再执行文件并把结果关联回原用例。</p><p class="reading-scope">对照原文<a href="#%E7%94%9F%E6%88%90yaml%E7%94%A8%E4%BE%8B">生成yaml用例</a> <small>速读更新于 <time datetime="2026-12-12">2026-12-12</time></small></p></section>
         <div class="post-body" id="article-text"><span id="测试开发进阶-三十八"></span><h2 id="用例模块"><a class="headerlink" href="#用例模块" title="用例模块"></a>用例模块</h2><p id="passage-16d27e110fcc">需要使用httprunner来进行用例的执行与报告的生成</p>
 <p id="passage-140676af0c1d">所以我们需要生成一个yaml用例文件，再执行它</p>
 <span id="more"></span>

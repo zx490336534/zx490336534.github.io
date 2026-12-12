@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Python 测试开发进阶 · 第 07 篇｜Python 元类与对象引用：动态建类与深浅拷贝 · 测试游记</title>
+  <title>Python 元类与对象引用：动态建类与深浅拷贝 · 测试游记</title>
   <meta name="description" content="用 type 动态创建类，理解元类与实例的关系，再通过深浅拷贝比较对象引用的变化。">
-  <meta property="og:title" content="Python 测试开发进阶 · 第 07 篇｜Python 元类与对象引用：动态建类与深浅拷贝 · 测试游记">
+  <meta property="og:title" content="Python 元类与对象引用：动态建类与深浅拷贝 · 测试游记">
   <meta property="og:description" content="用 type 动态创建类，理解元类与实例的关系，再通过深浅拷贝比较对象引用的变化。">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="测试游记">
@@ -14,21 +14,23 @@
   <meta property="og:url" content="https://www.zhongxin.website/article/d63b1e9.html">
   <meta property="og:image" content="https://www.zhongxin.website/images/article-covers/d63b1e9.webp">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Python 测试开发进阶 · 第 07 篇｜Python 元类与对象引用：动态建类与深浅拷贝 · 测试游记">
+  <meta name="twitter:title" content="Python 元类与对象引用：动态建类与深浅拷贝 · 测试游记">
   <meta name="twitter:description" content="用 type 动态创建类，理解元类与实例的关系，再通过深浅拷贝比较对象引用的变化。">
   <meta name="twitter:image" content="https://www.zhongxin.website/images/article-covers/d63b1e9.webp">
   <link rel="canonical" href="https://www.zhongxin.website/article/d63b1e9.html">
   <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
   <link rel="icon" href="/images/trail.svg" type="image/svg+xml">
   <script src="/js/appearance.js"></script>
-  <link rel="stylesheet" href="/css/blog.css?v=20261212">
+  <link rel="stylesheet" href="/css/blog.css?v=20261212-guides">
   <script src="/js/blog.js?v=20261212" defer></script>
   <script id="site-analytics" src="/js/site-analytics.js" data-website-id="1b24a540-f89e-43de-bf0f-d783133d4a28" defer></script>
 
 <meta name="robots" content="max-image-preview:large">
+<meta name="author" content="听白">
+<meta property="article:published_time" content="2019-08-20T08:12:00+08:00">
 <meta name="giscus:backlink" content="https://www.zhongxin.website/article/d63b1e9.html">
 <script src="/js/comments.js?v=4" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"Python 测试开发进阶 · 第 07 篇｜Python 元类与对象引用：动态建类与深浅拷贝","description":"用 type 动态创建类，理解元类与实例的关系，再通过深浅拷贝比较对象引用的变化。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/d63b1e9.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/d63b1e9.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"datePublished":"2019-08-20T08:12:00+08:00","image":"https://www.zhongxin.website/images/article-covers/d63b1e9.webp","articleSection":["开发技术","Python 编程"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"开发技术","item":"https://www.zhongxin.website/categories/development/"},{"@type":"ListItem","position":3,"name":"Python 编程","item":"https://www.zhongxin.website/categories/development/python/"},{"@type":"ListItem","position":4,"name":"Python 测试开发进阶 · 第 07 篇｜Python 元类与对象引用：动态建类与深浅拷贝","item":"https://www.zhongxin.website/article/d63b1e9.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"Python 元类与对象引用：动态建类与深浅拷贝","description":"用 type 动态创建类，理解元类与实例的关系，再通过深浅拷贝比较对象引用的变化。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/d63b1e9.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/d63b1e9.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"abstract":"给出类名、基类和属性映射，可以在运行时构造类对象。创建类和复制已有实例是两种不同操作。","keywords":["Python","元类"],"datePublished":"2019-08-20T08:12:00+08:00","dateModified":"2026-12-12","image":"https://www.zhongxin.website/images/article-covers/d63b1e9.webp","articleSection":["开发技术","Python 编程"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"开发技术","item":"https://www.zhongxin.website/categories/development/"},{"@type":"ListItem","position":3,"name":"Python 编程","item":"https://www.zhongxin.website/categories/development/python/"},{"@type":"ListItem","position":4,"name":"Python 元类与对象引用：动态建类与深浅拷贝","item":"https://www.zhongxin.website/article/d63b1e9.html"}]}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
@@ -52,7 +54,7 @@
     <header class="article-header">
       <figure class="article-cover"><img src="/images/article-covers/d63b1e9.webp" alt="" width="1440" height="668" srcset="/images/cover-variants/384/d63b1e9.webp 384w, /images/cover-variants/768/d63b1e9.webp 768w, /images/article-covers/d63b1e9.webp 1440w" sizes="(max-width: 760px) clamp(4.8rem, 24vw, 8rem), min(30vw, 22rem)" decoding="async"></figure>
       <div class="wrap article-heading">
-        <h1 class="post-title" data-topic-title="Python 元类与对象引用：动态建类与深浅拷贝">Python 测试开发进阶 · 第 07 篇｜Python 元类与对象引用：<span class="phrase">动态建类与深浅拷贝</span></h1>
+        <h1 class="post-title" data-topic-title="Python 元类与对象引用：动态建类与深浅拷贝">Python 元类与对象引用：<span class="phrase">动态建类与深浅拷贝</span></h1>
         <div class="entry-meta"><span class="post-author"><a href="/about/" rel="author">听白</a></span><time itemprop="datePublished" datetime="2019-08-20T08:12:00+08:00">2019-08-20</time>
           <span class="post-category" hidden><a href="/categories/Python%E6%B5%8B%E8%AF%95%E5%BC%80%E5%8F%91%E8%BF%9B%E9%98%B6/">Python测试开发进阶</a></span>
           <span class="read-time">约 3 分钟</span>
@@ -63,7 +65,7 @@
     <div class="wrap article-layout with-outline">
       <aside class="outline"><details open><summary><span class="outline-label">本文目录</span><span class="outline-rail-icon" aria-hidden="true"></span><span class="outline-rail-label">目录</span></summary><ol><li><a href="#%E5%85%83%E7%B1%BB">元类</a></li><li><a href="#%E6%96%B0%E5%BC%8F%E7%B1%BB-%E6%97%A7%E5%BC%8F%E7%B1%BB">新式类 旧式类</a></li><li><a href="#%E4%BD%BF%E7%94%A8type%E5%8A%A8%E6%80%81%E5%88%9B%E5%BB%BA%E7%B1%BB">使用type动态创建类</a></li><li><a href="#%E5%AF%B9%E8%B1%A1%E5%BC%95%E7%94%A8">对象引用</a></li><li><a href="#%E5%BC%95%E7%94%A8%E8%AE%A1%E6%95%B0">引用计数</a></li><li><a href="#%E5%86%85%E7%BD%AE%E5%87%BD%E6%95%B0is%E5%92%8Cid">内置函数is和id</a></li><li><a href="#%E6%B7%B1%E6%B5%85%E6%8B%B7%E8%B4%9D">深浅拷贝</a></li></ol></details></aside>
       <div class="article-main">
-        <aside class="reading-guide" data-reading-kind="sections" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">本文速读</h2><nav aria-label="可核对的原文段落"><ul><li><a href="#%E6%96%B0%E5%BC%8F%E7%B1%BB-%E6%97%A7%E5%BC%8F%E7%B1%BB">新式类 旧式类</a></li><li><a href="#%E4%BD%BF%E7%94%A8type%E5%8A%A8%E6%80%81%E5%88%9B%E5%BB%BA%E7%B1%BB">使用type动态创建类</a></li><li><a href="#%E5%AF%B9%E8%B1%A1%E5%BC%95%E7%94%A8">对象引用</a></li></ul></nav><p class="reading-scope"><strong>主题：</strong><a href="/categories/development/python/">Python 编程</a></p></aside>
+        <section class="reading-guide" data-reading-kind="reviewed" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">type 怎样参与动态创建类？</h2><p class="takeaway">给出类名、基类和属性映射，可以在运行时构造类对象。创建类和复制已有实例是两种不同操作。</p><p class="reading-scope">对照原文<a href="#%E4%BD%BF%E7%94%A8type%E5%8A%A8%E6%80%81%E5%88%9B%E5%BB%BA%E7%B1%BB">使用type动态创建类</a> <small>速读更新于 <time datetime="2026-12-12">2026-12-12</time></small></p></section>
         <div class="post-body" id="article-text"><span id="测试开发进阶-七"></span><h2 id="元类"><a class="headerlink" href="#元类" title="元类"></a>元类</h2><h3 id="新式类-旧式类"><a class="headerlink" href="#新式类-旧式类" title="新式类 旧式类"></a>新式类 旧式类</h3><figure class="highlight python"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br/><span class="line">2</span><br/><span class="line">3</span><br/><span class="line">4</span><br/><span class="line">5</span><br/><span class="line">6</span><br/><span class="line">7</span><br/><span class="line">8</span><br/><span class="line">9</span><br/></pre></td><td class="code"><pre id="passage-505c356471b4"><span class="line"><span class="comment"># 在python3中两个类定义没有任何区别，都是继承于object</span></span><br/><span class="line"></span><br/><span class="line"><span class="comment"># 在python2 中Myclass称为旧式类</span></span><br/><span class="line"><span class="class"><span class="keyword">class</span> <span class="title">Myclass</span>:</span></span><br/><span class="line">   <span class="keyword">pass</span></span><br/><span class="line"></span><br/><span class="line"><span class="comment"># 在python2 中Myclass1称为新式类</span></span><br/><span class="line"><span class="class"><span class="keyword">class</span> <span class="title">Myclass1</span>(<span class="params"><span class="built_in">object</span></span>):</span></span><br/><span class="line">   <span class="keyword">pass</span></span><br/></pre></td></tr></tbody></table></figure>
 <ul>
 <li id="passage-68841a1f4f83">在python2中</li>

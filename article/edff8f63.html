@@ -4,31 +4,33 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Excel合并小工具编写 · 测试游记</title>
-  <meta name="description" content="Excel合并小工具编写由于女朋友太懒，又要让我干活，所以写一个简单的Excel合并小工具来帮她合并一下Excel。 需求分析由于从数据库导出来的数据过大，所以默认被分成了多个Sheet，现在的需要「将他们合并在一起进行数据透视操作」。">
-  <meta property="og:title" content="Excel合并小工具编写 · 测试游记">
-  <meta property="og:description" content="Excel合并小工具编写由于女朋友太懒，又要让我干活，所以写一个简单的Excel合并小工具来帮她合并一下Excel。 需求分析由于从数据库导出来的数据过大，所以默认被分成了多个Sheet，现在的需要「将他们合并在一起进行数据透视操作」。">
+  <title>Excel 多工作表合并：为数据透视整理源数据 · 测试游记</title>
+  <meta name="description" content="多个 Excel 工作表怎样合并后做透视？先核对各表的表头和列顺序，再把数据行合并到同一张表里，检查是否重复带入表头或漏行。">
+  <meta property="og:title" content="Excel 多工作表合并：为数据透视整理源数据 · 测试游记">
+  <meta property="og:description" content="多个 Excel 工作表怎样合并后做透视？先核对各表的表头和列顺序，再把数据行合并到同一张表里，检查是否重复带入表头或漏行。">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="测试游记">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:url" content="https://www.zhongxin.website/article/edff8f63.html">
   <meta property="og:image" content="https://www.zhongxin.website/images/article-covers/edff8f63.webp">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Excel合并小工具编写 · 测试游记">
-  <meta name="twitter:description" content="Excel合并小工具编写由于女朋友太懒，又要让我干活，所以写一个简单的Excel合并小工具来帮她合并一下Excel。 需求分析由于从数据库导出来的数据过大，所以默认被分成了多个Sheet，现在的需要「将他们合并在一起进行数据透视操作」。">
+  <meta name="twitter:title" content="Excel 多工作表合并：为数据透视整理源数据 · 测试游记">
+  <meta name="twitter:description" content="多个 Excel 工作表怎样合并后做透视？先核对各表的表头和列顺序，再把数据行合并到同一张表里，检查是否重复带入表头或漏行。">
   <meta name="twitter:image" content="https://www.zhongxin.website/images/article-covers/edff8f63.webp">
   <link rel="canonical" href="https://www.zhongxin.website/article/edff8f63.html">
   <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
   <link rel="icon" href="/images/trail.svg" type="image/svg+xml">
   <script src="/js/appearance.js"></script>
-  <link rel="stylesheet" href="/css/blog.css?v=20261212">
+  <link rel="stylesheet" href="/css/blog.css?v=20261212-guides">
   <script src="/js/blog.js?v=20261212" defer></script>
   <script id="site-analytics" src="/js/site-analytics.js" data-website-id="1b24a540-f89e-43de-bf0f-d783133d4a28" defer></script>
 
 <meta name="robots" content="max-image-preview:large">
+<meta name="author" content="听白">
+<meta property="article:published_time" content="2020-04-12T08:43:00+08:00">
 <meta name="giscus:backlink" content="https://www.zhongxin.website/article/edff8f63.html">
 <script src="/js/comments.js?v=4" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"Excel合并小工具编写","description":"Excel合并小工具编写由于女朋友太懒，又要让我干活，所以写一个简单的Excel合并小工具来帮她合并一下Excel。 需求分析由于从数据库导出来的数据过大，所以默认被分成了多个Sheet，现在的需要「将他们合并在一起进行数据透视操作」。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/edff8f63.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/edff8f63.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"datePublished":"2020-04-12T08:43:00+08:00","image":"https://www.zhongxin.website/images/article-covers/edff8f63.webp","articleSection":["工程工具","效率工具"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"工程工具","item":"https://www.zhongxin.website/categories/engineering/"},{"@type":"ListItem","position":3,"name":"效率工具","item":"https://www.zhongxin.website/categories/engineering/productivity/"},{"@type":"ListItem","position":4,"name":"Excel合并小工具编写","item":"https://www.zhongxin.website/article/edff8f63.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"Excel合并小工具编写","description":"多个 Excel 工作表怎样合并后做透视？先核对各表的表头和列顺序，再把数据行合并到同一张表里，检查是否重复带入表头或漏行。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/edff8f63.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/edff8f63.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"abstract":"先核对各表的表头和列顺序，再把数据行合并到同一张表里，检查是否重复带入表头或漏行。","keywords":["Excel","效率工具"],"datePublished":"2020-04-12T08:43:00+08:00","dateModified":"2026-12-12","image":"https://www.zhongxin.website/images/article-covers/edff8f63.webp","articleSection":["工程工具","效率工具"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"工程工具","item":"https://www.zhongxin.website/categories/engineering/"},{"@type":"ListItem","position":3,"name":"效率工具","item":"https://www.zhongxin.website/categories/engineering/productivity/"},{"@type":"ListItem","position":4,"name":"Excel合并小工具编写","item":"https://www.zhongxin.website/article/edff8f63.html"}]}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
@@ -63,7 +65,7 @@
     <div class="wrap article-layout with-outline">
       <aside class="outline"><details open><summary><span class="outline-label">本文目录</span><span class="outline-rail-icon" aria-hidden="true"></span><span class="outline-rail-label">目录</span></summary><ol><li><a href="#%E9%9C%80%E6%B1%82%E5%88%86%E6%9E%90">需求分析</a></li><li><a href="#%E4%BD%BF%E7%94%A8%E5%88%B0%E7%9A%84%E5%BA%93">使用到的库</a></li><li><a href="#%E5%90%88%E5%B9%B6%E6%B5%81%E7%A8%8B">合并流程</a></li><li><a href="#%E8%AF%BB%E5%8F%96">读取</a></li><li><a href="#%E5%90%88%E5%B9%B6">合并</a></li><li><a href="#%E5%86%99%E5%85%A5">写入</a></li><li><a href="#%E6%B5%81%E7%A8%8B%E7%BB%84%E5%90%88">流程组合</a></li><li><a href="#%E4%BD%BF%E7%94%A8TK%E7%BC%96%E5%86%99%E7%AE%80%E5%8D%95%E7%9A%84GUI%E7%95%8C%E9%9D%A2">使用TK编写简单的GUI界面</a></li><li><a href="#github%E8%B7%AF%E5%BE%84">github路径</a></li></ol></details></aside>
       <div class="article-main">
-        <aside class="reading-guide" data-reading-kind="sections" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">本文速读</h2><nav aria-label="可核对的原文段落"><ul><li><a href="#%E9%9C%80%E6%B1%82%E5%88%86%E6%9E%90">需求分析</a></li><li><a href="#%E4%BD%BF%E7%94%A8%E5%88%B0%E7%9A%84%E5%BA%93">使用到的库</a></li><li><a href="#%E5%90%88%E5%B9%B6%E6%B5%81%E7%A8%8B">合并流程</a></li></ul></nav><p class="reading-scope"><strong>主题：</strong><a href="/categories/engineering/productivity/">效率工具</a></p></aside>
+        <section class="reading-guide" data-reading-kind="reviewed" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">多个 Excel 工作表怎样合并后做透视？</h2><p class="takeaway">先核对各表的表头和列顺序，再把数据行合并到同一张表里，检查是否重复带入表头或漏行。</p><p class="reading-scope">对照原文<a href="#%E5%90%88%E5%B9%B6%E6%B5%81%E7%A8%8B">合并流程</a> <small>速读更新于 <time datetime="2026-12-12">2026-12-12</time></small></p></section>
         <div class="post-body" id="article-text"><span id="Excel合并小工具编写"></span><p id="passage-3459b27fe64f">由于女朋友太懒，又要让我干活，所以写一个简单的Excel合并小工具来帮她合并一下Excel。</p>
 <p><img alt="待合并excel" decoding="async" height="713" loading="lazy" src="/images/blog-media/459932e203b882ab6cbb.webp" width="1080"/></p>
 <h2 id="需求分析"><a class="headerlink" href="#需求分析" title="需求分析"></a>需求分析</h2><figure class="article-figure article-figure--supplement" data-editorial-illustration="concept"><img alt="两张表沿相同顺序的彩色表头合并，目标表只留一行表头并堆叠原来的数据行。" decoding="async" height="443" loading="lazy" src="/images/article-figures/edff8f63-excel-merge-matching-column-headers.webp" width="1400"/><figcaption>合并前先确认各个 Sheet 的列名代表同一件事。图中把相同列对齐后纵向拼接数据行，表头只保留一次。</figcaption></figure><p id="passage-65a0d7ed5e4f">由于从数据库导出来的数据过大，所以默认被分成了多个Sheet，现在需要「将它们合并在一起进行数据透视操作」。</p>

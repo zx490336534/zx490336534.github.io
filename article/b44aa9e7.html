@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Response Headers的转换 · 测试游记</title>
+  <title>Python 文本处理：转换 HTTP 响应头字段 · 测试游记</title>
   <meta name="description" content="用 Python 整理 HTTP 响应头，把从调试工具里复制出来的文本转换成便于程序继续处理的格式。">
-  <meta property="og:title" content="Response Headers的转换 · 测试游记">
+  <meta property="og:title" content="Python 文本处理：转换 HTTP 响应头字段 · 测试游记">
   <meta property="og:description" content="用 Python 整理 HTTP 响应头，把从调试工具里复制出来的文本转换成便于程序继续处理的格式。">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="测试游记">
@@ -14,21 +14,23 @@
   <meta property="og:url" content="https://www.zhongxin.website/article/b44aa9e7.html">
   <meta property="og:image" content="https://www.zhongxin.website/images/article-covers/b44aa9e7.webp">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Response Headers的转换 · 测试游记">
+  <meta name="twitter:title" content="Python 文本处理：转换 HTTP 响应头字段 · 测试游记">
   <meta name="twitter:description" content="用 Python 整理 HTTP 响应头，把从调试工具里复制出来的文本转换成便于程序继续处理的格式。">
   <meta name="twitter:image" content="https://www.zhongxin.website/images/article-covers/b44aa9e7.webp">
   <link rel="canonical" href="https://www.zhongxin.website/article/b44aa9e7.html">
   <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
   <link rel="icon" href="/images/trail.svg" type="image/svg+xml">
   <script src="/js/appearance.js"></script>
-  <link rel="stylesheet" href="/css/blog.css?v=20261212">
+  <link rel="stylesheet" href="/css/blog.css?v=20261212-guides">
   <script src="/js/blog.js?v=20261212" defer></script>
   <script id="site-analytics" src="/js/site-analytics.js" data-website-id="1b24a540-f89e-43de-bf0f-d783133d4a28" defer></script>
 
 <meta name="robots" content="max-image-preview:large">
+<meta name="author" content="听白">
+<meta property="article:published_time" content="2018-05-27T08:43:00+08:00">
 <meta name="giscus:backlink" content="https://www.zhongxin.website/article/b44aa9e7.html">
 <script src="/js/comments.js?v=4" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"Response Headers的转换","description":"用 Python 整理 HTTP 响应头，把从调试工具里复制出来的文本转换成便于程序继续处理的格式。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/b44aa9e7.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/b44aa9e7.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"datePublished":"2018-05-27T08:43:00+08:00","image":"https://www.zhongxin.website/images/article-covers/b44aa9e7.webp","articleSection":["开发技术","后端开发","数据与接口"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"开发技术","item":"https://www.zhongxin.website/categories/development/"},{"@type":"ListItem","position":3,"name":"后端开发","item":"https://www.zhongxin.website/categories/development/backend/"},{"@type":"ListItem","position":4,"name":"数据与接口","item":"https://www.zhongxin.website/categories/development/backend/data/"},{"@type":"ListItem","position":5,"name":"Response Headers的转换","item":"https://www.zhongxin.website/article/b44aa9e7.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"Response Headers的转换","description":"用 Python 整理 HTTP 响应头，把从调试工具里复制出来的文本转换成便于程序继续处理的格式。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/b44aa9e7.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/b44aa9e7.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"abstract":"调试界面中的多行字段不便直接供程序读取，示例把字段名称与对应值分开整理，方便后续处理。","keywords":["Python","HTTP","请求头"],"datePublished":"2018-05-27T08:43:00+08:00","dateModified":"2026-12-12","image":"https://www.zhongxin.website/images/article-covers/b44aa9e7.webp","articleSection":["开发技术","后端开发","数据与接口"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"开发技术","item":"https://www.zhongxin.website/categories/development/"},{"@type":"ListItem","position":3,"name":"后端开发","item":"https://www.zhongxin.website/categories/development/backend/"},{"@type":"ListItem","position":4,"name":"数据与接口","item":"https://www.zhongxin.website/categories/development/backend/data/"},{"@type":"ListItem","position":5,"name":"Response Headers的转换","item":"https://www.zhongxin.website/article/b44aa9e7.html"}]}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
@@ -63,7 +65,7 @@
     <div class="wrap article-layout with-outline">
       <aside class="outline"><details open><summary><span class="outline-label">本文目录</span><span class="outline-rail-icon" aria-hidden="true"></span><span class="outline-rail-label">目录</span></summary><ol><li><a href="#%E4%BD%BF%E7%94%A8python%E8%BD%AC%E6%8D%A2">使用python转换</a></li></ol></details></aside>
       <div class="article-main">
-        <aside class="reading-guide" data-reading-kind="excerpt" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">本文速读</h2><blockquote>​ 不知不觉一个月没有碰python了，今天看了点以前的东西发现都有点懵逼了。 <cite><a href="#article-text">查看原文段落</a></cite></blockquote><nav aria-label="可核对的原文段落"><ul><li><a href="#%E4%BD%BF%E7%94%A8python%E8%BD%AC%E6%8D%A2">使用python转换</a></li></ul></nav><p class="reading-scope"><strong>主题：</strong><a href="/categories/development/backend/data/">数据与接口</a></p></aside>
+        <section class="reading-guide" data-reading-kind="reviewed" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">响应头文本为什么要转换？</h2><p class="takeaway">调试界面中的多行字段不便直接供程序读取，示例把字段名称与对应值分开整理，方便后续处理。</p><p class="reading-scope"><a href="#article-text">对照正文</a> <small>速读更新于 <time datetime="2026-12-12">2026-12-12</time></small></p></section>
         <div class="post-body" id="article-text"><span id="Response-Headers的转换"></span><p id="passage-16d1b0f9136d">​    不知不觉一个月没有碰python了，今天看了点以前的东西发现都有点懵逼了。还是需要找点东西增强下记忆。</p>
 <p id="passage-80b678939d8f">​    今天写一个非常简单的实用型脚本。Response Headers转换。</p>
 <p id="passage-68b141a87813">​    由于python脚本中的headers使用必须使用字典（dict）形式，所以这个小脚本实现了</p>
