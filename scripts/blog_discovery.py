@@ -342,7 +342,8 @@ def verified_watch(post):
         raise ValueError(f"观看页缺少已发布的晓晓版：{post.path}")
     if override := media.get("watch"):
         published = override["upload_date"]
-        datetime.fromisoformat(published.replace("Z", "+00:00"))
+        if datetime.fromisoformat(published.replace("Z", "+00:00")).tzinfo is None:
+            raise ValueError(f"视频上传时间需要包含时区：{post.path}")
         chapters = override["chapters"]
         if not chapters or chapters[0][0] != 0:
             raise ValueError(f"观看页首章必须从零开始：{post.path}")

@@ -5,7 +5,7 @@
 """Verify the generated discovery contract and optionally compare protected content."""
 import argparse
 from collections import Counter, defaultdict
-from datetime import date
+from datetime import date, datetime
 import json
 from pathlib import Path
 import subprocess
@@ -363,6 +363,7 @@ def main():
         absolute_source = SITE + source_url if source_url.startswith("/") else source_url
         cap = markup.select_one("video track")["src"]
         data = json.loads(markup.select_one('script[type="application/ld+json"]').string)["@graph"][0]
+        assert datetime.fromisoformat(data["uploadDate"].replace("Z", "+00:00")).tzinfo is not None, slug
         assert data["@type"] == "VideoObject" and data["contentUrl"] == absolute_source
         assert source_url == f"/videos/article-media/{slug}-xiaoxiao.mp4" and target(source_url).is_file(), slug
         assert data["mainEntityOfPage"] == SITE + watch_path(slug) and data["@id"] == data["url"] + "#video"
