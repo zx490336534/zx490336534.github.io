@@ -112,7 +112,7 @@
 <p id="passage-f2dc0ab0c367">-XX:+CMSIncrementalMode：设置为增量模式。适用于单CPU情况</p>
 <p id="passage-90ab67ea8716">-XX:ParallelGCThreads=n：设置并发收集器年轻代收集方式为并行收集时，使用的CPU数，并行收集线程数</p>
 <p id="passage-6b3d7d6b2d79"><strong>写GC日志，是要消耗IO的，所以在生产环境，一般不配置这个</strong></p>
-<h3 id="conf-server-xml"><a class="headerlink" href="#conf-server-xml" title="conf/server.xml"></a>conf/server.xml</h3><p id="passage-3f11b53edffc">Tomcat 中最顶层的是server，代表整个服务器，一个server可以包含至少一个service，每个service可以包含多个connector和一个container。Connector用于处理连接相关的事情，并提供Socket与Request和Response相关的转化；Container用于封装和管理Servlet，以及具体Request请求；多个connector就可以配置多种类型连接，如 HTTP、https</p>
+<h3 id="conf-server-xml"><a class="headerlink" href="#conf-server-xml" title="conf/server.xml"></a>conf/server.xml</h3><p id="passage-3f11b53edffc">看 Tomcat 的配置，先从最外层的 Server 开始。它代表整台服务器，里面至少有一个 Service。每个 Service 可以有多个 Connector，共用一个 Container。</p><p>Connector 接收连接，负责在 Socket 与 Request、Response 之间做转换。比如同时提供 HTTP 和 HTTPS 服务时，就可以分别配置 Connector。</p><p>请求交给 Container 后，由它管理 Servlet，并把请求交给相应的 Servlet 处理。</p>
 <h4 id="不同的protocol"><a class="headerlink" href="#不同的protocol" title="不同的protocol"></a>不同的protocol</h4><p id="passage-ad3856f82b08">Connector在处理 HTTP 请求时，会使用不同的protocol，典型的有：</p>
 <ul>
 <li id="passage-cc75868932a6">BIO：BlockingIO阻塞(tomcat7支持，8支持NIO2，8.5\9去掉了BIO)默认值为maxThreads值</li>
@@ -183,7 +183,7 @@
 <h2 id="对niginx监控"><a class="headerlink" href="#对niginx监控" title="对niginx监控"></a>对niginx监控</h2><p id="passage-c14322cc3d81">使用<code>nginx-module-vts</code>与<code>nginx-vts-exporter</code></p>
 <ul>
 <li id="passage-cf5b1d9fcae0">nginx-module-vts: Nginx virtual host traffic status module，nginx的监控模块，能够提供json、html、prometheus格式的数据产出。</li>
-<li id="passage-218c42d64bb0">nginx-vts-exporter: Simple server that scrapes Nginx vts stats and exports them via HTTP for Prometheus consumption。主要用于收集nginx的监控数据，并给Prometheus提供监控接口，默认端口号9913。</li>
+<li id="passage-218c42d64bb0">nginx-vts-exporter 负责收集 Nginx VTS 的统计数据，通过 HTTP 提供给 Prometheus 读取。默认端口是 9913。</li>
 </ul>
 <h2 id="如何测试集群的性能"><a class="headerlink" href="#如何测试集群的性能" title="如何测试集群的性能"></a>如何测试集群的性能</h2><p id="passage-f1ed013e4161">首先，需要有一个集群，就要安装项目的集群环境搭建的标准，搭建一套集群环境，只是此时，集群规模不需要做那么大，自己搭建一套最小的集群（至少是两个相同服务构成的一个集群）</p>
 <p id="passage-ddd6ff81a893">然后，对该集群进行性能测试，得到最小规模的集群的性能指标</p>

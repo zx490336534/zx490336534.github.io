@@ -74,7 +74,7 @@
 <p><strong>在论文测试的前沿模型上，马具轻了，任务也干得更好。</strong> 换成能力较弱的模型，结论就反过来了，用模型厂商自己配的那套重马具，效果更好。</p>
 <h2 id="Freehand-把哪些事交给了模型">Freehand 把哪些事交给了模型</h2>
 <p>模型说要读文件或执行命令，Harness 就去执行，把结果交回模型，再跑下一轮。怎么选工具、什么时候压缩对话，也常常由这一层预先规定。</p>
-<p>Freehand 保留了这个循环。启动时，它用约 200 个英文单词告诉模型环境怎么用。模型通过 Bash 写脚本、跑命令，也能整理自己的对话历史。每轮结束，框架报告上下文大小、费用和耗时，模型看着这些信息决定下一步。比如日志太长，它可以先把这一段的结论写到文件里，再把旧输出从对话里清掉。什么时候整理，取决于任务做到哪儿了。</p>
+<p>Freehand 保留了这个循环。启动时，它用约 200 个英文单词交代环境怎么用。模型可以通过 Bash 写脚本、跑命令，也可以自己整理对话历史。每轮结束，框架会报出上下文大小、费用和耗时，接下来怎么走由模型决定。</p><p>比如日志太长，模型可以先把这一段的结论写进文件，再把旧输出从对话里清掉。至于什么时候清，得看任务做到了哪一步。</p>
 <p><img alt="常见 Harness 预设策略、工具和上下文压缩，Freehand 把这些决定交给模型" decoding="async" loading="lazy" src="/images/blog-media/f3d11cd2dd7b213b606.webp"/></p>
 <p><em>常见 Harness 与 Freehand 的结构对照。来源为 Freehand 论文 v2 图 2。</em></p>
 <p>那次长计算的账单很直观。固定超时的 mini-swe-agent 花了 <strong>71.45 美元</strong>，Freehand 花了 <strong>2.47 美元</strong>。这是论文挑出来的一次运行。看五轮平均，两边分别花了 42.60 和 4.27 美元。</p>
@@ -116,10 +116,10 @@ After each turn the framework appends one line with the turn number, the current
 <h2 id="马具轻了-得分为什么也上去了">马具轻了，得分为什么也上去了</h2>
 <p>论文用三种前沿模型做了 11 组对照，覆盖五类任务。Freehand 每一组的得分都高于对应的原厂 Harness，平均高 <strong>5.1 个百分点</strong>，单任务成本平均低约 <strong>45%</strong>。</p>
 <p>研究者还试过把 Codex 的系统提示词和专用工具装回 Freehand，模型和执行循环照旧。在 Agents’ Last Exam 这组任务里，得分从 67.5% 掉到了 63.7%。前面的超时和财报案例解释了为什么会省钱，这个对照则直接测到了多一层预设对成绩的影响。</p>
-<p>模型能力会改变这笔账。在终端任务基准 Terminal-Bench 4 里，三种能力较弱的模型用原厂 Harness 时，反而高出 5.1 到 6.7 个百分点。同一个 Claude Code，配 Sonnet 5.5 时领先 Freehand 6.7 个百分点，配 Opus 5.5 时落后 7.0 个百分点。</p>
+<p>换个模型，结果可能就反过来了。在终端任务基准 Terminal-Bench 4 里，三种能力较弱的模型搭配原厂 Harness，得分比搭配 Freehand 高出 5.1 到 6.7 个百分点。</p><p>同一套 Claude Code，配 Sonnet 5.5 时领先 Freehand 6.7 个百分点，配 Opus 5.5 时却落后 7.0 个百分点。</p>
 <p><img alt="Terminal-Bench 4 上，Sonnet 5.5 搭配 Claude Code 得分更高，Opus 5.5 搭配 Freehand 得分更高" decoding="async" loading="lazy" src="/images/blog-media/810f79e805bc914ebc9.webp"/></p>
 <p><em>每张卡片用同一个模型，比较两套 Harness。每个分数来自五轮平均，数据见论文 v2 图 5 和第 5.2 节。</em></p>
-<p>论文也把同一个版本的 DeepSeek Harness 放到不同模型上试了。它配 DeepSeek V4.1 Flash，在这套终端任务里能比 Freehand 高 5.1 个百分点。配 GPT-6-astra 或 Claude Opus 5.5，它又落到了 Freehand 后面。同一套马具，换匹马就有了不同表现。</p>
+<p>论文里还有一组对照，固定 DeepSeek Harness 的版本，只换模型。搭配 DeepSeek V4.1 Flash 时，它在这套终端任务上的得分比 Freehand 高 5.1 个百分点。换成 GPT-6-astra 或 Claude Opus 5.5，它又落到了 Freehand 后面。</p><p>同一套马具，换匹马就有了不同表现。</p>
 <p>如果模型还经常漏掉关键步骤，把这些步骤写进框架里就有价值。等它能看懂中间结果、知道该在哪儿改路线，同一套规定就值得重新测。</p>
 <h2 id="从给模型写流程-到让模型自己搭工具">从给模型写流程，到让模型自己搭工具</h2>
 <p>最初看到这篇论文，是在 Zinx 的视频里。他用「Body 工程」来形容模型自己搭工具这件事。订票时那个脚本、从一批 PDF 里找报表的处理流程、长任务里留下的阶段笔记，都是模型看过现场后才做出来的。假如换成另一个任务，这几样东西都可以重新搭。</p>

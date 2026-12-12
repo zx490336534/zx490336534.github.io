@@ -115,7 +115,7 @@ expect(cards.get_by_text('回归卡片', exact=True)).to_be_visible()
 <span id="视觉操作可以单独交给模型"></span>
 <h2 id="AI-放在哪一步-决定失败时能看到什么">普通控件用脚本，视觉模型补定位</h2>
 <p id="passage-878db450f422">表单、按钮和导航有稳定的角色或名称，可以让 Agent 在编写阶段生成 Playwright 测试，CI 按脚本执行。比如保存按钮改了文案，先从 trace 确认按钮是否仍可用，再改 <code>get_by_role</code> 的定位条件。</p>
-<p id="passage-b5a2375955b2">Canvas 或 WebGL 界面往往只暴露一个画布元素。卡片本身没有 DOM 节点，写死坐标又容易受缩放影响。可以让视觉模型完成「把卡片拖到右边一列」，随后由脚本读取列标识、卡片 ID 和保存状态。Midscene 的 <code>aiAct</code> 也可以规划多步操作。路径比较稳定时，我会保留脚本编排，只交出确实难定位的那一步。</p>
+<p id="passage-b5a2375955b2">Canvas 或 WebGL 界面往往只暴露一个画布元素。卡片没有单独的 DOM 节点，坐标写死了，画面一缩放就可能点偏。</p><p>这时可以让视觉模型完成「把卡片拖到右边一列」这一步，再由脚本读取列标识、卡片 ID 和保存状态。Midscene 的 <code>aiAct</code> 也能规划多步操作。路径比较稳定时，我会把顺序留在脚本里，只把确实难定位的那一步交给模型。</p>
 <div aria-labelledby="article-table-2" class="table-scroll article-evidence" id="passage-da10f6775ca6" role="region" tabindex="0"><table><caption id="article-table-2">三种自动化方式和排查入口</caption>
 <thead>
 <tr>
