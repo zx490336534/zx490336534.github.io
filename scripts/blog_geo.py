@@ -40,6 +40,53 @@ HEADING = re.compile(r"^h[1-6]$")
 GUIDES = json.loads(Path(__file__).with_name("article_guides.json").read_text())
 GUIDE_DATE = "2026-12-12"
 
+# Reviewed FAQ entries keyed by slug: reader-style questions with answers drawn
+# only from facts stated in the article itself. Rendered visibly and as
+# FAQPage JSON-LD with identical text.
+FAQS = json.loads(Path(__file__).with_name("article_faqs.json").read_text())
+
+
+def faq_items(post):
+    items = FAQS.get(Path(post.path).stem, [])
+    for question, answer in items:
+        if (not question.endswith("？") or len(answer) < 20
+                or SENSITIVE_LINE.search(question + answer)
+                or HARD_RISK.search(question + answer)
+                or STALE_CLAIM.search(question + answer)):
+            raise ValueError(f"请复核 FAQ 条目：{post.path} {question}")
+    return items
+
+
+def faq_section(post):
+    items = faq_items(post)
+    if not items:
+        return ""
+    entries = "".join(
+        f'<details class="faq-item"><summary>{escape(question)}</summary>'
+        f'<p>{escape(answer)}</p></details>'
+        for question, answer in items)
+    return (f'<section class="article-faq" aria-labelledby="faq-title">'
+            f'<h2 id="faq-title">常见问题</h2>{entries}</section>')
+
+
+def faq_jsonld(post):
+    items = faq_items(post)
+    if not items:
+        return ""
+    markup = {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {"@type": "Question", "name": question,
+             "acceptedAnswer": {"@type": "Answer", "text": answer}}
+            for question, answer in items
+        ],
+    }
+    # Escape HTML script delimiters while keeping the JSON values identical.
+    return ('<script type="application/ld+json">'
+            + json.dumps(markup, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+            + "</script>\n")
+
 # These longer reviews also include a scope note and multiple sources.
 # Distinct from a test claim: what can be checked is a link to the author's own published demonstration.
 NOTES = {

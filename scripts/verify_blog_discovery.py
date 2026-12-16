@@ -17,8 +17,9 @@ from blog_discovery import (
     AUTHOR_ALIASES, AUTHOR_NAME, AUTHOR_PATH, EDITORIAL_LASTMOD, EVIDENCE, SERIES_PATH,
     SITEMAP_INDEX_PATH, SITEMAP_PATH, VIDEO_SITEMAP_PATH, WATCH, caption_cues, watch_path,
 )
-from blog_geo import GUIDES, NOTES, HARD_RISK, SENSITIVE_LINE, SENSITIVE_TOPIC, compact, fragments, safe
+from blog_geo import FAQS, GUIDES, NOTES, HARD_RISK, SENSITIVE_LINE, SENSITIVE_TOPIC, compact, fragments, safe
 from blog_portfolio import dimensions
+from build_blog import REDIRECTS
 from build_public_courses import COURSE_REDIRECTS, public_course_paths
 
 SITE = "https://www.zhongxin.website"
@@ -258,6 +259,19 @@ def main():
             assert question not in seen_questions and answer not in seen_answers, path
             seen_questions.add(question)
             seen_answers.add(answer)
+        faq_section = markup.select_one(".article-main > .article-faq")
+        faq_scripts = [json.loads(tag.string) for tag in markup.select('script[type="application/ld+json"]')[1:]]
+        if article.stem in FAQS:
+            assert faq_section and faq_section.h2.get_text(strip=True) == "常见问题", path
+            assert len(faq_scripts) == 1 and faq_scripts[0]["@type"] == "FAQPage", path
+            visible = [(item.summary.get_text(strip=True), item.p.get_text(strip=True))
+                       for item in faq_section.select(".faq-item")]
+            structured = [(entry["name"], entry["acceptedAnswer"]["text"])
+                          for entry in faq_scripts[0]["mainEntity"]]
+            assert visible == structured == [tuple(pair) for pair in FAQS[article.stem]], path
+            assert faq_section.find_next_sibling() == markup.select_one(".article-comments"), path
+        else:
+            assert not faq_section and not faq_scripts, path
         if article.stem in GUIDES:
             anchor = review[2]
             reference = guide.select_one(".reading-scope a")
@@ -565,6 +579,15 @@ def main():
             assert target(path).stat().st_size <= target(img["src"]).stat().st_size
             if path.startswith("/images/article-covers/"):
                 assert dimensions(path, ROOT)[0] == int(width[:-1])
+    for old, new in REDIRECTS.items():
+        stub = page(old)
+        assert stub.select_one('link[rel="canonical"]')["href"] == SITE + new, old
+        assert stub.select_one('meta[http-equiv="refresh"]')["content"] == f"0; url={SITE + new}", old
+        assert stub.select_one('meta[name="robots"]')["content"] == "noindex", old
+        assert stub.select_one("a")["href"] == SITE + new, old
+        assert target(new).exists(), (old, new)
+        assert old not in paths, old
+    print(f"OK: {len(REDIRECTS)} legacy redirect stubs resolve to live pages and stay out of the sitemap.")
     print(f"OK: {len(expected)} Xiaoxiao library entries; 25-series navigation; exact archive alias consolidation; footer contacts.")
     assert sum(guide_counts.values()) == len(articles)
     print(f"OK: {len(seen_questions)}/{len(articles)} distinct reviewed questions with visible answers and source links.")

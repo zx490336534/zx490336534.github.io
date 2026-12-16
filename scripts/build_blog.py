@@ -7,7 +7,7 @@
 import argparse
 from collections import defaultdict
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, timedelta
 from html import escape, unescape
 import json
 from pathlib import Path
@@ -192,6 +192,17 @@ ARTICLE_DESCRIPTIONS = {
     "wechat-cb23738a6398e5": "用 LangChain 输出解析器把模型响应解析为 JSON 测试用例，查看如何描述目标格式并检查运行结果。",
     "wechat-d84cc2817f5da3": "从简单函数装饰器学起，理解装饰器何时执行，再看缓存、单分派、叠放和带参数装饰器的例子。",
     "wechat-f5420f237f80dc": "用一个工作流区分提示词、Agent Skills 和 MCP：一次性说明、可重复使用的流程，以及与外部工具和数据的连接。",
+    "promptfoo-agent-regression": "用 Promptfoo 把 Agent 假完成做成回归测试：排队时 status 须为 pending 且不带 assetId。四条固定样本 1 过 3 挂，同一断言再检查真实服务回复。",
+    "mcp-gateway-name-collision": "两个 MCP 服务暴露同名工具 search 时，网关用 docs__search、catalog__search 这类公开名路由，列表精简后调用时仍要检查权限。",
+    "kitaru-agent-replay-regression": "用 Kitaru 回放 Agent 失败轨迹做回归测试：280 美元退款请求越过 200 美元审批门槛时，检查完整工具事件，确认没有尝试退款且成功转人工。",
+    "skill-regression-testing": "改完 Skill 怎么验证真的变好了：把失败案例和旧任务攒成固定用例，开新会话重跑，逐项判通过或失败，并留出用例做定版检查。",
+    "agent-ui-testing": "UI 自动化保存判定：接口返回 200、页面提示保存成功仍可能没写入。用 Playwright 按保存 ID 回读数据，区分模型定位与业务断言。",
+    "pi-agent-four-tools": "Pi Agent 默认只给 read、edit、write、bash 四个工具。看它怎样跑完一次单测修复，何时该加扩展，以及切换会话分支后文件改动还在不在。",
+    "llm-judge-empty-output": "LLM 裁判一致率被空输出灌高：有产物样本 2/4，混入空输出后总体到 87.5%。评测报告应把交付失败、质量判断和同题排序分开统计。",
+    "wechat-2499cfc9d36cbb": "给 AI Agent 做评测方案：代码规则为主、AI 判断为辅，检查路由、工具调用、内容与意图识别，样本用 JSONL 同步到 Langfuse 数据集。",
+    "freehand-agent-harness": "Freehand 论文对照：固定 30 秒超时的框架一次任务查了 334 次进度；前沿模型用轻框架平均高 5.1 个百分点，弱模型结论反转。",
+    "wechat-9bd0c980eeb7a6": "用 fastapi_mcp 把 FastAPI 路由发布为 MCP 工具：多组工具按路径分组挂载，参数说明自动生成，但分组不代替身份验证与访问控制。",
+    "temporal-agent-recovery": "Temporal 让 Agent 任务崩溃后接着跑：按执行历史恢复流程，保存步骤重试两次靠操作键幂等，数据库最终只有一条记录。",
     "wechat-d41d5dcfd90fdd": "ELI5 是用没有背景知识的人也能懂的方式解释复杂主题。看五份中文交互 HTML 图解，了解怎样保留原文条件、设计有效操作并核对结果。",
     "wechat-66d4145e032f8d": "用 Claude Code 的 skill-creator 从需求编写 SKILL.md，设计测试用例检查实际输出，再根据评估结果调整触发描述。",
     "wechat-bb128e42936bb4": "一种 MCP 工具动态路由设计：先用语义检索发现相关工具，再按需读取参数定义、发起调用，避免把所有工具一次性塞进模型上下文。",
@@ -331,7 +342,7 @@ def update_resource_head_tags():
 
 def shell(title, path, content, description=DESCRIPTION, extra_head="", *, canonical_path=None, noindex=False, image=""):
     is_article = path.startswith("/article/")
-    style_version = "20261212-guides" if is_article else "20261212"
+    style_version = "20261216-faq" if is_article else "20261212"
     if path.startswith("/videos/watch/"):
         style_version = "20261212-watch"
     title_tag = discovery.HOME_TITLE if path == "/" else f"{title} · {NAME}"
@@ -872,6 +883,7 @@ def article(post, older, newer, series_position=None, follow_up=None):
         <div class="legacy-tags" hidden>{original_tags}</div>
         {related}
         {read_next.render(follow_up)}
+        {geo.faq_section(post)}
         {comments}
       </div>
     </div>
@@ -882,6 +894,7 @@ def article(post, older, newer, series_position=None, follow_up=None):
         f'<meta name="giscus:backlink" content="{html(SITE + post.path)}">\n'
         '<script src="/js/comments.js?v=4" defer></script>\n'
         + discovery.article_metadata(post, SITE)
+        + geo.faq_jsonld(post)
     )
     return shell(SEARCH_TITLES.get(stem, post.title), post.path, content, post.description, head, image=post.display_cover)
 
@@ -913,6 +926,58 @@ def write(path, content):
     target.parent.mkdir(parents=True, exist_ok=True)
     if not target.exists() or target.read_text() != content:
         target.write_text(content)
+
+
+# The pre-2026 site lived under /blog/*; search engines still hold those URLs.
+# Stub pages point each retired path at its current home so the old records
+# resolve instead of returning 404.
+REDIRECTS = {
+    "/blog/": "/",
+    "/blog/eli5-meaning/": "/article/wechat-d41d5dcfd90fdd.html",
+    "/blog/category/ai/": "/categories/ai/",
+    "/blog/category/ai-advanced/": "/categories/ai/",
+    "/blog/category/tools/": "/categories/engineering/",
+    "/blog/page/2/": "/archives/",
+    "/blog/page/3/": "/archives/",
+    "/blog/page/4/": "/archives/",
+    "/blog/tag/": "/archives/",
+    "/blog/tag/page/3/": "/archives/",
+    "/blog/hello-world/": "/archives/",
+    "/blog/rss.xml": "/atom.xml",
+    "/blog/atom.xml": "/atom.xml",
+    "/blog/feed/": "/atom.xml",
+    "/blog/videos.json": "/videos/",
+    "/sitemap2.xml": "/sitemap.xml",
+}
+# Daily AI-digest posts ran under /blog/ai-trending-<date>; cover the whole
+# window search engines recorded, with margin on both ends.
+REDIRECTS.update({
+    f"/blog/ai-trending-{day}/": "/archives/"
+    for day in (date(2026, 11, 9) + timedelta(days=offset) for offset in range(36))
+})
+
+
+def redirect_stub(target):
+    url = SITE + target
+    return f"""<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>页面已迁移 · 测试游记</title>
+<link rel="canonical" href="{url}">
+<meta http-equiv="refresh" content="0; url={url}">
+<meta name="robots" content="noindex">
+</head>
+<body>
+<p>这个页面已经迁移，正在前往 <a href="{url}">{url}</a>。</p>
+</body>
+</html>
+"""
+
+
+def write_redirects():
+    for old, new in sorted(REDIRECTS.items()):
+        write(old, redirect_stub(new))
 
 
 def pagination(path, total, current):
@@ -1205,6 +1270,7 @@ def main():
     if tool_page != original_tool:
         tool.write_text(tool_page)
     write("/llms.txt", discovery.llms_txt(posts, SITE))
+    write_redirects()
     print(f"已生成 {len(posts)} 篇文章及首页、归档、分类、搜索和 RSS。")
 
 
