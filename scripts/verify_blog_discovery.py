@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["beautifulsoup4==4.15.0", "lxml==6.1.3"]
+# dependencies = ["beautifulsoup4==4.15.0", "lxml==6.1.3", "nh3==0.3.8"]
 # ///
 """Verify the generated discovery contract and optionally compare protected content."""
 import argparse
@@ -164,6 +164,11 @@ def main():
     assert len(harness_lead.select('nav a[href^="#"]')) == 3
     assert harness_lead.select_one(f'a[href="{demo}"]')
     assert page(demo).select_one(f'header nav a[href="{harness}"]')
+    eval_lab = "/tools/agent-eval-lab/"
+    assert page(SERIES_PATH).select_one(f'section[aria-labelledby="case-reads"] a[href="{eval_lab}"]')
+    for address in ("/", "/lab/"):
+        assert page(address).select_one(f'.resource-card[href="{eval_lab}"]'), address
+    assert page(eval_lab).select_one(f'a[href="{SITE}/lab/"]') and page(eval_lab).select_one(f'a[href="{SITE}/series/agent-development/"]')
 
     published_categories = {}
     catalog = json.loads((ROOT / "scripts/topic_catalog.json").read_text())

@@ -260,7 +260,7 @@ def series_evidence():
       <li><a href="/article/agent-ui-testing.html#evidence-title">测试 UI「保存成功」后的真实状态</a>：不只看提示，刷新页面后还要核验结果是否保留。 <a href="/videos/watch/agent-ui-testing/">看保存后回读对照 ↗</a></li>
       <li><a href="/article/temporal-agent-recovery.html#evidence-title">测试 Agent 中断恢复后有没有重复写入</a>：回放和重试都可能发生，最后用业务结果核对有没有重复执行。 <a href="/videos/watch/temporal-agent-recovery/">看回执丢失后的重试过程 ↗</a></li>
     </ul>
-    <p><a href="/tools/test-cases/">打开测试用例生成器与脑图编辑器 →</a> · <a href="/about/#selected-work">查看代表作品和验证方式 →</a></p>
+    <p><a href="/tools/agent-eval-lab/">打开 Agent 评测实战工坊，动手跑 6 关交互实验 →</a> · <a href="/tools/test-cases/">打开测试用例生成器与脑图编辑器 →</a> · <a href="/about/#selected-work">查看代表作品和验证方式 →</a></p>
   </section>"""
 
 
@@ -503,7 +503,8 @@ def sitemap_index(site):
 
 def sitemap(posts, series, site, catalog, course_paths, playlists):
     paths = {
-        "/", "/archives/", "/series/", "/categories/", "/about/", "/lab/", "/videos/", TOOL_PATH, "/tools/spec-collab/",
+        "/", "/archives/", "/series/", "/categories/", "/about/", "/lab/", "/videos/", TOOL_PATH,
+        "/tools/spec-collab/", "/tools/agent-eval-lab/",
         *(p.path for p in posts), *(s.url for s in series), *(watch_path(slug) for slug in WATCH),
         *sitemap_topics(catalog), *course_paths, *(playlist.path for playlist in playlists),
     }
@@ -563,6 +564,7 @@ def llms_txt(posts, site):
         "## Agent 评测案例",
         "",
         f"- [从一条回归用例开始]({site}{SERIES_PATH}#case-reads)",
+        f"- [Agent 评测实战工坊：6 关交互实验]({site}/tools/agent-eval-lab/)",
         *(f"- [{item[0]}]({site}/article/{slug}.html#evidence-title)" for slug, item in EVIDENCE.items()),
         "",
         "## 近期文章",
