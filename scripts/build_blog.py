@@ -85,6 +85,7 @@ class Post:
     display_cover: str = ""
     numbered_title: str = ""
     video: dict | None = None
+    series_link: dict | None = None
 
     @property
     def display_title(self):
@@ -715,6 +716,44 @@ def article_video(post):
         </section>"""
 
 
+def read_series_links(posts):
+    manifest = json.loads((ROOT / "scripts/series_links.json").read_text())
+    assert isinstance(manifest, dict)
+    by_path = {post.path: post for post in posts}
+    for path, entry in manifest["episodes"].items():
+        if path not in by_path or not isinstance(entry, dict):
+            raise ValueError(f"无效系列视频文章：{path}")
+        if not re.fullmatch(r"https://youtu\.be/[A-Za-z0-9_-]{6,}", entry.get("youtube", "")):
+            raise ValueError(f"无效 YouTube 链接：{path}")
+        douyin = entry.get("douyin")
+        if douyin is not None and not re.fullmatch(r"https://www\.douyin\.com/video/\d+", douyin):
+            raise ValueError(f"无效抖音链接：{path}")
+        entry = {**entry, "series": manifest["series"],
+                 "douyin_collection": manifest["douyin_collection"],
+                 "youtube_playlist": manifest["youtube_playlist"]}
+        by_path[path].series_link = entry
+
+
+def series_card(post):
+    entry = post.series_link
+    if not entry:
+        return ""
+    episode = entry["episode"]
+    if entry.get("live") and entry.get("douyin"):
+        douyin = f'<a href="{html(entry["douyin"])}">在抖音看这一集 ↗</a>'
+        note = "把本文的案例完整复跑了一遍，约 5 分钟。"
+    else:
+        douyin = f'<a href="{html(entry["douyin_collection"])}">抖音合集 ↗</a>'
+        note = f'把本文的案例完整复跑了一遍，约 5 分钟。本集 {html(entry.get("publish_at", ""))} 上线。'
+    return f"""<section class="series-video-card" aria-labelledby="series-video-title">
+          <header class="article-video-header">
+            <h2 id="series-video-title">本文的 5 分钟完整版</h2>
+          </header>
+          <p>《{html(entry["series"])}》第 {episode} 集「{html(entry["title"])}」：{note}</p>
+          <p class="series-video-links"><a href="{html(entry["youtube"])}">在 YouTube 看这一集 ↗</a>{douyin}<a href="{html(entry["youtube_playlist"])}">全季播放列表 ↗</a></p>
+        </section>"""
+
+
 # Keep the published headline and historical links when clarifying older search titles.
 SEARCH_TITLES = {
     "agent-ui-testing": "AI 做 UI 自动化测试：为什么提示保存成功，刷新后数据却丢了？",
@@ -878,7 +917,7 @@ def article(post, older, newer, series_position=None, follow_up=None):
       {outline}
       <div class="article-main">
         {correction}{discovery.evidence_card(post) or geo.card(post)}
-        <div class="post-body" id="article-text">{post.body}</div>{tool_link}{article_video(post)}
+        <div class="post-body" id="article-text">{post.body}</div>{tool_link}{article_video(post)}{series_card(post)}
         {source}
         <div class="post-tags" aria-label="文章标签">{tags}</div>
         <div class="legacy-tags" hidden>{original_tags}</div>
@@ -1180,6 +1219,7 @@ def main():
     catalog = read_catalog(posts, ROOT / "scripts/topic_catalog.json")
     set_display_covers(posts)
     read_article_videos(posts)
+    read_series_links(posts)
     series, positions = load_series(posts, ROOT / "scripts/series_catalog.json")
     for post in posts:
         if position := positions.get(post.path):
