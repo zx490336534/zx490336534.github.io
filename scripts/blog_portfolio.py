@@ -40,7 +40,10 @@ def home_work():
                     for slug, kind, title, *_ in SELECTED_WORK)
     return ('<section class="home-work" aria-labelledby="home-work-title">'
             '<header><h2 id="home-work-title">代表作品</h2><a href="/about/#selected-work">查看全部作品</a></header>'
-            f'<ul>{links}</ul></section>')
+            f'<ul>{links}</ul>'
+            '<p class="home-work-video">视频系列《Agent 翻车实录》：'
+            '<a href="https://www.douyin.com/collection/7718994793396701225">抖音合集 <span aria-hidden="true">↗</span></a> · '
+            '<a href="https://www.youtube.com/playlist?list=PLfnVQbLB4ar8">YouTube 播放列表 <span aria-hidden="true">↗</span></a></p></section>')
 
 
 DEMO_PREFIX = "/videos/portfolio/ai-test-cases-demo-v6"
@@ -102,7 +105,10 @@ def work_cards(root):
                      f'{contents}</article>')
     return ('<section class="selected-work" id="selected-work" aria-labelledby="work-title"><h2 id="work-title">代表作品</h2>'
             '<p>从能直接打开的工具，到可按步骤复跑的评测，再到故障恢复的设计。</p>'
-            '<div class="work-cards' + (' with-demo' if demo else "") + '">' + "".join(cards) + '</div></section>')
+            '<div class="work-cards' + (' with-demo' if demo else "") + '">' + "".join(cards) + '</div>'
+            '<p class="work-video">视频系列《Agent 翻车实录》：把 Agent 的真实失败案例做成视频讲解，抖音与 YouTube 同步更新。'
+            '<a href="https://www.douyin.com/collection/7718994793396701225">抖音合集 <span aria-hidden="true">↗</span></a> · '
+            '<a href="https://www.youtube.com/playlist?list=PLfnVQbLB4ar8">YouTube 播放列表 <span aria-hidden="true">↗</span></a></p></section>')
 
 
 PROFILE_SHARE_IMAGE = "/videos/portfolio/ai-test-cases-demo-v3-share.jpg"
