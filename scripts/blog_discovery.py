@@ -396,12 +396,12 @@ def video_watch(post, root, site):
                       "endOffset": end, "url": f"{site}{path}?t={seconds}"})
         paragraphs = "".join(f"<p>{escape(line)}</p>" for line in lines)
         sections.append(f'<section id="chapter-{i}"><h3>{time} {escape(label)}</h3>{paragraphs}</section>')
+    article = media.get("article") or (post.path if post.path.startswith("/article/") else "")
     video = {
         "@type": "VideoObject",
         "@id": site + path + "#video",
         "name": post.title + "｜视频讲解",
         "mainEntityOfPage": site + path,
-        "isBasedOn": site + post.path,
         "publisher": author_metadata(site),
         "description": description,
         "thumbnailUrl": [site + media["poster"]],
@@ -412,18 +412,23 @@ def video_watch(post, root, site):
         "url": site + path,
         "hasPart": clips,
     }
+    if article:
+        video["isBasedOn"] = site + article
+    if media.get("width") and media.get("height"):
+        video["width"] = media["width"]
+        video["height"] = media["height"]
     source_url = editorial_source_url(media, slug)
     source_link = f'<a href="{escape(source_url)}">下载可编辑源码</a>' if source_url else ""
     download = escape(media.get("release_src", media["src"]))
     body = f"""<article class="watch-page">
       <header><p class="article-path"><a href="/videos/">视频讲解目录</a></p><h1>{escape(post.title)}｜视频讲解</h1></header>
-      <video id="video" controls playsinline preload="metadata" width="1280" height="720" poster="{escape(media["poster"])}"
+      <video id="video" controls playsinline preload="metadata" width="{media.get("width", 1280)}" height="{media.get("height", 720)}" poster="{escape(media["poster"])}"
          aria-label="{escape(post.title)}">
         <source src="{escape(media["src"])}" type="video/mp4">
         <track kind="captions" srclang="zh-CN" label="简体中文" src="{escape(media["captions"])}">
       </video>
       <p>{escape(description)}</p>
-      <div class="watch-resources"><a href="{post.path}">阅读图文原文</a><a href="{download}" download>下载视频</a>{source_link}</div>
+      <div class="watch-resources">{f'<a href="{article}">阅读图文原文</a>' if article else f'<a href="{escape(media.get("series_path", "/videos/"))}">返回系列目录</a>'}<a href="{download}" download>下载视频</a>{source_link}</div>
       <nav aria-label="视频章节"><h2>视频章节</h2><ol>{''.join(nav)}</ol></nav>
       <div class="watch-transcript" aria-labelledby="transcript-title"><h2 id="transcript-title">文字稿</h2>
         {''.join(sections)}
@@ -501,12 +506,13 @@ def sitemap_index(site):
     return sitemap_xml(root)
 
 
-def sitemap(posts, series, site, catalog, course_paths, playlists):
+def sitemap(posts, series, site, catalog, course_paths, playlists, extra_paths=()):
     paths = {
         "/", "/archives/", "/series/", "/categories/", "/about/", "/lab/", "/videos/", TOOL_PATH,
         "/tools/spec-collab/", "/tools/agent-eval-lab/",
         *(p.path for p in posts), *(s.url for s in series), *(watch_path(slug) for slug in WATCH),
         *sitemap_topics(catalog), *course_paths, *(playlist.path for playlist in playlists),
+        *extra_paths,
     }
     root = ET.Element("urlset", xmlns=SITEMAP_NS)
     # Deploy dates do not represent editorial lastmod dates.
@@ -518,13 +524,14 @@ def sitemap(posts, series, site, catalog, course_paths, playlists):
     return sitemap_xml(root)
 
 
-def video_sitemap(posts, site):
+def video_sitemap(posts, site, standalone=()):
     """Separate video metadata so the web and video submissions can be diagnosed independently."""
     ET.register_namespace("video", VIDEO_SITEMAP_NS)
     root = ET.Element("urlset", xmlns=SITEMAP_NS)
     watched = {Path(post.path).stem: post for post in posts if Path(post.path).stem in WATCH}
     if set(watched) != set(WATCH):
         raise ValueError("独立视频观看页与视频站点地图不一致")
+    watched.update({Path(post.path).stem: post for post in standalone})
     for slug, post in sorted(watched.items()):
         media = post.video
         published, description, _ = verified_watch(post)

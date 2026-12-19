@@ -8,6 +8,7 @@ from collections import Counter, defaultdict
 from datetime import date, datetime
 import json
 from pathlib import Path
+import re
 import subprocess
 from urllib.parse import unquote, urlsplit
 import xml.etree.ElementTree as ET
@@ -24,6 +25,11 @@ from build_public_courses import COURSE_REDIRECTS, public_course_paths
 
 SITE = "https://www.zhongxin.website"
 ROOT = Path(__file__).resolve().parents[1]
+STANDALONE = {
+    ep["slug"]: ep
+    for item in json.loads((ROOT / "scripts/standalone_videos.json").read_text())["series"]
+    for ep in item["episodes"]
+}
 NS = {"map": "http://www.sitemaps.org/schemas/sitemap/0.9", "video": "http://www.google.com/schemas/sitemap-video/1.1"}
 
 
@@ -99,9 +105,9 @@ def main():
             assert observed == expected == date.fromisoformat(observed).isoformat(), path
             seen_dates[path] = observed
     assert seen_dates == EDITORIAL_LASTMOD
-    assert len(video_urls) == len(WATCH)
+    assert len(video_urls) == len(WATCH) + len(STANDALONE)
     assert {entry.findtext("map:loc", namespaces=NS) for entry in video_urls} == {
-        SITE + watch_path(slug) for slug in WATCH
+        SITE + watch_path(slug) for slug in list(WATCH) + list(STANDALONE)
     }
     paths = [urlsplit(loc.text).path for loc in sitemap.findall("map:url/map:loc", NS)]
     assert len(paths) == len(set(paths))
@@ -384,7 +390,10 @@ def main():
         data = json.loads(markup.select_one('script[type="application/ld+json"]').string)["@graph"][0]
         assert datetime.fromisoformat(data["uploadDate"].replace("Z", "+00:00")).tzinfo is not None, slug
         assert data["@type"] == "VideoObject" and data["contentUrl"] == absolute_source
-        assert source_url == f"/videos/article-media/{slug}-xiaoxiao.mp4" and target(source_url).is_file(), slug
+        assert source_url == manifest[f"/article/{slug}.html"]["src"], slug
+        assert (source_url == f"/videos/article-media/{slug}-xiaoxiao.mp4" and target(source_url).is_file()) or re.fullmatch(
+            rf"https://github\.com/zx490336534/zx490336534\.github\.io/releases/download/article-videos-[a-z0-9-]+/{slug}-xiaoxiao\.mp4",
+            source_url), slug
         assert data["mainEntityOfPage"] == SITE + watch_path(slug) and data["@id"] == data["url"] + "#video"
         assert data["isBasedOn"] == SITE + f"/article/{slug}.html"
         assert len(markup.select("main video")) == 1 and markup.select_one("main video#video[controls]")
@@ -406,6 +415,39 @@ def main():
         assert len(markup.select(".watch-transcript section")) == len(chapters), slug
         assert [(clip["startOffset"], clip["name"]) for clip in data["hasPart"]] == [
             (start, label) for start, label in chapters
+        ], slug
+
+    for slug, entry in STANDALONE.items():
+        markup = page(watch_path(slug))
+        source_url = markup.select_one("video source")["src"]
+        absolute_source = SITE + source_url if source_url.startswith("/") else source_url
+        cap = markup.select_one("video track")["src"]
+        data = json.loads(markup.select_one('script[type="application/ld+json"]').string)["@graph"][0]
+        assert datetime.fromisoformat(data["uploadDate"].replace("Z", "+00:00")).tzinfo is not None, slug
+        assert data["@type"] == "VideoObject" and data["contentUrl"] == absolute_source
+        assert source_url == entry["src"], slug
+        assert re.fullmatch(
+            rf"https://github\.com/zx490336534/zx490336534\.github\.io/releases/download/article-videos-[a-z0-9-]+/{slug}-xiaoxiao\.mp4",
+            source_url), slug
+        assert data["mainEntityOfPage"] == SITE + watch_path(slug) and data["@id"] == data["url"] + "#video"
+        if entry.get("article"):
+            assert data["isBasedOn"] == SITE + entry["article"], slug
+            assert markup.select_one(f'.watch-resources a[href="{entry["article"]}"]'), slug
+        else:
+            assert "isBasedOn" not in data, slug
+        assert len(markup.select("main video")) == 1 and markup.select_one("main video#video[controls]")
+        assert markup.select_one('meta[property="og:video"]')["content"] == absolute_source
+        assert data["width"] == entry["width"] and data["height"] == entry["height"], slug
+        sitemap_entry = next(entry2 for entry2 in video_urls if entry2.findtext("map:loc", namespaces=NS) == SITE + watch_path(slug))
+        assert sitemap_entry.findtext("video:video/video:publication_date", namespaces=NS) == data["uploadDate"]
+        assert sitemap_entry.findtext("video:video/video:content_loc", namespaces=NS) == absolute_source
+        cues = [text for _, text in caption_cues(target(cap))]
+        assert [p.get_text(strip=True) for p in markup.select(".watch-transcript section p")] == cues, slug
+        assert data["name"] == markup.h1.get_text(strip=True) == sitemap_entry.findtext("video:video/video:title", namespaces=NS)
+        assert data["description"] == sitemap_entry.findtext("video:video/video:description", namespaces=NS)
+        assert len(markup.select(".watch-transcript section")) == len(entry["chapters"]), slug
+        assert [(clip["startOffset"], clip["name"]) for clip in data["hasPart"]] == [
+            (start, label) for start, label in entry["chapters"]
         ], slug
 
     home = page("/")
@@ -503,9 +545,10 @@ def main():
     manifest = json.loads((ROOT / "scripts/article_videos.json").read_text())
     expected = {p: v for p,v in manifest.items() if v.get("voice") == "zh-CN-XiaoxiaoNeural" and v.get("poster") and v.get("captions")}
     index = library.select(".vc-index .vc-index-play")
-    assert len(index) == len(expected)
+    assert len(index) == len(expected) + len(STANDALONE)
     assert library.select_one("h1").get_text(strip=True) == "视频系列"
     by_stem = {Path(path).stem: (path, video) for path, video in expected.items()}
+    by_stem.update({slug: (ep.get("article") or watch_path(slug), ep) for slug, ep in STANDALONE.items()})
     matched = set()
     by_card = {}
     for card in library.select(".vc-card"):
@@ -520,7 +563,7 @@ def main():
             original, media = by_stem[key]
             assert ep["data-article"] == original
             assert ep["data-src"] == media["src"] and ep["data-poster"] == media["poster"] and ep["data-captions"] == media["captions"]
-            assert ep["href"] == (watch_path(key) if key in WATCH else original + "#article-video-title")
+            assert ep["href"] == (watch_path(key) if key in WATCH or key in STANDALONE else original + "#article-video-title")
         first = episodes[0]
         assert listing.select_one("video source")["src"] == first["data-src"]
         assert listing.select_one("video track")["src"] == first["data-captions"]
@@ -549,13 +592,13 @@ def main():
         article_video = page(original).select_one(".article-video video")
         assert article_video.select_one("source")["src"] == entry["src"]
         assert article_video.select_one("track")["src"] == entry["captions"]
-    for slug in WATCH:
+    for slug in list(WATCH) + list(STANDALONE):
         watch = page(watch_path(slug))
         v = json.loads(watch.select_one('script[type="application/ld+json"]').string)["@graph"][0]
         assert {a["href"] for a in watch.select("[data-watch-offset]")} == {c["url"].removeprefix(SITE + watch_path(slug)) for c in v["hasPart"]}
         clips = v["hasPart"]
         assert clips and len({c["startOffset"] for c in clips}) == len(clips)
-        total = expected[f"/article/{slug}.html"]["duration"]
+        total = expected[f"/article/{slug}.html"]["duration"] if slug in WATCH else STANDALONE[slug]["duration"]
         assert v["duration"] == f"PT{total}S"
         assert clips[0]["startOffset"] == 0
         for index, clip in enumerate(clips):

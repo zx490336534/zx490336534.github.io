@@ -343,9 +343,9 @@ def update_resource_head_tags():
 
 def shell(title, path, content, description=DESCRIPTION, extra_head="", *, canonical_path=None, noindex=False, image=""):
     is_article = path.startswith("/article/")
-    style_version = "20261216-faq" if is_article else "20261212"
+    style_version = "20261218-video" if is_article else "20261212"
     if path.startswith("/videos/watch/"):
-        style_version = "20261212-watch"
+        style_version = "20261218-video"
     title_tag = discovery.HOME_TITLE if path == "/" else f"{title} · {NAME}"
     nav = [
         ("首页", "/"), ("归档", "/archives/"), ("分类", "/categories/"),
@@ -675,6 +675,9 @@ def read_article_videos(posts):
         duration = entry.get("duration")
         if type(duration) is not int or duration < 1:
             raise ValueError(f"无效视频长度：{path}")
+        for dimension in ("width", "height"):
+            if dimension in entry and (type(entry[dimension]) is not int or entry[dimension] < 1):
+                raise ValueError(f"无效视频尺寸：{path}")
         voice = entry.get("voice")
         if voice is not None and (voice != "zh-CN-XiaoxiaoNeural"
                                   or not src.endswith(f"/{stem}-xiaoxiao.mp4")
@@ -707,13 +710,73 @@ def article_video(post):
           <header class="article-video-header">
             <h2 id="article-video-title">本文视频讲解</h2>
           </header>
-          <video controls playsinline preload="none" poster="{poster}" aria-label="本文视频讲解">
+          <video controls playsinline preload="none" width="{entry.get("width", 1920)}" height="{entry.get("height", 1080)}" poster="{poster}" aria-label="本文视频讲解">
             <source src="{src}" type="video/mp4">
             {track}
             此浏览器无法内嵌播放，可以打开下方链接。
           </video>
           <p class="article-video-download"><a href="{src}">打开或下载 MP4 ↗</a></p>{transcript}
         </section>"""
+
+
+class StandaloneVideo:
+    """A video-first entry: watch page and playlist membership without an article body."""
+    standalone = True
+
+    def __init__(self, entry, series_path):
+        self.slug = entry["slug"]
+        self.episode = entry["episode"]
+        self.title = entry["title"]
+        self.path = discovery.watch_path(self.slug)
+        self.article_path = entry.get("article", "")
+        self.display_cover = entry["poster"]
+        self.video = {
+            "src": entry["src"], "duration": entry["duration"],
+            "width": entry["width"], "height": entry["height"],
+            "captions": entry["captions"], "poster": entry["poster"],
+            "voice": entry["voice"],
+            "watch": {"description": entry["description"], "chapters": entry["chapters"],
+                      "upload_date": entry["upload_date"]},
+            "series_path": series_path,
+        }
+        if self.article_path:
+            self.video["article"] = self.article_path
+
+
+def read_standalone_videos(posts):
+    manifest = json.loads((ROOT / "scripts/standalone_videos.json").read_text())
+    by_path = {post.path: post for post in posts}
+    owner = re.escape(GISCUS_REPO)
+    seen = set()
+    result = []
+    for item in manifest["series"]:
+        series_path = f"/videos/series/{item['slug']}/"
+        episodes = []
+        for entry in item["episodes"]:
+            slug = entry["slug"]
+            if slug in seen or not re.fullmatch(r"[a-z0-9-]+", slug):
+                raise ValueError(f"无效独立视频标识：{slug}")
+            seen.add(slug)
+            file = re.escape(slug) + r"-xiaoxiao\.mp4"
+            if not re.fullmatch(rf"https://github\.com/{owner}/releases/download/article-videos-[a-z0-9-]+/{file}", entry.get("src", "")):
+                raise ValueError(f"无效独立视频源：{slug}")
+            if type(entry.get("duration")) is not int or entry["duration"] < 1:
+                raise ValueError(f"无效独立视频长度：{slug}")
+            for dimension in ("width", "height"):
+                if type(entry.get(dimension)) is not int or entry[dimension] < 1:
+                    raise ValueError(f"无效独立视频尺寸：{slug}")
+            if entry.get("voice") != "zh-CN-XiaoxiaoNeural":
+                raise ValueError(f"无效独立视频音轨：{slug}")
+            if entry.get("captions") != f"/videos/article-captions/{slug}-xiaoxiao.vtt" or not (ROOT / entry["captions"].lstrip("/")).is_file():
+                raise ValueError(f"缺少独立视频字幕：{slug}")
+            if entry.get("poster") != f"/videos/article-posters/{slug}.webp" or not (ROOT / entry["poster"].lstrip("/")).is_file():
+                raise ValueError(f"缺少独立视频海报：{slug}")
+            article = entry.get("article")
+            if article is not None and article not in by_path:
+                raise ValueError(f"独立视频关联文章不存在：{slug}")
+            episodes.append(StandaloneVideo(entry, series_path))
+        result.append({**item, "episodes": episodes})
+    return result
 
 
 def read_series_links(posts):
@@ -750,7 +813,7 @@ def series_card(post):
             <h2 id="series-video-title">本文的 5 分钟完整版</h2>
           </header>
           <p>《{html(entry["series"])}》第 {episode} 集「{html(entry["title"])}」：{note}</p>
-          <p class="series-video-links"><a href="{html(entry["youtube"])}">在 YouTube 看这一集 ↗</a>{douyin}<a href="{html(entry["youtube_playlist"])}">全季播放列表 ↗</a></p>
+          <p class="series-video-links"><a href="/videos/watch/agent-fanche-ep{episode:02d}/">在博客看完整版 ↗</a><a href="{html(entry["youtube"])}">在 YouTube 看这一集 ↗</a>{douyin}<a href="{html(entry["youtube_playlist"])}">全季播放列表 ↗</a></p>
         </section>"""
 
 
@@ -1250,15 +1313,21 @@ def main():
         if Path(post.path).stem in discovery.WATCH:
             path, content, description, head = discovery.video_watch(post, ROOT, SITE)
             write(path, shell(post.title + "｜视频讲解", path, content, description, head, image=post.video["poster"]))
-    playlists, memberships = video_series.make_playlists(posts, series, positions)
-    content, description, markup, cover = video_series.library(posts, playlists, memberships, SITE)
+    standalone_series = read_standalone_videos(posts)
+    standalone_videos = [ep for item in standalone_series for ep in item["episodes"]]
+    for ep in standalone_videos:
+        path, content, description, head = discovery.video_watch(ep, ROOT, SITE)
+        write(path, shell(ep.title + "｜视频讲解", path, content, description, head, image=ep.video["poster"]))
+    playlists, memberships = video_series.make_playlists(posts, series, positions, standalone_series)
+    content, description, markup, cover = video_series.library(posts + standalone_videos, playlists, memberships, SITE)
     write("/videos/", shell("视频系列", "/videos/", content, description, markup, image=cover))
     for playlist in playlists:
         content, description, markup = video_series.player(playlist, SITE)
         write(playlist.path, shell(playlist.title + "｜视频系列", playlist.path, content, description, markup, image=playlist.episodes[0].video["poster"]))
     write(discovery.SITEMAP_INDEX_PATH, discovery.sitemap_index(SITE))
-    write(discovery.SITEMAP_PATH, discovery.sitemap(posts, series, SITE, catalog, public_course_paths(), playlists))
-    write(discovery.VIDEO_SITEMAP_PATH, discovery.video_sitemap(posts, SITE))
+    write(discovery.SITEMAP_PATH, discovery.sitemap(posts, series, SITE, catalog, public_course_paths(), playlists,
+                                                    extra_paths=[ep.path for ep in standalone_videos]))
+    write(discovery.VIDEO_SITEMAP_PATH, discovery.video_sitemap(posts, SITE, standalone_videos))
     lab = (
         '<section class="listing resource-library"><header class="page-heading">'
         '<div><h1>工具与课程</h1><p>打开在线工具，或按学习地图循序阅读。</p></div>'

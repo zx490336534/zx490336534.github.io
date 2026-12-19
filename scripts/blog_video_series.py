@@ -21,6 +21,7 @@ class Playlist:
     groups: list
     is_series: bool = True
     featured: bool = False
+    has_catalog: bool = True
 
     @property
     def episodes(self):
@@ -45,8 +46,13 @@ def published(post):
             and video.get("poster") and video.get("captions"))
 
 
-def make_playlists(posts, series, positions):
+def make_playlists(posts, series, positions, standalone_series=()):
     playlists = []
+    for item in standalone_series:
+        episodes = sorted(item["episodes"], key=lambda ep: ep.episode)
+        if episodes:
+            playlists.append(Playlist(item["slug"], item["title"], item["description"], item["section"],
+                                      [("全部集数", episodes)], featured=True, has_catalog=False))
     for item in series:
         groups = [(label, [post for post in group if published(post)]) for label, group in item.groups]
         useful = [(label, group) for label, group in groups if group]
@@ -65,7 +71,7 @@ def make_playlists(posts, series, positions):
     for playlist in playlists:
         for post in playlist.episodes:
             memberships.setdefault(post.path, playlist)
-    assert set(memberships) == {post.path for post in posts if published(post)}, "视频遗漏"
+    assert {post.path for post in posts if published(post)} <= set(memberships), "视频遗漏"
     return playlists, memberships
 
 
@@ -86,7 +92,7 @@ def episode_url(playlist, post):
 
 def fallback(post):
     stem = Path(post.path).stem
-    return watch_path(stem) if stem in WATCH else post.path + "#article-video-title"
+    return watch_path(stem) if stem in WATCH or getattr(post, "standalone", False) else post.path + "#article-video-title"
 
 
 def image(post, hero=False):
@@ -147,7 +153,8 @@ def library(posts, playlists, memberships, site):
                     f'<small>{h(item.title)}</small></div>'
                     f'<time datetime="PT{sec}S">{clock(sec)}</time></li>')
     transcripts = "".join(f'<li><a href="{fallback(post)}">{h(post.title)}</a></li>'
-                          for post in posts if published(post) and Path(post.path).stem in WATCH)
+                          for post in posts if published(post)
+                          and (Path(post.path).stem in WATCH or getattr(post, "standalone", False)))
     return f"""<section class="vc-library" data-video-library>
       <header class="vc-title"><h1>视频系列</h1></header>
       <section class="vc-hero" aria-label="推荐系列">
@@ -174,7 +181,9 @@ def player(playlist, site):
     first = episodes[0]
     title = first.title
     media = first.video
-    first_transcript = f'href="{h(fallback(first))}"' if Path(first.path).stem in WATCH else "hidden"
+    first_article = getattr(first, "article_path", "")
+    article_label = "读图文原文 ↗" if first_article else "读分章文字稿 ↗"
+    first_transcript = f'href="{h(fallback(first))}"' if first_article and (Path(first.path).stem in WATCH or getattr(first, "standalone", False)) else "hidden"
     groups = []
     i = 0
     for label, members in playlist.groups:
@@ -183,7 +192,7 @@ def player(playlist, site):
             i += 1
             v = post.video
             links.append(f"""<li><a href="{fallback(post)}" data-player-episode="{Path(post.path).stem}" data-title="{h(post.title)}"
-                  data-article="{h(post.path)}" data-src="{h(v["src"])}" data-poster="{h(v["poster"])}"
+                  data-article="{h(getattr(post, "article_path", "") or post.path)}" data-src="{h(v["src"])}" data-poster="{h(v["poster"])}"
                   data-captions="{h(v["captions"])}" data-duration="{clock(v["duration"])}"
                   {' aria-current="true"' if i == 1 else ''}>
                   <span class="vp-number">{i:02d}</span><span class="vp-episode-name">{h(post.title)}</span>
@@ -192,7 +201,7 @@ def player(playlist, site):
     queue_kind = "series" if playlist.is_series else "topic"
     checked = " checked" if playlist.is_series else ""
     type_label = "按集连续观看" if playlist.is_series else "同主题视频选集"
-    original = f'<a href="/series/{playlist.slug}/">系列图文目录 ↗</a>' if playlist.is_series else ""
+    original = f'<a href="/series/{playlist.slug}/">系列图文目录 ↗</a>' if playlist.is_series and playlist.has_catalog else ""
     description = f"{playlist.title}，共 {len(episodes)} 集。{playlist.description}"
     data = json_ld({"@type": "CollectionPage", "name": playlist.title, "url": site + playlist.path,
                     "description": description, "inLanguage": "zh-CN"})
@@ -208,7 +217,7 @@ def player(playlist, site):
           </video></div>
           <div class="vp-caption"><p class="vc-eyebrow" data-position>正在观看 · 第 1 / {len(episodes)} 集</p>
             <h2 id="vp-now">{h(title)}</h2>
-            <div class="vp-source"><a href="{h(first.path)}" data-player-article target="_blank" rel="noopener">读图文原文 ↗</a>
+            <div class="vp-source"><a href="{h(first_article or fallback(first))}" data-player-article target="_blank" rel="noopener">{article_label}</a>
             <a {first_transcript} data-player-transcript target="_blank" rel="noopener">分章文字稿 ↗</a></div></div>
           <div class="vp-controls" data-controls hidden><label><input type="checkbox"{checked} data-autonext> 自动连播</label>
             <div><button type="button" data-previous disabled>上一集</button><button type="button" data-next>下一集</button></div></div>
