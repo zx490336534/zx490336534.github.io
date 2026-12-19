@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Qwen3-Coder 接 MCP：模型配置和工具连接要分开查｜视频讲解 · 测试游记</title>
+  <meta name="description" content="接上 MCP 却调不动工具时，先看终端识别到哪些服务，再用真实任务验能力；本地注入两类故障实测连接层与配置层的报错差异和定位步数。">
+  <meta property="og:title" content="Qwen3-Coder 接 MCP：模型配置和工具连接要分开查｜视频讲解 · 测试游记">
+  <meta property="og:description" content="接上 MCP 却调不动工具时，先看终端识别到哪些服务，再用真实任务验能力；本地注入两类故障实测连接层与配置层的报错差异和定位步数。">
+  <meta property="og:type" content="video.other">
+  <meta property="og:site_name" content="测试游记">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:url" content="https://www.zhongxin.website/videos/watch/mcp-handbook-ep08/">
+  <meta property="og:image" content="https://www.zhongxin.website/videos/article-posters/mcp-handbook-ep08.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Qwen3-Coder 接 MCP：模型配置和工具连接要分开查｜视频讲解 · 测试游记">
+  <meta name="twitter:description" content="接上 MCP 却调不动工具时，先看终端识别到哪些服务，再用真实任务验能力；本地注入两类故障实测连接层与配置层的报错差异和定位步数。">
+  <meta name="twitter:image" content="https://www.zhongxin.website/videos/article-posters/mcp-handbook-ep08.webp">
+  <link rel="canonical" href="https://www.zhongxin.website/videos/watch/mcp-handbook-ep08/">
+  <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
+  <link rel="icon" href="/images/trail.svg" type="image/svg+xml">
+  <script src="/js/appearance.js"></script>
+  <link rel="stylesheet" href="/css/blog.css?v=20261218-video">
+  <script src="/js/blog.js?v=20261212" defer></script>
+  <script id="site-analytics" src="/js/site-analytics.js" data-website-id="1b24a540-f89e-43de-bf0f-d783133d4a28" defer></script>
+  <meta property="og:video" content="https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/mcp-handbook-ep08-xiaoxiao.mp4">
+<meta property="og:video:type" content="video/mp4">
+<meta name="robots" content="max-image-preview:large, max-video-preview:-1">
+<script src="/js/video-chapters.js" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"VideoObject","@id":"https://www.zhongxin.website/videos/watch/mcp-handbook-ep08/#video","name":"Qwen3-Coder 接 MCP：模型配置和工具连接要分开查｜视频讲解","mainEntityOfPage":"https://www.zhongxin.website/videos/watch/mcp-handbook-ep08/","publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"description":"接上 MCP 却调不动工具时，先看终端识别到哪些服务，再用真实任务验能力；本地注入两类故障实测连接层与配置层的报错差异和定位步数。","thumbnailUrl":["https://www.zhongxin.website/videos/article-posters/mcp-handbook-ep08.webp"],"uploadDate":"2027-01-01T17:00:00+08:00","duration":"PT307S","contentUrl":"https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/mcp-handbook-ep08-xiaoxiao.mp4","inLanguage":"zh-CN","url":"https://www.zhongxin.website/videos/watch/mcp-handbook-ep08/","hasPart":[{"@type":"Clip","name":"接上了却调不动","startOffset":0.0,"endOffset":46.0,"url":"https://www.zhongxin.website/videos/watch/mcp-handbook-ep08/?t=0.0"},{"@type":"Clip","name":"先看识别到哪些服务","startOffset":46.0,"endOffset":93.0,"url":"https://www.zhongxin.website/videos/watch/mcp-handbook-ep08/?t=46.0"},{"@type":"Clip","name":"两层故障别混查","startOffset":93.0,"endOffset":144.0,"url":"https://www.zhongxin.website/videos/watch/mcp-handbook-ep08/?t=93.0"},{"@type":"Clip","name":"注入两类故障实测","startOffset":144.0,"endOffset":196.0,"url":"https://www.zhongxin.website/videos/watch/mcp-handbook-ep08/?t=144.0"},{"@type":"Clip","name":"报错长得不一样","startOffset":196.0,"endOffset":265.0,"url":"https://www.zhongxin.website/videos/watch/mcp-handbook-ep08/?t=196.0"},{"@type":"Clip","name":"排查顺序清单","startOffset":265.0,"endOffset":307,"url":"https://www.zhongxin.website/videos/watch/mcp-handbook-ep08/?t=265.0"}],"isBasedOn":"https://www.zhongxin.website/article/wechat-d6c316f1669a4d.html","width":1080,"height":1920}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="wordmark" href="/">测试游记</a>
+      <nav aria-label="主导航"><a href="/">首页</a><a href="/archives/">归档</a><a href="/categories/">分类</a><a href="/series/">系列</a><a href="/videos/" aria-current="location">视频</a><a href="/lab/">工具与课程</a><a href="/about/">关于</a></nav>
+      <div class="masthead-actions">
+        <label class="visually-hidden" for="site-appearance">外观</label>
+        <select id="site-appearance" class="site-appearance" hidden>
+          <option value="system">外观 · 系统</option>
+          <option value="light">外观 · 浅色</option>
+          <option value="dark">外观 · 深色</option>
+        </select>
+        <button type="button" data-open-search class="search-trigger" hidden>搜索 <kbd>⌘/Ctrl K</kbd></button>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="wrap"><article class="watch-page">
+      <header><p class="article-path"><a href="/videos/">视频讲解目录</a></p><h1>Qwen3-Coder 接 MCP：模型配置和工具连接要分开查｜视频讲解</h1></header>
+      <video id="video" controls playsinline preload="metadata" width="1080" height="1920" poster="/videos/article-posters/mcp-handbook-ep08.webp"
+         aria-label="Qwen3-Coder 接 MCP：模型配置和工具连接要分开查">
+        <source src="https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/mcp-handbook-ep08-xiaoxiao.mp4" type="video/mp4">
+        <track kind="captions" srclang="zh-CN" label="简体中文" src="/videos/article-captions/mcp-handbook-ep08-xiaoxiao.vtt">
+      </video>
+      <p>接上 MCP 却调不动工具时，先看终端识别到哪些服务，再用真实任务验能力；本地注入两类故障实测连接层与配置层的报错差异和定位步数。</p>
+      <div class="watch-resources"><a href="/article/wechat-d6c316f1669a4d.html">阅读图文原文</a><a href="https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/mcp-handbook-ep08-xiaoxiao.mp4" download>下载视频</a></div>
+      <nav aria-label="视频章节"><h2>视频章节</h2><ol><li><a href="?t=0.0" data-watch-offset="0.0">0:00 接上了却调不动</a> <a href="#chapter-1" aria-label="阅读接上了却调不动的文字稿">文字稿</a></li><li><a href="?t=46.0" data-watch-offset="46.0">0:46 先看识别到哪些服务</a> <a href="#chapter-2" aria-label="阅读先看识别到哪些服务的文字稿">文字稿</a></li><li><a href="?t=93.0" data-watch-offset="93.0">1:33 两层故障别混查</a> <a href="#chapter-3" aria-label="阅读两层故障别混查的文字稿">文字稿</a></li><li><a href="?t=144.0" data-watch-offset="144.0">2:24 注入两类故障实测</a> <a href="#chapter-4" aria-label="阅读注入两类故障实测的文字稿">文字稿</a></li><li><a href="?t=196.0" data-watch-offset="196.0">3:16 报错长得不一样</a> <a href="#chapter-5" aria-label="阅读报错长得不一样的文字稿">文字稿</a></li><li><a href="?t=265.0" data-watch-offset="265.0">4:25 排查顺序清单</a> <a href="#chapter-6" aria-label="阅读排查顺序清单的文字稿">文字稿</a></li></ol></nav>
+      <div class="watch-transcript" aria-labelledby="transcript-title"><h2 id="transcript-title">文字稿</h2>
+        <section id="chapter-1"><h3>0:00 接上了却调不动</h3><p>给编程模型接上 MCP 工具</p><p>配置写完了、服务也配上了</p><p>可模型就是调不动工具</p><p>或者压根看不见工具</p><p>这时候最常见的动作是</p><p>回头改模型配置、改提示词</p><p>改一轮、试一轮</p><p>折腾半天还是不行</p><p>问题可能根本不在模型那一层</p><p>工具调不动，至少有两层原因</p><p>一层是连接没通</p><p>模型根本没连上工具服务</p><p>一层是连接通了</p><p>但工具名或参数写得不对</p><p>两层混在一起查</p><p>就会在错的地方使劲</p><p>这一集把两层拆开</p><p>用本地注入故障的方式</p><p>看两类故障长得有什么不一样</p><p>以及按什么顺序查最省步</p></section><section id="chapter-2"><h3>0:46 先看识别到哪些服务</h3><p>原文给的检查顺序很明确</p><p>配置完成后，先回到终端</p><p>看模型识别到了哪些服务</p><p>这一步看起来不起眼</p><p>其实是整个排查的分水岭</p><p>如果终端里一个服务都没识别到</p><p>说明连接层就没通</p><p>后面查工具名、查参数</p><p>全都是白查</p><p>如果服务识别到了</p><p>再往下走第二步</p><p>用一次真实任务验能力</p><p>确认需要的工具真能被调用</p><p>注意，识别到不等于能调用</p><p>列表里有，不代表参数对得上</p><p>所以顺序是两段</p><p>先确认连接层通不通</p><p>再确认配置层对不对</p><p>最后用真实任务收尾验证</p><p>这一集的复跑就按这个顺序验证</p></section><section id="chapter-3"><h3>1:33 两层故障别混查</h3><p>先把两层故障的定义说清</p><p>连接层故障，发生在连通之前</p><p>服务地址或端口写错</p><p>或者服务进程根本没起来</p><p>这一层的特点是</p><p>工具列表都拿不到</p><p>服务一个工具都没露面</p><p>配置层故障，发生在连通之后</p><p>工具名拼写对不上</p><p>或者参数缺了、类型不对</p><p>这一层的特点是</p><p>工具列表正常可见</p><p>只是某一次调用被退回</p><p>两层故障的处理动作完全不同</p><p>连接层要查进程和地址</p><p>配置层要查拼写和参数</p><p>混查的代价是</p><p>服务没连上，你去改工具名</p><p>改多少遍，服务也不会出现</p><p>分清层，是排查的第一步</p><p>报错在哪个阶段，就在哪一层</p></section><section id="chapter-4"><h3>2:24 注入两类故障实测</h3><p>本地复跑这样做</p><p>起一个最小的工具服务</p><p>提供两个工具：回显和加法</p><p>先跑正常基线</p><p>工具列表能拿到两个工具</p><p>调用加法，二加三返回五</p><p>然后注入连接层故障</p><p>把端口写错一位</p><p>客户端在连接阶段直接失败</p><p>报错是连接被拒绝</p><p>工具列表一个都拿不到</p><p>服务没起来的情况一样</p><p>同样是连接阶段失败</p><p>同样看不到任何工具</p><p>再注入配置层故障</p><p>把工具名 add 写成大写 Add</p><p>工具列表照样正常返回</p><p>调用时返回未知工具</p><p>还告诉你服务共提供几个工具</p><p>参数缺一个、或者类型传成字符串</p><p>返回的是参数缺失、类型不合规</p><p>报错直接点名错在哪</p></section><section id="chapter-5"><h3>3:16 报错长得不一样</h3><p>两类故障的报错形态</p><p>差别非常明显</p><p>连接层死在连接阶段</p><p>没有工具列表、没有业务报错</p><p>只有一个连接失败</p><p>配置层活到了调用阶段</p><p>列表正常、报错点名</p><p>未知工具、参数缺失、类型不对</p><p>一看就知道改哪里</p><p>再看排查顺序的步数实测</p><p>四种故障各按两种顺序查</p><p>分层顺序是先看识别到哪些服务</p><p>再查进程、地址、工具名、参数</p><p>地址写错时，分层三步定位</p><p>混查顺序要六步</p><p>服务没起时，分层两步</p><p>混查要五步</p><p>多走的三步全是无用检查</p><p>改工具名、改参数、改提示</p><p>对连不上的服务毫无作用</p><p>配置层故障两种顺序接近</p><p>但分层顺序第一步</p><p>就先确认了列表可见</p><p>等于先把故障范围砍掉一半</p><p>最坏情况也更可控</p><p>如实说明：本地没有跑模型</p><p>这是故障分层演示</p><p>模型层的判断来自原文的检查顺序</p></section><section id="chapter-6"><h3>4:25 排查顺序清单</h3><p>把这一集整理成排查顺序</p><p>第一步永远先看终端</p><p>识别到哪些服务</p><p>一个都没有，查连接层</p><p>进程起没起、地址端口对不对</p><p>服务有了但调不动</p><p>查配置层：工具名拼写</p><p>参数名和类型对不对</p><p>最后用一次真实任务复测</p><p>列表里有不算数</p><p>真能调通才算接好</p><p>记住这个顺序的理由</p><p>连接层故障最会伪装</p><p>它看起来像模型不会用工具</p><p>其实是工具根本没连上</p><p>下一集我们看工具的另一面</p><p>工具算出的结果</p><p>怎么当场验证对不对</p></section>
+      </div>
+    </article></main>
+  <footer class="wrap footer">
+    <a class="footer-brand" href="/">测试游记<span>听白的技术博客</span></a>
+    <nav aria-label="页脚导航">
+      <a href="/archives/">文章归档</a><a href="/series/">系列阅读</a><a href="/tags/">标签</a><a href="/lab/">工具与课程</a><a href="/atom.xml">RSS</a>
+    </nav>
+    <nav class="footer-contact" aria-label="联系方式">
+      <a href="mailto:490336534@qq.com">490336534@qq.com</a><a href="https://github.com/zx490336534">GitHub</a>
+    </nav>
+  </footer>
+  <dialog id="search-dialog" aria-labelledby="search-title">
+    <div class="search-heading"><h2 id="search-title">搜索文章</h2><form method="dialog"><button>关闭</button></form></div>
+    <label class="visually-hidden" for="article-search">搜索标题、分类、标签或小节</label>
+    <input id="article-search" type="search" placeholder="搜标题、分类、标签或小节…" autocomplete="off" maxlength="100" autofocus>
+    <p id="search-status" role="status"></p>
+    <ol id="search-results"></ol>
+  </dialog>
+</body>
+</html>
