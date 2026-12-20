@@ -2476,6 +2476,1604 @@
      "article": "/article/wechat-b352529902ff3a.html"
     }
    ]
+  },
+  {
+   "slug": "rag-kb",
+   "title": "RAG 知识库实测",
+   "section": "ai",
+   "description": "RAG 答得对不对，先查召回。这一季八集用同一套本地复跑（10 篇虚构帮助文档、20 道题）逐层实测：整篇塞入的代价、采集丢段与噪声、导入去重、切分大小、页面与链路分层、双模型分工、文档更新与增量重建，最后把采集、切分、检索三层故障逐个隔离，出一张排查顺序清单。",
+   "episodes": [
+    {
+     "slug": "rag-kb-ep01",
+     "episode": 1,
+     "title": "整篇文档塞进知识库，问答为什么越答越差",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/rag-kb-ep01-xiaoxiao.mp4",
+     "duration": 352,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/rag-kb-ep01-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/rag-kb-ep01.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "整篇文档直接导入知识库，问答为什么越答越差？本地实测 20 道题：语料小的时候整篇也能找全，但平均要塞进 3374 字上下文，是切块的 3 倍；语料放大到 50 篇，整篇只剩 17 题找得到答案，切块保持 18 题。先切分，再入库。",
+     "chapters": [
+      [
+       0.0,
+       "整篇塞进去答不好"
+      ],
+      [
+       40.0,
+       "问题先变向量再找材料"
+      ],
+      [
+       109.0,
+       "只看标题会错过内容"
+      ],
+      [
+       162.0,
+       "语料放大实测"
+      ],
+      [
+       241.0,
+       "切块后上下文变短"
+      ],
+      [
+       298.0,
+       "先切分再入库清单"
+      ]
+     ],
+     "upload_date": "2027-01-05T12:00:00+08:00",
+     "article": "/article/wechat-92759fc89d47d7.html"
+    },
+    {
+     "slug": "rag-kb-ep02",
+     "episode": 2,
+     "title": "网页进知识库前，先查标题和正文有没有丢",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/rag-kb-ep02-xiaoxiao.mp4",
+     "duration": 341,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/rag-kb-ep02-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/rag-kb-ep02.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "网页抓回来先别急着入库，标题、正文、段落有没有丢，先查再说。本地实测三种提取：全文抓取事实没丢，但导航噪声占了上下文约 6.8%，20 题只找到 17 题；只抓首段最伤，20 个事实只剩 4 个；只取正文区的结构化提取，事实全保留、噪声为零、找到 18 题。",
+     "chapters": [
+      [
+       0.0,
+       "网页抓回来先别入库"
+      ],
+      [
+       46.0,
+       "标题正文段落查三样"
+      ],
+      [
+       108.0,
+       "全文抓取带进噪声"
+      ],
+      [
+       163.0,
+       "只抓首段丢了事实"
+      ],
+      [
+       221.0,
+       "三种提取实测"
+      ],
+      [
+       285.0,
+       "采集检查清单"
+      ]
+     ],
+     "upload_date": "2027-01-05T17:00:00+08:00",
+     "article": "/article/wechat-e67df3dbefdb83.html"
+    },
+    {
+     "slug": "rag-kb-ep03",
+     "episode": 3,
+     "title": "文档搬运靠复制粘贴？我写了个导入插件",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/rag-kb-ep03-xiaoxiao.mp4",
+     "duration": 328,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/rag-kb-ep03-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/rag-kb-ep03.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "导入插件在当前页面收集文档、少往返几个系统，但导入前要先过流水线：本地实测十四篇文件全量导入时手续费答成旧版百分之五，解析标题、相似去重、丢弃无标题后剩十篇，同一问题前三块全部是新版百分之二。",
+     "chapters": [
+      [
+       0.0,
+       "复制粘贴搬文档"
+      ],
+      [
+       58.0,
+       "旧版混进来答旧答案"
+      ],
+      [
+       115.0,
+       "导入先解析标题"
+      ],
+      [
+       180.0,
+       "相似去重留新版"
+      ],
+      [
+       228.0,
+       "十四变十实测"
+      ],
+      [
+       274.0,
+       "导入流水线清单"
+      ]
+     ],
+     "upload_date": "2027-01-05T20:00:00+08:00",
+     "article": "/article/wechat-a5172f16229cf1.html"
+    },
+    {
+     "slug": "rag-kb-ep04",
+     "episode": 4,
+     "title": "文本切成多大一块，召回才对",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/rag-kb-ep04-xiaoxiao.mp4",
+     "duration": 337,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/rag-kb-ep04-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/rag-kb-ep04.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "先按文档结构和语义边界切，再用同一批问题比较召回：本地实测九种切法里八百字一块二十道题全命中但上下文最贵，四百字附近是拐点，切到两百字以下命中掉到十七道且块数翻倍，本语料重叠没有带来增益。",
+     "chapters": [
+      [
+       0.0,
+       "切太大切太碎都出事"
+      ],
+      [
+       46.0,
+       "先按结构和语义切"
+      ],
+      [
+       111.0,
+       "九种切法同题对比"
+      ],
+      [
+       170.0,
+       "四百字附近是拐点"
+      ],
+      [
+       234.0,
+       "重叠不是越多越好"
+      ],
+      [
+       282.0,
+       "切分调参清单"
+      ]
+     ],
+     "upload_date": "2027-01-06T12:00:00+08:00",
+     "article": "/article/wechat-4810ecd375e281.html"
+    },
+    {
+     "slug": "rag-kb-ep05",
+     "episode": 5,
+     "title": "文档问答页面和模型调用，为什么要分开调试",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/rag-kb-ep05-xiaoxiao.mp4",
+     "duration": 334,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/rag-kb-ep05-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/rag-kb-ep05.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "文档问答答错时先别急着换模型：页面层管配置和展示、链路层管材料和调用，本集本地分层注入故障实测，正常时材料召回 18/20，只读首句作答时材料仍在 18/20、答对却只剩 3/20，先看材料召回掉没掉，就能分清该修哪一层。",
+     "chapters": [
+      [
+       0.0,
+       "答错了先别换模型"
+      ],
+      [
+       39.0,
+       "页面层和链路层分开"
+      ],
+      [
+       102.0,
+       "材料在不在先查召回"
+      ],
+      [
+       160.0,
+       "只读首句答对三道"
+      ],
+      [
+       216.0,
+       "分层注入故障实测"
+      ],
+      [
+       282.0,
+       "分层排查清单"
+      ]
+     ],
+     "upload_date": "2027-01-06T17:00:00+08:00",
+     "article": "/article/wechat-a74e66513669c2.html"
+    },
+    {
+     "slug": "rag-kb-ep06",
+     "episode": 6,
+     "title": "本地笔记问答为什么要下两个模型",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/rag-kb-ep06-xiaoxiao.mp4",
+     "duration": 320,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/rag-kb-ep06-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/rag-kb-ep06.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "本地笔记问答要下两个模型，是因为找和答是两件不同的事：向量模型把笔记转成向量、负责找相关片段，大模型结合找到的内容组织回答；本集本地实测，换个说法问时关键词检索只找回 3/10、向量检索找回 6/10，答案有误时先查检索结果，再看回答。",
+     "chapters": [
+      [
+       0.0,
+       "为什么要下两个模型"
+      ],
+      [
+       38.0,
+       "向量模型负责找"
+      ],
+      [
+       85.0,
+       "大模型负责答"
+      ],
+      [
+       136.0,
+       "换个说法问实测"
+      ],
+      [
+       210.0,
+       "找不到材料答不了"
+      ],
+      [
+       268.0,
+       "双模型分工清单"
+      ]
+     ],
+     "upload_date": "2027-01-06T20:00:00+08:00",
+     "article": "/article/wechat-06bc9c9a4dd9bc.html"
+    },
+    {
+     "slug": "rag-kb-ep07",
+     "episode": 7,
+     "title": "FastGPT 管知识库，LangChain 管对话，答错先查哪边",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/rag-kb-ep07-xiaoxiao.mp4",
+     "duration": 343,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/rag-kb-ep07-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/rag-kb-ep07.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "文档改了答案还是旧的，先查召回和索引更新：本地实测改 2 篇文档不重建索引只有 16/20，增量重建只处理 8 块就恢复 18/20，全量重建 40 块结果相同。",
+     "chapters": [
+      [
+       0.0,
+       "改了文档答案还是旧的"
+      ],
+      [
+       50.0,
+       "知识库和对话分开管"
+      ],
+      [
+       114.0,
+       "先查召回再换模型"
+      ],
+      [
+       168.0,
+       "增量重建只动两篇"
+      ],
+      [
+       220.0,
+       "更新实测八块对四十块"
+      ],
+      [
+       285.0,
+       "更新维护清单"
+      ]
+     ],
+     "upload_date": "2027-01-07T12:00:00+08:00",
+     "article": "/article/wechat-922250fd295742.html"
+    },
+    {
+     "slug": "rag-kb-ep08",
+     "episode": 8,
+     "title": "RAG 答错了，锅在采集、切分还是检索",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/rag-kb-ep08-xiaoxiao.mp4",
+     "duration": 307,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/rag-kb-ep08-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/rag-kb-ep08.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "答错了先查哪一层：本地实测采集丢段从 18/20 掉到 10/20，检索配置错误掉到 15/20，切太碎只掉到 17/20，三层全错只剩 8/20，排查顺序是采集、检索、切分。",
+     "chapters": [
+      [
+       0.0,
+       "答错了锅在哪一层"
+      ],
+      [
+       45.0,
+       "采集丢段掉得最多"
+      ],
+      [
+       97.0,
+       "检索配置排第二"
+      ],
+      [
+       148.0,
+       "切分影响最小"
+      ],
+      [
+       196.0,
+       "三层全错只剩八道"
+      ],
+      [
+       242.0,
+       "排查顺序清单"
+      ]
+     ],
+     "upload_date": "2027-01-07T20:00:00+08:00",
+     "article": "/article/wechat-4810ecd375e281.html"
+    }
+   ]
+  },
+  {
+   "slug": "packet-capture",
+   "title": "抓包破案",
+   "section": "ai",
+   "description": "页面说不清的，抓包见分晓：这一季六集从桌面代理、手机本地抓包、多客户端 H5 调试讲到埋点验收，每集一个本地复跑实测，把请求发没发、状态码多少、服务端到底收到没有三层分开判，请求与埋点都核对到证据为止。",
+   "episodes": [
+    {
+     "slug": "packet-capture-ep01",
+     "episode": 1,
+     "title": "页面提示成功，请求到底发出去没有",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/packet-capture-ep01-xiaoxiao.mp4",
+     "duration": 338,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/packet-capture-ep01-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/packet-capture-ep01.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "页面提示报名成功，后台却没有记录，请求到底发出去没有？本地复跑三种情形：前端拦截时请求 0 条、落库 0 条；服务端返回 500 但前端不判状态码，照样提示成功，落库还是 0 条；正常提交 1 条请求、落库 1 条。提示成功有三种真相，先看请求，再回读落库。",
+     "chapters": [
+      [
+       0.0,
+       "提示成功却没记录"
+      ],
+      [
+       38.84,
+       "请求先经过抓包工具"
+      ],
+      [
+       90.69,
+       "加密流量要装证书"
+      ],
+      [
+       135.75,
+       "三种提示成功真相"
+      ],
+      [
+       213.45,
+       "按接口分组找请求"
+      ],
+      [
+       279.4,
+       "先看请求再下结论清单"
+      ]
+     ],
+     "upload_date": "2027-01-07T20:00:00+08:00",
+     "article": "/article/wechat-70a5c160cc9a51.html"
+    },
+    {
+     "slug": "packet-capture-ep02",
+     "episode": 2,
+     "title": "手机上抓包，记录要连同环境一起读",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/packet-capture-ep02-xiaoxiao.mp4",
+     "duration": 310,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/packet-capture-ep02-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/packet-capture-ep02.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "手机抓包里同一提交出现两次，是用户点了两次吗？本地复跑弱网重试：无幂等键时抓包 2 条、落库 2 条，重复报名；带幂等键时抓包还是 2 条，落库只有 1 条，服务端去重；正常网络 1 条对 1 条。两次记录不等于两次点击，记录要连同环境一起读。",
+     "chapters": [
+      [
+       0.0,
+       "同一提交出现两次"
+      ],
+      [
+       39.76,
+       "手机本地抓包怎么工作"
+      ],
+      [
+       82.99,
+       "授权决定能看什么"
+      ],
+      [
+       129.68,
+       "弱网重试实测"
+      ],
+      [
+       198.25,
+       "两次不等于点两次"
+      ],
+      [
+       253.02,
+       "连同环境读记录清单"
+      ]
+     ],
+     "upload_date": "2027-01-08T12:00:00+08:00",
+     "article": "/article/wechat-573eefbab5b6ff.html"
+    },
+    {
+     "slug": "packet-capture-ep03",
+     "episode": 3,
+     "title": "抓到的请求，能证明什么不能证明什么",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/packet-capture-ep03-xiaoxiao.mp4",
+     "duration": 297,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/packet-capture-ep03-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/packet-capture-ep03.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "抓包看到状态码 200，就能判通过吗？本地实测三种服务端状态：假 200 不落库、落库但手机号写错、完全正常——只看抓包，三个全是 200、全判通过；加上服务端回读，前两个被拦下。抓包能证明请求发出去了，证明不了业务真的办成了。",
+     "chapters": [
+      [
+       0.0,
+       "看到200就判通过了"
+      ],
+      [
+       44.2,
+       "抓包能证明到哪一步"
+      ],
+      [
+       101.54,
+       "安卓抓包先装证书"
+      ],
+      [
+       155.8,
+       "三种故障只看抓包全过"
+      ],
+      [
+       201.65,
+       "回读一查拦下两个"
+      ],
+      [
+       247.46,
+       "抓包留证清单"
+      ]
+     ],
+     "upload_date": "2027-01-08T17:00:00+08:00",
+     "article": "/article/wechat-cd827baa82fa50.html"
+    },
+    {
+     "slug": "packet-capture-ep04",
+     "episode": 4,
+     "title": "同一个 H5 页面，为什么每个客户端都要验一遍",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/packet-capture-ep04-xiaoxiao.mp4",
+     "duration": 304,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/packet-capture-ep04-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/packet-capture-ep04.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "同一个 H5 页面，浏览器里正常，进了 App 就错位，为什么每个客户端都要验一遍？本地实测 12 项检查点跑三个宿主：浏览器 12/12 全过，安卓旧内核 10/12，iOS 9/12。只验浏览器一个环境，漏掉另外两个宿主合计 5 项问题。",
+     "chapters": [
+      [
+       0.0,
+       "浏览器正常进App错位"
+      ],
+      [
+       46.36,
+       "宿主不同内核就不同"
+      ],
+      [
+       106.57,
+       "拷贝地址为什么查不出"
+      ],
+      [
+       154.67,
+       "十二项三宿主实测"
+      ],
+      [
+       211.24,
+       "只验浏览器漏五项"
+      ],
+      [
+       252.51,
+       "逐宿主验收清单"
+      ]
+     ],
+     "upload_date": "2027-01-08T20:00:00+08:00",
+     "article": "/article/wechat-d2291acb4818a5.html"
+    },
+    {
+     "slug": "packet-capture-ep05",
+     "episode": 5,
+     "title": "移动端 H5 问题，描述对了才复现得了",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/packet-capture-ep05-xiaoxiao.mp4",
+     "duration": 331,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/packet-capture-ep05-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/packet-capture-ep05.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "移动端 H5 问题，用户说点按钮没反应，开发却复现不了。本地复跑同一故障：描述带齐宿主、版本、步骤和预期，试 1 组环境就复现；只有宿主和版本要试 2 组；只有一句现象，6 组环境全试完也确认不了。先把描述写对，再动手复现。",
+     "chapters": [
+      [
+       0.0,
+       "点了没反应却复现不了"
+      ],
+      [
+       54.53,
+       "先分页面还是容器"
+      ],
+      [
+       112.09,
+       "远程调试看真机现场"
+      ],
+      [
+       167.97,
+       "三种描述复跑对照"
+      ],
+      [
+       221.95,
+       "描述完整一次命中"
+      ],
+      [
+       281.3,
+       "复现前先备清单"
+      ]
+     ],
+     "upload_date": "2027-01-09T12:00:00+08:00",
+     "article": "/article/wechat-6939c1c9f606d2.html"
+    },
+    {
+     "slug": "packet-capture-ep06",
+     "episode": 6,
+     "title": "埋点验收：客户端发了，分析端收到没有",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/packet-capture-ep06-xiaoxiao.mp4",
+     "duration": 328,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/packet-capture-ep06-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/packet-capture-ep06.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "埋点验收数对不上，客户端说发了，分析端说没收到。本地复跑 10 个动作：抓包有 10 条请求，去重只剩 9 个事件；分析端收到 9 条记录，pay_click 被丢、coupon_use 根本没发。客户端发了、分析端收到、参数对不对，是三项独立检查。",
+     "chapters": [
+      [
+       0.0,
+       "数对不上各说各话"
+      ],
+      [
+       48.44,
+       "动作先对上事件表"
+      ],
+      [
+       110.79,
+       "抓包核对客户端"
+      ],
+      [
+       163.26,
+       "分析端回读再核对"
+      ],
+      [
+       212.75,
+       "十个动作逐条结果"
+      ],
+      [
+       277.36,
+       "双侧核对验收清单"
+      ]
+     ],
+     "upload_date": "2027-01-09T20:00:00+08:00",
+     "article": "/article/wechat-848fb141f8c985.html"
+    }
+   ]
+  },
+  {
+   "slug": "perf-test",
+   "title": "性能测试实战",
+   "section": "ai",
+   "description": "压测数字先分清口径，再谈快慢：这一季十集从四种测试、TPS 与 QPS、场景配比讲到拐点、监控链路、分布式压测、CPU 负载、JVM 堆、慢查询与缓存三防，每集一个本地复跑实测，把结论落到曲线和计数上。",
+   "episodes": [
+    {
+     "slug": "perf-test-ep01",
+     "episode": 1,
+     "title": "基准、负载、压力、容量，四种测试别混着说",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/perf-test-ep01-xiaoxiao.mp4",
+     "duration": 347,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/perf-test-ep01-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/perf-test-ep01.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "自己打开完全正常，人一多就有人拿不到，性能测试的四个词到底各管什么？本地复跑分开测：基准 1 并发 TPS 20.6 留作起点，负载阶梯加压到 32 并发时错误率 2.9%，压力 80 并发错误率 23.5%，容量按门槛最大并发 24，同一条查询 500 行 0.07ms、30 万行 31.66ms。四个词，四个问题，先问问题再选测试。",
+     "chapters": [
+      [
+       0.0,
+       "人一多就出问题"
+      ],
+      [
+       53.5,
+       "基准是比较起点"
+      ],
+      [
+       104.79,
+       "负载看变化趋势"
+      ],
+      [
+       170.19,
+       "压力看怎么失效"
+      ],
+      [
+       224.96,
+       "容量问能撑多大"
+      ],
+      [
+       279.69,
+       "先问问题再选测试清单"
+      ]
+     ],
+     "upload_date": "2027-01-09T12:00:00+08:00",
+     "article": "/article/cbb71895.html"
+    },
+    {
+     "slug": "perf-test-ep02",
+     "episode": 2,
+     "title": "TPS、QPS、响应时间，为什么不能互相替代",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/perf-test-ep02-xiaoxiao.mp4",
+     "duration": 343,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/perf-test-ep02-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/perf-test-ep02.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "两个系统都报每秒 100，一个数的是事务一个数的是查询，差了 3 倍还以为一样快。本地复跑：20 并发压 4 秒，TPS 855.8、QPS 2567.2，一笔报名事务里藏着 3 次查询；拥挤档平均 75.4ms，P99 却到 148.7ms，平均值把尾巴藏起来了。三个指标分工不同，比较前先统一口径。",
+     "chapters": [
+      [
+       0.0,
+       "都说每秒一百"
+      ],
+      [
+       49.38,
+       "事务里藏着查询"
+      ],
+      [
+       110.42,
+       "响应时间是一趟往返"
+      ],
+      [
+       163.22,
+       "平均值会藏尾巴"
+      ],
+      [
+       224.62,
+       "口径统一再比较"
+      ],
+      [
+       275.7,
+       "三个指标分工清单"
+      ]
+     ],
+     "upload_date": "2027-01-09T17:00:00+08:00",
+     "article": "/article/260b04bf.html"
+    },
+    {
+     "slug": "perf-test-ep03",
+     "episode": 3,
+     "title": "按业务比例配压测，线程占比不等于请求量占比",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/perf-test-ep03-xiaoxiao.mp4",
+     "duration": 335,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/perf-test-ep03-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/perf-test-ep03.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "按 80:20 配了线程，跑出来的请求量却是 96.7:3.3，场景从第一步就配错了。本地复跑：列表接口约 4ms、提交接口约 30ms，快接口把比例冲偏；改成 6:14 后回到 76.2:23.8，再试 3:17 又过头到 55.0:45.0。线程占比不等于请求量占比，配完必须按实际请求数复核。",
+     "chapters": [
+      [
+       0.0,
+       "配了八二跑出九七比三"
+      ],
+      [
+       48.68,
+       "先统计真实比例"
+      ],
+      [
+       100.41,
+       "快接口会冲偏比例"
+      ],
+      [
+       162.21,
+       "按耗时修正线程"
+      ],
+      [
+       220.85,
+       "跑完按请求量复核"
+      ],
+      [
+       276.15,
+       "场景配比清单"
+      ]
+     ],
+     "upload_date": "2027-01-09T20:00:00+08:00",
+     "article": "/article/e64c544a.html"
+    },
+    {
+     "slug": "perf-test-ep04",
+     "episode": 4,
+     "title": "负载拐点怎么找：吞吐放缓时看三个信号",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/perf-test-ep04-xiaoxiao.mp4",
+     "duration": 327,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/perf-test-ep04-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/perf-test-ep04.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "加压到一半，吞吐不涨了、响应时间翻倍、错误还没出现，拐点就在这一档。这一集本地复跑 10 档阶梯加压：并发 2 到 8 时 TPS 从 64.9 涨到 256.1，并发 10 之后 TPS 停在 260 上下不再涨，P95 却从 33.4 毫秒一路升到 240.3 毫秒，错误率全程为 0。吞吐先放缓、响应时间陡升、错误率最后出现，三个信号要同步看。",
+     "chapters": [
+      [
+       0.0,
+       "加压加到不涨了"
+      ],
+      [
+       44.77,
+       "阶梯加压找区间"
+      ],
+      [
+       96.66,
+       "吞吐先放缓"
+      ],
+      [
+       157.81,
+       "响应时间陡升"
+      ],
+      [
+       217.75,
+       "错误率最后出现"
+      ],
+      [
+       269.13,
+       "拐点判读清单"
+      ]
+     ],
+     "upload_date": "2027-01-10T12:00:00+08:00",
+     "article": "/article/b22971f7.html"
+    },
+    {
+     "slug": "perf-test-ep05",
+     "episode": 5,
+     "title": "JMeter 指标为什么没出现在 Grafana",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/perf-test-ep05-xiaoxiao.mp4",
+     "duration": 308,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/perf-test-ep05-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/perf-test-ep05.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "压测跑完了，结果文件有数据，监控图却一片空白，先别重跑。这一集本地复跑一条指标链路：正常时采样器拉到 5 个样本、按正确指标名和时间窗查询命中 5 条；采集断了时存储新增 0 条；时间窗偏到未来 1 小时命中 0 条；指标名写错一个字母也命中 0 条。按源头、存储、查询条件一段段查，空图不等于没采集。",
+     "chapters": [
+      [
+       0.0,
+       "压测完了图是空的"
+      ],
+      [
+       48.04,
+       "三段链路先分清"
+      ],
+      [
+       103.1,
+       "先查源头有没有数"
+      ],
+      [
+       154.58,
+       "再查存储收到没有"
+      ],
+      [
+       202.28,
+       "最后查查询条件"
+      ],
+      [
+       252.25,
+       "空图排查清单"
+      ]
+     ],
+     "upload_date": "2027-01-10T17:00:00+08:00",
+     "article": "/article/bc9c5188.html"
+    },
+    {
+     "slug": "perf-test-ep06",
+     "episode": 6,
+     "title": "单机压不动了，什么时候上分布式",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/perf-test-ep06-xiaoxiao.mp4",
+     "duration": 313,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/perf-test-ep06-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/perf-test-ep06.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "并发加不上去，服务器却很闲，到顶的是施压机，不是被测系统。这一集本地复跑：1 台施压机只能打出约 150.9 请求每秒，2 台约 299.7 请求每秒、直接翻倍，4 台同机模拟时回落到约 234.2 请求每秒，因为施压进程和服务端在抢同一台机器的 CPU；绕过客户端开销直压服务端，30 并发 TPS 3799.1，服务端远没到顶。先分清瓶颈在哪一侧，再决定要不要上分布式。",
+     "chapters": [
+      [
+       0.0,
+       "加不上去服务器却闲"
+      ],
+      [
+       47.2,
+       "先分清瓶颈在哪侧"
+      ],
+      [
+       100.12,
+       "施压机也有上限"
+      ],
+      [
+       145.78,
+       "多台分担算总量"
+      ],
+      [
+       204.15,
+       "配置一致是前提"
+      ],
+      [
+       251.73,
+       "上分布式前清单"
+      ]
+     ],
+     "upload_date": "2027-01-10T20:00:00+08:00",
+     "article": "/article/90d9f3f5.html"
+    },
+    {
+     "slug": "perf-test-ep07",
+     "episode": 7,
+     "title": "系统负载高，CPU 就一定忙吗",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/perf-test-ep07-xiaoxiao.mp4",
+     "duration": 323,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/perf-test-ep07-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/perf-test-ep07.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "系统负载冲到两位数，CPU 使用率却不高，任务在排队等，不是在计算。本地复跑三组对照：计算型 8 并发吞吐 363.0、平均响应 21.8 毫秒，CPU 在真忙；等待型 40 并发吞吐 308.4、平均响应 128.8 毫秒，在途请求最高 40 个，队列很长但 CPU 并不忙；64 线程抢 4 核吞吐反而降到 269.7，切换太频繁把吞吐拖住。负载和使用率一起看，先分清等还是算。",
+     "chapters": [
+      [
+       0.0,
+       "负载高 CPU 却不高"
+      ],
+      [
+       43.52,
+       "负载数的是排队"
+      ],
+      [
+       98.01,
+       "使用率看真忙程度"
+      ],
+      [
+       149.64,
+       "等待和计算分开看"
+      ],
+      [
+       216.04,
+       "线程太多切换吃掉吞吐"
+      ],
+      [
+       269.97,
+       "负载判读清单"
+      ]
+     ],
+     "upload_date": "2027-01-11T12:00:00+08:00",
+     "article": "/article/92781838.html"
+    },
+    {
+     "slug": "perf-test-ep08",
+     "episode": 8,
+     "title": "JVM 堆一直涨，就是泄漏吗",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/perf-test-ep08-xiaoxiao.mp4",
+     "duration": 322,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/perf-test-ep08-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/perf-test-ep08.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "堆内存一路涨到报警，先别喊泄漏，回收之后落不落回来，才是判据。这一集用本地进程做内存曲线演示，判读方法和 JVM 看回收后水位一致：正常组每轮分配时占用冲到约 4.0MB，回收后落回 0.0MB，六轮都是零；泄漏组每轮留住 1MB 不释放，回收后水位从 1.0MB 逐轮抬高到 6.0MB。单次高点说明不了问题，要看多次回收之后的水位趋势。",
+     "chapters": [
+      [
+       0.0,
+       "堆涨到报警了"
+      ],
+      [
+       47.22,
+       "堆里放的是对象"
+      ],
+      [
+       101.22,
+       "回收后看水位"
+      ],
+      [
+       158.06,
+       "锯齿不是泄漏"
+      ],
+      [
+       212.18,
+       "水位抬高才指向泄漏"
+      ],
+      [
+       269.21,
+       "泄漏判读清单"
+      ]
+     ],
+     "upload_date": "2027-01-11T17:00:00+08:00",
+     "article": "/article/f32ce47c.html"
+    },
+    {
+     "slug": "perf-test-ep09",
+     "episode": 9,
+     "title": "接口变慢先看哪一层：入口、应用还是慢查询",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/perf-test-ep09-xiaoxiao.mp4",
+     "duration": 330,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/perf-test-ep09-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/perf-test-ep09.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "接口从 30 毫秒变成 300 毫秒，先别扩机器，慢可能只在一层。本地复跑同一条按手机号查报名的查询：有索引时 10 并发每秒 702 个事务、平均响应 14.2 毫秒；去掉索引走模糊匹配后每秒只剩 54 个、平均响应 182.8 毫秒。单请求逐层计时里应用层始终 10.1 毫秒，慢全在数据库层。沿同一段流量逐层测，慢在哪层先修哪层。",
+     "chapters": [
+      [
+       0.0,
+       "接口慢了十倍"
+      ],
+      [
+       42.47,
+       "沿同一段流量分层"
+      ],
+      [
+       85.89,
+       "入口看分流是否均匀"
+      ],
+      [
+       139.66,
+       "应用看连接占用"
+      ],
+      [
+       191.98,
+       "数据库查慢查询"
+      ],
+      [
+       279.21,
+       "分层定位清单"
+      ]
+     ],
+     "upload_date": "2027-01-11T20:00:00+08:00",
+     "article": "/article/88f586e9.html"
+    },
+    {
+     "slug": "perf-test-ep10",
+     "episode": 10,
+     "title": "Redis 穿透、击穿、雪崩，一次分清",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/perf-test-ep10-xiaoxiao.mp4",
+     "duration": 342,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/perf-test-ep10-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/perf-test-ep10.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "缓存好好的，数据库却突然被打满，三种打法防法完全不同。本地复跑：穿透查不存在的报名号 50 次请求数据库命中 50 次，把空结果也缓存后只命中 1 次；击穿时 50 并发冲热点，无保护 17 个请求一起冲库，加单飞锁后只命中 1 次；雪崩时 20 个键同一时刻失效，20 个请求全落到数据库。看未命中对象和时间分布，就能分清是哪一种。",
+     "chapters": [
+      [
+       0.0,
+       "缓存好好的库被打满"
+      ],
+      [
+       43.5,
+       "穿透查的是不存在"
+      ],
+      [
+       101.32,
+       "击穿是单个热点失效"
+      ],
+      [
+       158.88,
+       "雪崩是一批同时失效"
+      ],
+      [
+       203.77,
+       "看对象和时间分布"
+      ],
+      [
+       254.1,
+       "缓存三防清单"
+      ]
+     ],
+     "upload_date": "2027-01-12T20:00:00+08:00",
+     "article": "/article/664114f3.html"
+    }
+   ]
+  },
+  {
+   "slug": "ai-profile",
+   "title": "给 AI 一份个人档案",
+   "section": "ai",
+   "description": "通用 AI 给的建议句句都对、就是没用，差的不是模型，是它不认识你。这一季六集从一页个人档案讲起：档案怎么写才有用、文风怎么校准、每日复盘怎么自动生成、语音怎么当开关、手机和电脑怎么共用一个入口。每集用虚构人物林小满做本地模拟演示，把「档案有没有被用上」变成可数的数字。",
+   "episodes": [
+    {
+     "slug": "ai-profile-ep01",
+     "episode": 1,
+     "title": "同一个问题，AI 为什么给别人和给我不同建议",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/ai-profile-ep01-xiaoxiao.mp4",
+     "duration": 327,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/ai-profile-ep01-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/ai-profile-ep01.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "问助手要不要买录音设备，它分析得头头是道，可句句都能套给任何人。给它一份三百二十字的个人档案后，本地模拟二十题从覆盖零比二十、命中零条，变成覆盖二十比二十、命中六十二条。先让它认识你，建议才贴近你的事。",
+     "chapters": [
+      [
+       0.0,
+       "建议句句都对却没用"
+      ],
+      [
+       53.41,
+       "它不认识你"
+      ],
+      [
+       105.99,
+       "一页档案写什么"
+      ],
+      [
+       163.05,
+       "同一问题再问一遍"
+      ],
+      [
+       220.87,
+       "锚定句分清现在和以后"
+      ],
+      [
+       267.84,
+       "个人档案清单"
+      ]
+     ],
+     "upload_date": "2027-01-12T12:00:00+08:00",
+     "article": "/article/wechat-cc9d33405aeaa4.html"
+    },
+    {
+     "slug": "ai-profile-ep02",
+     "episode": 2,
+     "title": "个人档案写成简历，AI 就帮不上忙",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/ai-profile-ep02-xiaoxiao.mp4",
+     "duration": 318,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/ai-profile-ep02-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/ai-profile-ep02.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "档案写了执行力强、沟通能力佳，助手只能顺着夸。本地模拟里简历版一百六十三字、褒义词八处，覆盖零比二十、命中零条；改成轨迹、真缺点与最近一次卡点后，真实版覆盖二十比二十、命中六十二条。标签不是信息，真信息才有用。",
+     "chapters": [
+      [
+       0.0,
+       "这份档案读了等于没读"
+      ],
+      [
+       54.46,
+       "简历写法只有标签"
+      ],
+      [
+       106.33,
+       "写清从哪来到哪去"
+      ],
+      [
+       160.69,
+       "缺点要写到能用"
+      ],
+      [
+       214.15,
+       "卡点写最近一次"
+      ],
+      [
+       260.62,
+       "档案改写清单"
+      ]
+     ],
+     "upload_date": "2027-01-12T17:00:00+08:00",
+     "article": "/article/wechat-a409cfde9e2d69.html"
+    },
+    {
+     "slug": "ai-profile-ep03",
+     "episode": 3,
+     "title": "给 AI 一份文风说明，写出来才像你",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/ai-profile-ep03-xiaoxiao.mp4",
+     "duration": 345,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/ai-profile-ep03-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/ai-profile-ep03.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "AI 三十秒出稿、句句通顺，可一眼就看出是 AI 写的，假在整齐句式和没有经历。这一集用虚构人物林小满的四篇复盘做样本：本地统计平均句长 13.1 字、篇篇先说结论、句句带数字；通用腔文本平均 49.5 字、数字 0 个；按文风拼装后 11.2 字、数字 4 个。文风说明写取舍，旧文章当校准样本，改完逐项对照。",
+     "chapters": [
+      [
+       0.0,
+       "一眼就看出是 AI 写的"
+      ],
+      [
+       54.58,
+       "假在句式和经历"
+      ],
+      [
+       112.26,
+       "文风说明写取舍"
+      ],
+      [
+       171.59,
+       "旧文章当校准样本"
+      ],
+      [
+       228.86,
+       "改完逐项对照检查"
+      ],
+      [
+       283.32,
+       "文风校准清单"
+      ]
+     ],
+     "upload_date": "2027-01-13T12:00:00+08:00",
+     "article": "/article/wechat-372c253584ae65.html"
+    },
+    {
+     "slug": "ai-profile-ep04",
+     "episode": 4,
+     "title": "每日复盘不用写：日历自动生成",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/ai-profile-ep04-xiaoxiao.mp4",
+     "duration": 333,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/ai-profile-ep04-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/ai-profile-ep04.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "复盘写了两天就放弃，难的不是写，是回想今天到底干了什么。这一集用虚构一天 10 条日历事件做本地模拟：凭记忆手写只写出 7 条，自动生成 10 条全收、带备注的 8 条也在。循环事项准时触发，快捷指令收材料，AI 只做整理写回备注，日历留一个天天在的入口。",
+     "chapters": [
+      [
+       0.0,
+       "复盘总卡在回想"
+      ],
+      [
+       52.69,
+       "循环事项当触发器"
+      ],
+      [
+       105.01,
+       "快捷指令收材料"
+      ],
+      [
+       164.62,
+       "AI 整理写回备注"
+      ],
+      [
+       219.42,
+       "固定入口天天在"
+      ],
+      [
+       273.4,
+       "自动复盘清单"
+      ]
+     ],
+     "upload_date": "2027-01-13T17:00:00+08:00",
+     "article": "/article/wechat-aeef1b9b3bda96.html"
+    },
+    {
+     "slug": "ai-profile-ep05",
+     "episode": 5,
+     "title": "说一句话，AI 帮我写好了每日复盘",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/ai-profile-ep05-xiaoxiao.mp4",
+     "duration": 325,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/ai-profile-ep05-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/ai-profile-ep05.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "复盘光是凑材料就劝退，材料散在日历、健康、提醒和天气几个应用里。这一集让语音只当开关：说一句话，流程汇集四类数据交给 AI 整理成时间账本、健康快照、KPT 和明日待办四块，没做完的自动顺延。本地模拟演示中 93 字口述混四类来源，抽出 4/4 字段共 11 项。材料不用自己凑，复盘才坚持得下去。",
+     "chapters": [
+      [
+       0.0,
+       "材料散在几个应用里"
+      ],
+      [
+       53.19,
+       "一句话当开关"
+      ],
+      [
+       106.81,
+       "四类数据汇到一起"
+      ],
+      [
+       158.92,
+       "复盘四块各管一件事"
+      ],
+      [
+       213.14,
+       "明日待办自动顺延"
+      ],
+      [
+       266.81,
+       "语音复盘清单"
+      ]
+     ],
+     "upload_date": "2027-01-13T20:00:00+08:00",
+     "article": "/article/wechat-0e63e5a9b97d77.html"
+    },
+    {
+     "slug": "ai-profile-ep06",
+     "episode": 6,
+     "title": "手机和 Mac 共用一个 AI 入口",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/ai-profile-ep06-xiaoxiao.mp4",
+     "duration": 323,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/ai-profile-ep06-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/ai-profile-ep06.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "手机上记的事，回到电脑前 AI 全忘了，入口有两个，记忆断成两截。这一集只留一个对话入口：手机侧键发起、电脑启动器发起，两端整理成同样的消息格式落到同一对话。本地模拟演示 5 轮对话中 3 轮跨端引用，共用存储 3/3 接上、分开存储 0/3。这类地址当密钥保管，不要外发。",
+     "chapters": [
+      [
+       0.0,
+       "换个设备它就忘了"
+      ],
+      [
+       52.95,
+       "只留一个对话入口"
+      ],
+      [
+       104.05,
+       "手机侧键发起"
+      ],
+      [
+       156.66,
+       "电脑启动器发起"
+      ],
+      [
+       210.35,
+       "两端落到同一对话"
+      ],
+      [
+       262.65,
+       "双入口清单"
+      ]
+     ],
+     "upload_date": "2027-01-14T20:00:00+08:00",
+     "article": "/article/wechat-5781bfe8c2b9dd.html"
+    }
+   ]
+  },
+  {
+   "slug": "context-engineering",
+   "title": "Agent 上下文工程实战",
+   "section": "ai",
+   "description": "Agent 答错问题，多数时候不是模型笨，是它每轮读到的上下文脏了、贵了、丢了。这一季八集用虚构的云雀报名助手做本地模拟演示，把上下文工程拆开实测：无关噪声与同题旧版本谁更伤准确率、一次对话的 token 都花在哪、长对话该压缩还是截断、工具结果为什么只留结论、记忆为什么先检索再注入、任务进度怎么不被压缩丢掉、子任务为什么要隔离、稳定前缀怎么少付钱。每集都有可数的复跑数字和一张检查清单。",
+   "episodes": [
+    {
+     "slug": "context-engineering-ep01",
+     "episode": 1,
+     "title": "上下文塞得越满，Agent 为什么越答越差",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/context-engineering-ep01-xiaoxiao.mp4",
+     "duration": 338,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/context-engineering-ep01-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/context-engineering-ep01.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "把旧政策和新政策一起塞给报名助手，它答出了去年停用的手续费。本地模拟演示二十道报名题：干净上下文答对十八比二十、约四百五十四 token；混入二十条无关记录答对十九比二十、约一千二百一十一 token；混入二十条同题旧版只剩七比二十、约八百七十八 token；治理后回到十八比二十、约四百五十四 token。脏分两种，治理只留当前版本。",
+     "chapters": [
+      [
+       0.0,
+       "答对率掉了一半多"
+      ],
+      [
+       54.05,
+       "先分清两种脏"
+      ],
+      [
+       111.49,
+       "无关噪声先伤钱包"
+      ],
+      [
+       166.5,
+       "同题旧版才伤准确"
+      ],
+      [
+       221.08,
+       "治理只留当前版本"
+      ],
+      [
+       277.15,
+       "上下文治理清单"
+      ]
+     ],
+     "upload_date": "2027-01-14T12:00:00+08:00",
+     "article": "/article/wechat-bb128e42936bb4.html"
+    },
+    {
+     "slug": "context-engineering-ep02",
+     "episode": 2,
+     "title": "一次对话的 token 都花在哪",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/context-engineering-ep02-xiaoxiao.mp4",
+     "duration": 320,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/context-engineering-ep02-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/context-engineering-ep02.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "学员问一句退费怎么算，问题本身只占百分之三点一，剩下九成多是助手每轮背着的包袱。本地模拟演示一次对话六模块称重：合计约四百七十七 token，工具说明占百分之二十七点九、历史占百分之二十四点一、系统提示占百分之二十二点零、工具结果占百分之十四点三、记忆占百分之八点六、当前问题占百分之三点一。系统提示从二百四十七瘦到五十二，每轮省一百九十五，一百轮省一万九千五百。",
+     "chapters": [
+      [
+       0.0,
+       "问题只占百分之三"
+      ],
+      [
+       51.92,
+       "六个模块逐个称重"
+      ],
+      [
+       103.26,
+       "工具说明最占地方"
+      ],
+      [
+       154.68,
+       "系统提示先瘦身"
+      ],
+      [
+       207.74,
+       "历史和结果分开管"
+      ],
+      [
+       257.7,
+       "token 预算清单"
+      ]
+     ],
+     "upload_date": "2027-01-14T17:00:00+08:00",
+     "article": "/article/agents-md-to-lint-and-tests.html"
+    },
+    {
+     "slug": "context-engineering-ep03",
+     "episode": 3,
+     "title": "对话越聊就越长，先压缩还是先截断",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/context-engineering-ep03-xiaoxiao.mp4",
+     "duration": 320,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/context-engineering-ep03-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/context-engineering-ep03.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "聊到第两百轮，报名助手把上周定的价格忘了，因为硬截断按位置砍，决策正好在被砍的那半。本地模拟演示二十四条记录含八条关键决策：完整历史约四百零二 token、决策找回八比八；硬截断只留最后十二条约一百九十七 token、只找回四比八；摘要压缩约一百七十六 token、找回八比八。历史先分三类，压缩按重要性留，截断前先抽决策。",
+     "chapters": [
+      [
+       0.0,
+       "截断丢了一半决策"
+      ],
+      [
+       51.89,
+       "历史里混着三类话"
+      ],
+      [
+       102.03,
+       "硬截断按位置砍"
+      ],
+      [
+       153.85,
+       "摘要按重要性留"
+      ],
+      [
+       209.01,
+       "压缩也要留原件"
+      ],
+      [
+       260.45,
+       "长对话清单"
+      ]
+     ],
+     "upload_date": "2027-01-15T12:00:00+08:00",
+     "article": "/article/wechat-1b90c48fee3ca4.html"
+    },
+    {
+     "slug": "context-engineering-ep04",
+     "episode": 4,
+     "title": "工具结果别全留，清掉原文只留结论",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/context-engineering-ep04-xiaoxiao.mp4",
+     "duration": 321,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/context-engineering-ep04-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/context-engineering-ep04.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "六次工具调用的原始返回全塞回对话，报名助手六道跨结果问题只答对两道，字段太多结论被埋了。本地模拟演示：原始返回全留约二百零八 token、答对二比六；清除原文只留结论约九十四 token、答对数是六比六。每条结果先抽结论行，原文落盘留指针，金额核对类原文不删档。",
+     "chapters": [
+      [
+       0.0,
+       "原始返回答对两道"
+      ],
+      [
+       54.87,
+       "原始返回里全是字段"
+      ],
+      [
+       107.96,
+       "只留结论行"
+      ],
+      [
+       160.26,
+       "跨结果问题照样答"
+      ],
+      [
+       210.89,
+       "哪些原文必须留"
+      ],
+      [
+       263.02,
+       "工具结果清单"
+      ]
+     ],
+     "upload_date": "2027-01-15T17:00:00+08:00",
+     "article": "/article/wechat-0d879bf65b755c.html"
+    },
+    {
+     "slug": "context-engineering-ep05",
+     "episode": 5,
+     "title": "记忆不是全塞进去，先检索再注入",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/context-engineering-ep05-xiaoxiao.mp4",
+     "duration": 348,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/context-engineering-ep05-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/context-engineering-ep05.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "云雀报名助手把四十条记忆全塞进去，学员问现地址，它报出了搬家前的旧地址。本地模拟演示六道题全量注入约九百七十五、答对五道；先过滤旧记录、每题只带最相关的三条，平均约四十、六道全对。记忆的用法是先检索再注入，不是全塞。",
+     "chapters": [
+      [
+       0.0,
+       "全量注入答错一道"
+      ],
+      [
+       57.63,
+       "记忆库里有三类货"
+      ],
+      [
+       114.71,
+       "旧记录先过滤"
+      ],
+      [
+       171.01,
+       "每题只带三条"
+      ],
+      [
+       229.87,
+       "检索错了怎么兜底"
+      ],
+      [
+       288.86,
+       "记忆注入清单"
+      ]
+     ],
+     "upload_date": "2027-01-15T20:00:00+08:00",
+     "article": "/article/wechat-06bc9c9a4dd9bc.html"
+    },
+    {
+     "slug": "context-engineering-ep06",
+     "episode": 6,
+     "title": "任务做到一半被压缩，进度怎么不丢",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/context-engineering-ep06-xiaoxiao.mp4",
+     "duration": 343,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/context-engineering-ep06-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/context-engineering-ep06.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "云雀报名助手发上课提醒发到一半，对话被压缩成一句进度过半，发了几人还剩几人全答不上。本地模拟演示五道进度题只有摘要零比五；摘要加一张按字段写的任务便签，约一百四十一、五道全对。摘要管大意，便签管状态。",
+     "chapters": [
+      [
+       0.0,
+       "摘要答不出进度"
+      ],
+      [
+       55.06,
+       "摘要丢的是状态"
+      ],
+      [
+       111.11,
+       "便签按字段写"
+      ],
+      [
+       167.85,
+       "压缩后读回便签"
+      ],
+      [
+       224.42,
+       "便签和摘要分工"
+      ],
+      [
+       280.1,
+       "任务便签清单"
+      ]
+     ],
+     "upload_date": "2027-01-16T12:00:00+08:00",
+     "article": "/article/wechat-b65b2b047c0169.html"
+    },
+    {
+     "slug": "context-engineering-ep07",
+     "episode": 7,
+     "title": "子 Agent 的活，为什么不能塞回主对话",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/context-engineering-ep07-xiaoxiao.mp4",
+     "duration": 352,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/context-engineering-ep07-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/context-engineering-ep07.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "云雀报名主助手派子任务去查竞品，子任务把八条原始日志全倒回主对话，主线每轮贵了四成。本地模拟演示十道报名题日志全塞约四百五十四、答对九道；隔离只回结论约二百九十四、同样答对九道。子任务的活留在子任务里，主对话只收结论。",
+     "chapters": [
+      [
+       0.0,
+       "日志全塞贵了四成"
+      ],
+      [
+       56.69,
+       "子任务过程很占地"
+      ],
+      [
+       112.55,
+       "竞品数字差点偷题"
+      ],
+      [
+       170.85,
+       "隔离只回结论"
+      ],
+      [
+       229.31,
+       "什么时候必须回原文"
+      ],
+      [
+       290.01,
+       "子任务隔离清单"
+      ]
+     ],
+     "upload_date": "2027-01-16T17:00:00+08:00",
+     "article": "/article/wechat-2bdff8f6172e61.html"
+    },
+    {
+     "slug": "context-engineering-ep08",
+     "episode": 8,
+     "title": "同样的前缀，别每轮重复付钱",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/context-engineering-ep08-xiaoxiao.mp4",
+     "duration": 349,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/context-engineering-ep08-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/context-engineering-ep08.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "云雀报名助手每轮把系统提示和工具说明一字不改地重发，三十轮光前缀就付了一万一千多。本地模拟演示稳定前缀约三百八十，命中缓存后前缀部分降到约一千四百八十二，整单省约百分之二十五点二；前缀里写时间戳，命中直接归零。这一集按一折示意口径算账，不代表任何厂商真实价格。",
+     "chapters": [
+      [
+       0.0,
+       "前缀每轮重发一遍"
+      ],
+      [
+       52.88,
+       "先数清稳定前缀"
+      ],
+      [
+       112.52,
+       "命中后前缀打一折"
+      ],
+      [
+       172.55,
+       "时间戳一写全破功"
+      ],
+      [
+       227.11,
+       "稳定与变化分开放"
+      ],
+      [
+       284.73,
+       "缓存省钱清单"
+      ]
+     ],
+     "upload_date": "2027-01-16T20:00:00+08:00",
+     "article": "/article/wechat-922250fd295742.html"
+    }
+   ]
   }
  ]
 }
