@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Agent 上下文工程实战｜视频系列 · 测试游记</title>
+  <meta name="description" content="Agent 上下文工程实战，共 8 集。Agent 答错问题，多数时候不是模型笨，是它每轮读到的上下文脏了、贵了、丢了。这一季八集用虚构的云雀报名助手做本地模拟演示，把上下文工程拆开实测：无关噪声与同题旧版本谁更伤准确率、一次对话的 token 都花在哪、长对话该压缩还是截断、工具结果为什么只留结论、记忆为什么先检索再注入、任务进度怎么不被压缩丢掉、子任务为">
+  <meta property="og:title" content="Agent 上下文工程实战｜视频系列 · 测试游记">
+  <meta property="og:description" content="Agent 上下文工程实战，共 8 集。Agent 答错问题，多数时候不是模型笨，是它每轮读到的上下文脏了、贵了、丢了。这一季八集用虚构的云雀报名助手做本地模拟演示，把上下文工程拆开实测：无关噪声与同题旧版本谁更伤准确率、一次对话的 token 都花在哪、长对话该压缩还是截断、工具结果为什么只留结论、记忆为什么先检索再注入、任务进度怎么不被压缩丢掉、子任务为">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="测试游记">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:url" content="https://www.zhongxin.website/videos/series/context-engineering/">
+  <meta property="og:image" content="https://www.zhongxin.website/videos/article-posters/context-engineering-ep01.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Agent 上下文工程实战｜视频系列 · 测试游记">
+  <meta name="twitter:description" content="Agent 上下文工程实战，共 8 集。Agent 答错问题，多数时候不是模型笨，是它每轮读到的上下文脏了、贵了、丢了。这一季八集用虚构的云雀报名助手做本地模拟演示，把上下文工程拆开实测：无关噪声与同题旧版本谁更伤准确率、一次对话的 token 都花在哪、长对话该压缩还是截断、工具结果为什么只留结论、记忆为什么先检索再注入、任务进度怎么不被压缩丢掉、子任务为">
+  <meta name="twitter:image" content="https://www.zhongxin.website/videos/article-posters/context-engineering-ep01.webp">
+  <link rel="canonical" href="https://www.zhongxin.website/videos/series/context-engineering/">
+  <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
+  <link rel="icon" href="/images/trail.svg" type="image/svg+xml">
+  <script src="/js/appearance.js"></script>
+  <link rel="stylesheet" href="/css/blog.css?v=20261212">
+  <script src="/js/blog.js?v=20261212" defer></script>
+  <script id="site-analytics" src="/js/site-analytics.js" data-website-id="1b24a540-f89e-43de-bf0f-d783133d4a28" defer></script>
+  <link rel="stylesheet" href="/css/video-series.css?v=2">
+<script src="/js/video-series.js?v=3" defer></script><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","name":"Agent 上下文工程实战","url":"https://www.zhongxin.website/videos/series/context-engineering/","description":"Agent 上下文工程实战，共 8 集。Agent 答错问题，多数时候不是模型笨，是它每轮读到的上下文脏了、贵了、丢了。这一季八集用虚构的云雀报名助手做本地模拟演示，把上下文工程拆开实测：无关噪声与同题旧版本谁更伤准确率、一次对话的 token 都花在哪、长对话该压缩还是截断、工具结果为什么只留结论、记忆为什么先检索再注入、任务进度怎么不被压缩丢掉、子任务为什么要隔离、稳定前缀怎么少付钱。每集都有可数的复跑数字和一张检查清单。","inLanguage":"zh-CN"}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="wordmark" href="/">测试游记</a>
+      <nav aria-label="主导航"><a href="/">首页</a><a href="/archives/">归档</a><a href="/categories/">分类</a><a href="/series/">系列</a><a href="/videos/" aria-current="location">视频</a><a href="/lab/">工具与课程</a><a href="/about/">关于</a></nav>
+      <div class="masthead-actions">
+        <label class="visually-hidden" for="site-appearance">外观</label>
+        <select id="site-appearance" class="site-appearance" hidden>
+          <option value="system">外观 · 系统</option>
+          <option value="light">外观 · 浅色</option>
+          <option value="dark">外观 · 深色</option>
+        </select>
+        <button type="button" data-open-search class="search-trigger" hidden>搜索 <kbd>⌘/Ctrl K</kbd></button>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="wrap"><section class="vp" data-playlist="series" aria-labelledby="vp-title">
+      <nav class="vp-path" aria-label="位置"><a href="/videos/">← 视频系列</a><span>按集连续观看</span></nav>
+      <header class="vp-header"><p class="vc-eyebrow">AI 工程 · 8 集 · 45 分钟</p>
+        <h1 id="vp-title">Agent 上下文工程实战</h1><p>Agent 答错问题，多数时候不是模型笨，是它每轮读到的上下文脏了、贵了、丢了。这一季八集用虚构的云雀报名助手做本地模拟演示，把上下文工程拆开实测：无关噪声与同题旧版本谁更伤准确率、一次对话的 token 都花在哪、长对话该压缩还是截断、工具结果为什么只留结论、记忆为什么先检索再注入、任务进度怎么不被压缩丢掉、子任务为什么要隔离、稳定前缀怎么少付钱。每集都有可数的复跑数字和一张检查清单。</p></header>
+      <div class="vp-layout">
+        <section class="vp-view" aria-labelledby="vp-now"><div class="vp-screen">
+          <video controls playsinline preload="none" width="1280" height="720" poster="/videos/article-posters/context-engineering-ep01.webp" aria-labelledby="vp-now">
+            <source src="https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/context-engineering-ep01-xiaoxiao.mp4" type="video/mp4">
+            <track kind="captions" srclang="zh-CN" label="简体中文" src="/videos/article-captions/context-engineering-ep01-xiaoxiao.vtt">
+          </video></div>
+          <div class="vp-caption"><p class="vc-eyebrow" data-position>正在观看 · 第 1 / 8 集</p>
+            <h2 id="vp-now">上下文塞得越满，Agent 为什么越答越差</h2>
+            <div class="vp-source"><a href="/article/wechat-bb128e42936bb4.html" data-player-article target="_blank" rel="noopener">读图文原文 ↗</a>
+            <a href="/videos/watch/context-engineering-ep01/" data-player-transcript target="_blank" rel="noopener">分章文字稿 ↗</a></div></div>
+          <div class="vp-controls" data-controls hidden><label><input type="checkbox" checked data-autonext> 自动连播</label>
+            <div><button type="button" data-previous disabled>上一集</button><button type="button" data-next>下一集</button></div></div>
+          <p class="vp-status"><span data-player-status role="status"></span><button type="button" data-retry hidden>点击播放</button></p>
+        </section>
+        <section class="vp-queue" aria-labelledby="vp-episodes"><div class="vp-queue-title"><h2 id="vp-episodes">选集</h2><span>8 集</span></div>
+          <div class="vp-queue-scroll"><h3>全部集数</h3><ol><li><a href="/videos/watch/context-engineering-ep01/" data-player-episode="context-engineering-ep01" data-title="上下文塞得越满，Agent 为什么越答越差"
+                  data-article="/article/wechat-bb128e42936bb4.html" data-src="https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/context-engineering-ep01-xiaoxiao.mp4" data-poster="/videos/article-posters/context-engineering-ep01.webp"
+                  data-captions="/videos/article-captions/context-engineering-ep01-xiaoxiao.vtt" data-duration="5:38"
+                   aria-current="true">
+                  <span class="vp-number">01</span><span class="vp-episode-name">上下文塞得越满，Agent 为什么越答越差</span>
+                  <time datetime="PT338S">5:38</time></a></li><li><a href="/videos/watch/context-engineering-ep02/" data-player-episode="context-engineering-ep02" data-title="一次对话的 token 都花在哪"
+                  data-article="/article/agents-md-to-lint-and-tests.html" data-src="https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/context-engineering-ep02-xiaoxiao.mp4" data-poster="/videos/article-posters/context-engineering-ep02.webp"
+                  data-captions="/videos/article-captions/context-engineering-ep02-xiaoxiao.vtt" data-duration="5:20"
+                  >
+                  <span class="vp-number">02</span><span class="vp-episode-name">一次对话的 token 都花在哪</span>
+                  <time datetime="PT320S">5:20</time></a></li><li><a href="/videos/watch/context-engineering-ep03/" data-player-episode="context-engineering-ep03" data-title="对话越聊就越长，先压缩还是先截断"
+                  data-article="/article/wechat-1b90c48fee3ca4.html" data-src="https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/context-engineering-ep03-xiaoxiao.mp4" data-poster="/videos/article-posters/context-engineering-ep03.webp"
+                  data-captions="/videos/article-captions/context-engineering-ep03-xiaoxiao.vtt" data-duration="5:20"
+                  >
+                  <span class="vp-number">03</span><span class="vp-episode-name">对话越聊就越长，先压缩还是先截断</span>
+                  <time datetime="PT320S">5:20</time></a></li><li><a href="/videos/watch/context-engineering-ep04/" data-player-episode="context-engineering-ep04" data-title="工具结果别全留，清掉原文只留结论"
+                  data-article="/article/wechat-0d879bf65b755c.html" data-src="https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/context-engineering-ep04-xiaoxiao.mp4" data-poster="/videos/article-posters/context-engineering-ep04.webp"
+                  data-captions="/videos/article-captions/context-engineering-ep04-xiaoxiao.vtt" data-duration="5:21"
+                  >
+                  <span class="vp-number">04</span><span class="vp-episode-name">工具结果别全留，清掉原文只留结论</span>
+                  <time datetime="PT321S">5:21</time></a></li><li><a href="/videos/watch/context-engineering-ep05/" data-player-episode="context-engineering-ep05" data-title="记忆不是全塞进去，先检索再注入"
+                  data-article="/article/wechat-06bc9c9a4dd9bc.html" data-src="https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/context-engineering-ep05-xiaoxiao.mp4" data-poster="/videos/article-posters/context-engineering-ep05.webp"
+                  data-captions="/videos/article-captions/context-engineering-ep05-xiaoxiao.vtt" data-duration="5:48"
+                  >
+                  <span class="vp-number">05</span><span class="vp-episode-name">记忆不是全塞进去，先检索再注入</span>
+                  <time datetime="PT348S">5:48</time></a></li><li><a href="/videos/watch/context-engineering-ep06/" data-player-episode="context-engineering-ep06" data-title="任务做到一半被压缩，进度怎么不丢"
+                  data-article="/article/wechat-b65b2b047c0169.html" data-src="https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/context-engineering-ep06-xiaoxiao.mp4" data-poster="/videos/article-posters/context-engineering-ep06.webp"
+                  data-captions="/videos/article-captions/context-engineering-ep06-xiaoxiao.vtt" data-duration="5:43"
+                  >
+                  <span class="vp-number">06</span><span class="vp-episode-name">任务做到一半被压缩，进度怎么不丢</span>
+                  <time datetime="PT343S">5:43</time></a></li><li><a href="/videos/watch/context-engineering-ep07/" data-player-episode="context-engineering-ep07" data-title="子 Agent 的活，为什么不能塞回主对话"
+                  data-article="/article/wechat-2bdff8f6172e61.html" data-src="https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/context-engineering-ep07-xiaoxiao.mp4" data-poster="/videos/article-posters/context-engineering-ep07.webp"
+                  data-captions="/videos/article-captions/context-engineering-ep07-xiaoxiao.vtt" data-duration="5:52"
+                  >
+                  <span class="vp-number">07</span><span class="vp-episode-name">子 Agent 的活，为什么不能塞回主对话</span>
+                  <time datetime="PT352S">5:52</time></a></li><li><a href="/videos/watch/context-engineering-ep08/" data-player-episode="context-engineering-ep08" data-title="同样的前缀，别每轮重复付钱"
+                  data-article="/article/wechat-922250fd295742.html" data-src="https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/context-engineering-ep08-xiaoxiao.mp4" data-poster="/videos/article-posters/context-engineering-ep08.webp"
+                  data-captions="/videos/article-captions/context-engineering-ep08-xiaoxiao.vtt" data-duration="5:49"
+                  >
+                  <span class="vp-number">08</span><span class="vp-episode-name">同样的前缀，别每轮重复付钱</span>
+                  <time datetime="PT349S">5:49</time></a></li></ol></div></section>
+      </div>
+    </section></main>
+  <footer class="wrap footer">
+    <a class="footer-brand" href="/">测试游记<span>听白的技术博客</span></a>
+    <nav aria-label="页脚导航">
+      <a href="/archives/">文章归档</a><a href="/series/">系列阅读</a><a href="/tags/">标签</a><a href="/lab/">工具与课程</a><a href="/atom.xml">RSS</a>
+    </nav>
+    <nav class="footer-contact" aria-label="联系方式">
+      <a href="mailto:490336534@qq.com">490336534@qq.com</a><a href="https://github.com/zx490336534">GitHub</a>
+    </nav>
+  </footer>
+  <dialog id="search-dialog" aria-labelledby="search-title">
+    <div class="search-heading"><h2 id="search-title">搜索文章</h2><form method="dialog"><button>关闭</button></form></div>
+    <label class="visually-hidden" for="article-search">搜索标题、分类、标签或小节</label>
+    <input id="article-search" type="search" placeholder="搜标题、分类、标签或小节…" autocomplete="off" maxlength="100" autofocus>
+    <p id="search-status" role="status"></p>
+    <ol id="search-results"></ol>
+  </dialog>
+</body>
+</html>
