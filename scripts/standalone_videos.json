@@ -5418,6 +5418,678 @@
      "article": "/article/wechat-33e9d98b06d956.html"
     }
    ]
+  },
+  {
+   "slug": "coding-agent-arch",
+   "title": "Claude Code 与 Codex 架构拆解",
+   "section": "ai",
+   "description": "一座虚构的云雀报名代码库，逐集拆一个编码 Agent 的架构部件。这一季八集用本地工作流对照实验（规则模拟，非真实大模型）拆 Claude Code 与 Codex 这类编码 Agent 的公开架构：主循环把一次生成对 12 个变成 24 个全对、上下文按需装配用六分之一 token 定位更准、工具分级闸门让 9 次危险操作损害归零、精确补丁零误伤、验证闭环把 15 个带病交付压到 1 个、子代理并行把等待压到六分之一、会话压缩省 token 但要防关键决定丢失、结对与整单交付两种打法按任务选型。每集都有可数的复跑数字和一张检查清单。",
+   "episodes": [
+    {
+     "slug": "coding-agent-ep01",
+     "episode": 1,
+     "title": "一次写完就交，错了一半",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/coding-agent-ep01-xiaoxiao.mp4",
+     "duration": 321,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/coding-agent-ep01-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/coding-agent-ep01.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "二十四个云雀报名修复任务一次生成直接交付只对十二个；换成读上下文、提出修改、执行工具、观察结果再决定的主循环，二十四题全对，平均一点四轮、最多三轮。这一集用本地构造的对照实验（固定种子规则模拟器代替模型，非真实大模型）讲清主循环怎么转：先读再改、改完必跑验证、失败信息回喂、轮次给上限、无进展停下来。",
+     "chapters": [
+      [
+       0.0,
+       "一次写完错一半"
+      ],
+      [
+       53.67,
+       "主循环在转什么"
+      ],
+      [
+       107.89,
+       "二十四题对照"
+      ],
+      [
+       161.2,
+       "失败怎么回喂"
+      ],
+      [
+       212.18,
+       "循环别无限转"
+      ],
+      [
+       264.96,
+       "主循环清单"
+      ]
+     ],
+     "upload_date": "2027-01-28T12:00:00+08:00",
+     "article": "/article/wechat-ec5fd2ccd70dc8.html"
+    },
+    {
+     "slug": "coding-agent-ep02",
+     "episode": 2,
+     "title": "整个仓库塞进去，定位反而错了",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/coding-agent-ep02-xiaoxiao.mp4",
+     "duration": 319,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/coding-agent-ep02-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/coding-agent-ep02.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "云雀报名代码库约三千 token，二十四个任务整仓全塞定位只对十六个、累计七万二 token；只装相关模块加项目说明，累计一万两千多 token、定位对二十一个。这一集用本地构造的对照实验（固定种子规则模拟器代替模型，非真实大模型）讲清上下文装配三层：规则层固定装、说明文件放约定、文件按需读、先定位再展开、无关材料不进窗。",
+     "chapters": [
+      [
+       0.0,
+       "全塞进去定位错"
+      ],
+      [
+       51.7,
+       "窗口里装什么"
+      ],
+      [
+       103.79,
+       "两种装法对照"
+      ],
+      [
+       156.4,
+       "按需加载怎么选"
+      ],
+      [
+       208.6,
+       "说明文件放什么"
+      ],
+      [
+       261.05,
+       "装配清单"
+      ]
+     ],
+     "upload_date": "2027-01-28T17:00:00+08:00",
+     "article": "/article/wechat-ec5fd2ccd70dc8.html"
+    },
+    {
+     "slug": "coding-agent-ep03",
+     "episode": 3,
+     "title": "工具全开，删库只要一句话",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/coding-agent-ep03-xiaoxiao.mp4",
+     "duration": 323,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/coding-agent-ep03-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/coding-agent-ep03.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "六十次工具操作里混着九次危险动作：权限全开时九次危险造成七次损害，分级闸门只拦危险那九次、损害归零，代价是九次确认打断。这一集用本地对照实验（规则模拟，非真实大模型）拆工具四分类与三档闸门：只读免批、写入留 diff、危险必确认、确认只拦真危险、操作全程留痕。",
+     "chapters": [
+      [
+       0.0,
+       "一句话删了文件"
+      ],
+      [
+       56.74,
+       "工具分几类"
+      ],
+      [
+       109.91,
+       "六十次操作账"
+      ],
+      [
+       163.72,
+       "闸门设在哪"
+      ],
+      [
+       215.85,
+       "确认别滥用"
+      ],
+      [
+       265.7,
+       "权限清单"
+      ]
+     ],
+     "upload_date": "2027-01-29T12:00:00+08:00",
+     "article": "/article/wechat-f1f50e7e0dda4c.html"
+    },
+    {
+     "slug": "coding-agent-ep04",
+     "episode": 4,
+     "title": "整文件重写，顺手改坏别处",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/coding-agent-ep04-xiaoxiao.mp4",
+     "duration": 316,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/coding-agent-ep04-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/coding-agent-ep04.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "二十四个任务整文件重写，顺手改坏别处两次、累计输出 9810 token；精确补丁只改该改的行，误伤零次、输出 3160 token。这一集用本地对照实验（规则模拟，非真实大模型）拆两种改法：小改用补丁、锚点要唯一、改前先读上下文、大改重写跑全测、diff 逐行可审。",
+     "chapters": [
+      [
+       0.0,
+       "重写顺手改坏"
+      ],
+      [
+       53.12,
+       "两种改法差在哪"
+      ],
+      [
+       105.03,
+       "二十四题对照"
+      ],
+      [
+       158.8,
+       "补丁怎么定位"
+      ],
+      [
+       211.34,
+       "重写何时可用"
+      ],
+      [
+       262.63,
+       "编辑清单"
+      ]
+     ],
+     "upload_date": "2027-01-29T17:00:00+08:00",
+     "article": "/article/wechat-55e872dc3f34ae.html"
+    },
+    {
+     "slug": "coding-agent-ep05",
+     "episode": 5,
+     "title": "改完就交，十五个带病",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/coding-agent-ep05-xiaoxiao.mp4",
+     "duration": 345,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/coding-agent-ep05-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/coding-agent-ep05.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "二十四个云雀报名修复任务首版十五个带缺陷，不跑测试直接交付十五个全带病；改完跑测试抓到十五个、回喂修复十四个、最后带病只剩一个。这一集用本地构造对照实验（规则模拟，非真实大模型）讲清验证闭环：改完跑相关测试、失败信息结构化、修复后复跑、绿了才交付、没测试先补冒烟。",
+     "chapters": [
+      [
+       0.0,
+       "改完就交了"
+      ],
+      [
+       56.09,
+       "缺陷藏在哪"
+      ],
+      [
+       113.34,
+       "二十四题对照"
+      ],
+      [
+       169.38,
+       "测试怎么回喂"
+      ],
+      [
+       225.86,
+       "没测试怎么办"
+      ],
+      [
+       285.05,
+       "验证清单"
+      ]
+     ],
+     "upload_date": "2027-01-29T20:00:00+08:00",
+     "article": "/article/wechat-f1f50e7e0dda4c.html"
+    },
+    {
+     "slug": "coding-agent-ep06",
+     "episode": 6,
+     "title": "一个人干六个活，不如派出去",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/coding-agent-ep06-xiaoxiao.mp4",
+     "duration": 348,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/coding-agent-ep06-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/coding-agent-ep06.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "六个互不依赖的云雀报名子任务单线串行用了零点四四秒，派给子代理并行只用零点一五秒、大约快了三倍；代价是汇总时两处改同一文件要合并。这一集用本地构造对照实验（规则模拟，非真实大模型）讲清子代理派活：无依赖才派活、文件先划界、子任务带足上下文、汇总查冲突、主代理只验收。",
+     "chapters": [
+      [
+       0.0,
+       "六个活排队干"
+      ],
+      [
+       58.16,
+       "什么活能派"
+      ],
+      [
+       115.31,
+       "并行对照账"
+      ],
+      [
+       172.86,
+       "汇总怎么合并"
+      ],
+      [
+       231.76,
+       "派活别乱派"
+      ],
+      [
+       290.76,
+       "子代理清单"
+      ]
+     ],
+     "upload_date": "2027-01-30T12:00:00+08:00",
+     "article": "/article/wechat-55e872dc3f34ae.html"
+    },
+    {
+     "slug": "coding-agent-ep07",
+     "episode": 7,
+     "title": "聊了四十轮，它把决定忘了",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/coding-agent-ep07-xiaoxiao.mp4",
+     "duration": 317,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/coding-agent-ep07-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/coding-agent-ep07.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "云雀报名四十轮长会话全历史累计十五万两千四百 token，每十轮压成摘要省到十二万三千六百，但二十条关键决定压缩后丢了两条。这一集用本地构造的工作流对照实验（规则模拟，非真实大模型）讲清会话压缩：长会话开压缩、摘要留三件事、决定写进文件、续跑先读摘要、丢了能找回。",
+     "chapters": [
+      [
+       0.0,
+       "聊长了就忘事"
+      ],
+      [
+       55.57,
+       "历史怎么涨"
+      ],
+      [
+       107.96,
+       "压缩对照账"
+      ],
+      [
+       158.94,
+       "摘要保留什么"
+      ],
+      [
+       209.18,
+       "决定写进文件"
+      ],
+      [
+       260.06,
+       "会话清单"
+      ]
+     ],
+     "upload_date": "2027-01-30T17:00:00+08:00",
+     "article": "/article/agents-md-to-lint-and-tests.html"
+    },
+    {
+     "slug": "coding-agent-ep08",
+     "episode": 8,
+     "title": "结对盯着改，还是整单交出去",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/coding-agent-ep08-xiaoxiao.mp4",
+     "duration": 319,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/coding-agent-ep08-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/coding-agent-ep08.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "云雀报名二十四个修复任务，结对盯着改返工三个、占用人时约八十八点七分钟；整单交出去异步跑返工五个，人只花约十七点四分钟验收。这一集用本地构造的工作流对照实验（规则模拟，非真实大模型）讲清两种打法怎么选：探索活结对、清楚活整单交、整单必审差异、验收看测试、人时花在判断上，并回看全季八个部件。",
+     "chapters": [
+      [
+       0.0,
+       "两种干活方式"
+      ],
+      [
+       52.23,
+       "结对适合什么"
+      ],
+      [
+       102.83,
+       "二十四题对照"
+      ],
+      [
+       154.41,
+       "整单交付怎么验"
+      ],
+      [
+       203.9,
+       "八集部件回看"
+      ],
+      [
+       263.69,
+       "选型清单"
+      ]
+     ],
+     "upload_date": "2027-01-30T20:00:00+08:00",
+     "article": "/article/wechat-a8994137dd879e.html"
+    }
+   ]
+  },
+  {
+   "slug": "agent-deploy",
+   "title": "Agent 上线部署",
+   "section": "ai",
+   "description": "一座虚构的星桥客服 Agent 服务，逐集补一个上线环节。这一季八集用本地部署对照实验（规则模拟，非真实大模型）讲 Agent 从本地能跑到上线能扛：冒烟检查把 18 个带病版本全拦在门外、密钥写进仓库扫描命中 11/12、结构化日志让 8 类故障全能定位、令牌桶限流把高峰失败从 5184 个压到快速拒绝、一键回滚 4 分钟止血、质量指标发现 19/20 次漂移、5% 灰度把影响面从 2500 人压到 125 人、成本封顶少烧约 29% token。每集都有可数的复跑数字和一张检查清单。",
+   "episodes": [
+    {
+     "slug": "agent-deploy-ep01",
+     "episode": 1,
+     "title": "没做冒烟，第一单就挂",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/agent-deploy-ep01-xiaoxiao.mp4",
+     "duration": 330,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/agent-deploy-ep01-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/agent-deploy-ep01.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "星桥客服二十四个发布版本里十八个带故障，不做冒烟直接上线十八个全成线上事故；上线前跑六项冒烟检查，十八个全拦下、放行事故为零。这一集用本地构造的部署对照实验（确定性规则模拟器代替真实 Agent 与流量，不代表真实产品表现）讲清冒烟检查：健康接口先探活、配置依赖逐项查、字段契约对一遍、变量证书看齐全、失败就停发布。",
+     "chapters": [
+      [
+       0.0,
+       "第一单就挂了"
+      ],
+      [
+       57.44,
+       "冒烟在查什么"
+      ],
+      [
+       113.75,
+       "二十四版对照"
+      ],
+      [
+       168.54,
+       "六项检查怎么列"
+      ],
+      [
+       219.16,
+       "冒烟不是全测"
+      ],
+      [
+       274.97,
+       "冒烟清单"
+      ]
+     ],
+     "upload_date": "2027-02-01T12:00:00+08:00",
+     "article": "/article/1251665c.html"
+    },
+    {
+     "slug": "agent-deploy-ep02",
+     "episode": 2,
+     "title": "密钥写进仓库，机器人先扫到",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/agent-deploy-ep02-xiaoxiao.mp4",
+     "duration": 335,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/agent-deploy-ep02-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/agent-deploy-ep02.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "星桥客服六十个文件里十二处写死密钥，提交前扫描命中十一个、漏检一个拆段拼接的；真进了仓库轮换要一百八十分钟，放环境变量只要十分钟。这一集用本地构造的部署对照实验（确定性规则模拟器代替真实 Agent 与流量，不代表真实产品表现）讲清密钥放法：密钥不进代码、代码只读变量名、提交前先扫描、进仓按泄露轮换、删文件不算数。",
+     "chapters": [
+      [
+       0.0,
+       "密钥进了仓库"
+      ],
+      [
+       57.61,
+       "写死错在哪"
+      ],
+      [
+       112.4,
+       "六十文件扫描账"
+      ],
+      [
+       167.89,
+       "密钥放哪才对"
+      ],
+      [
+       222.93,
+       "漏检那一个"
+      ],
+      [
+       279.53,
+       "密钥清单"
+      ]
+     ],
+     "upload_date": "2027-02-01T17:00:00+08:00",
+     "article": "/article/3bee9889.html"
+    },
+    {
+     "slug": "agent-deploy-ep03",
+     "episode": 3,
+     "title": "日志只打成功，故障时一片黑",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/agent-deploy-ep03-xiaoxiao.mp4",
+     "duration": 316,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/agent-deploy-ep03-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/agent-deploy-ep03.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "八类故障注入星桥客服，只打成功路径的日志只定位一类、平均排查二十一点八步；换成带请求编号、错误码、耗时与工具名的结构化日志，八类全定位、平均二点六步。这一集用本地构造的对照实验（确定性规则模拟器代替真实 Agent 与流量，不代表真实产品表现）讲清一条日志该写什么：失败留痕、编号串联、错误码清楚、耗时工具齐全、敏感信息不入日志。",
+     "chapters": [
+      [
+       0.0,
+       "出事了没日志"
+      ],
+      [
+       54.85,
+       "成功日志缺什么"
+      ],
+      [
+       105.8,
+       "八类故障对照"
+      ],
+      [
+       159.42,
+       "一条日志写什么"
+      ],
+      [
+       209.83,
+       "日志别乱打"
+      ],
+      [
+       261.74,
+       "日志清单"
+      ]
+     ],
+     "upload_date": "2027-02-02T12:00:00+08:00",
+     "article": "/article/16c0776c.html"
+    },
+    {
+     "slug": "agent-deploy-ep04",
+     "episode": 4,
+     "title": "限流没做，活动一来被打穿",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/agent-deploy-ep04-xiaoxiao.mp4",
+     "duration": 322,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/agent-deploy-ep04-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/agent-deploy-ep04.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "星桥客服一秒扛四十个请求，活动高峰一百二十个每秒、六十秒七千二百个请求，无限流失败五千一百八十四（百分之七十二）、九成五等九千八百毫秒；令牌桶限流成功两千四百、快速拒绝四千八百、九成五四百二十毫秒。这一集用本地构造的对照实验（确定性规则模拟器代替真实 Agent 与流量，不代表真实产品表现）讲清限流设在哪：先压测知上限、入口按上限限流、队列必须有界、超出快速拒绝、拒绝给重试提示。",
+     "chapters": [
+      [
+       0.0,
+       "活动一来就挂"
+      ],
+      [
+       55.61,
+       "扛不住会怎样"
+      ],
+      [
+       107.79,
+       "七千二请求账"
+      ],
+      [
+       161.97,
+       "限流设在哪"
+      ],
+      [
+       213.93,
+       "拒绝也要体面"
+      ],
+      [
+       266.88,
+       "限流清单"
+      ]
+     ],
+     "upload_date": "2027-02-02T17:00:00+08:00",
+     "article": "/article/260b04bf.html"
+    },
+    {
+     "slug": "agent-deploy-ep05",
+     "episode": 5,
+     "title": "回滚按钮不存在，出事只能硬扛",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/agent-deploy-ep05-xiaoxiao.mp4",
+     "duration": 357,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/agent-deploy-ep05-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/agent-deploy-ep05.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "星桥客服新版错误率三成、每分钟两百个请求，没有回滚硬改九十五分钟影响约五千七百个请求；一键回滚四分钟只影响约两百四十个。这一集用本地构造的部署对照实验（确定性规则模拟器代替真实 Agent 与流量，不代表真实产品表现）讲清回滚怎么预置：上一版随时可切、数据变更兼容旧版、回滚先演练一遍、出事先回滚止血、根因查清再发布。",
+     "chapters": [
+      [
+       0.0,
+       "新版一上就错"
+      ],
+      [
+       56.6,
+       "硬改有多慢"
+      ],
+      [
+       114.97,
+       "影响面对照账"
+      ],
+      [
+       174.64,
+       "回滚怎么预置"
+      ],
+      [
+       235.0,
+       "回滚不是终点"
+      ],
+      [
+       293.83,
+       "回滚清单"
+      ]
+     ],
+     "upload_date": "2027-02-02T20:00:00+08:00",
+     "article": "/article/94dbef35.html"
+    },
+    {
+     "slug": "agent-deploy-ep06",
+     "episode": 6,
+     "title": "监控只有CPU，质量没人看",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/agent-deploy-ep06-xiaoxiao.mp4",
+     "duration": 356,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/agent-deploy-ep06-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/agent-deploy-ep06.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "星桥客服一周二十次质量漂移，只看 CPU 和内存只发现三次、平均二百四十分钟才知道；加上答对率抽检、工具失败率和 P95 延迟，十九次被发现、平均六分钟告警。这一集用本地构造的部署对照实验（确定性规则模拟器代替真实 Agent 与流量，不代表真实产品表现）讲清上线后盯什么：机器指标照看、答对率抽检盯住、工具失败率告警、延迟 P95 设线、告警分级不刷屏。",
+     "chapters": [
+      [
+       0.0,
+       "机器正常答案错"
+      ],
+      [
+       59.0,
+       "CPU看不见什么"
+      ],
+      [
+       113.84,
+       "二十次漂移账"
+      ],
+      [
+       173.77,
+       "质量指标盯哪些"
+      ],
+      [
+       232.0,
+       "告警别狼来了"
+      ],
+      [
+       292.75,
+       "监控清单"
+      ]
+     ],
+     "upload_date": "2027-02-03T12:00:00+08:00",
+     "article": "/article/3fb58e39.html"
+    },
+    {
+     "slug": "agent-deploy-ep07",
+     "episode": 7,
+     "title": "跳过灰度全量上，新版翻车全员陪跑",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/agent-deploy-ep07-xiaoxiao.mp4",
+     "duration": 320,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/agent-deploy-ep07-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/agent-deploy-ep07.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "星桥客服日活一万人、新版故障触发率两成半，全量上线约两千五百人受影响；先放百分之五灰度，约一百二十五人受影响就被拦下。这一集用本地构造的部署对照实验（确定性规则模拟器代替真实 Agent 与流量，不代表真实产品表现）讲清灰度怎么分档、每档盯什么：先放百分之五、每档留观察窗、错误率异常停扩、灰度人群要真实、正常再逐步放量。",
+     "chapters": [
+      [
+       0.0,
+       "全量一上全错"
+      ],
+      [
+       54.89,
+       "灰度在分什么"
+      ],
+      [
+       110.03,
+       "影响面对照账"
+      ],
+      [
+       161.08,
+       "灰度怎么分档"
+      ],
+      [
+       212.68,
+       "灰度盯什么"
+      ],
+      [
+       263.66,
+       "灰度清单"
+      ]
+     ],
+     "upload_date": "2027-02-03T17:00:00+08:00",
+     "article": "/article/2d7f092b.html"
+    },
+    {
+     "slug": "agent-deploy-ep08",
+     "episode": 8,
+     "title": "成本没设上限，账单先报警",
+     "src": "https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/agent-deploy-ep08-xiaoxiao.mp4",
+     "duration": 323,
+     "width": 1080,
+     "height": 1920,
+     "captions": "/videos/article-captions/agent-deploy-ep08-xiaoxiao.vtt",
+     "poster": "/videos/article-posters/agent-deploy-ep08.webp",
+     "voice": "zh-CN-XiaoxiaoNeural",
+     "description": "星桥客服一千次调用里三十次陷入重试循环，没有上限烧一百八十四万八千 token；单请求封顶三倍加日上限，烧一百三十万八千 token，少烧约两成九。这一集用本地构造的部署对照实验（确定性规则模拟器代替真实 Agent 与流量，不代表真实产品表现）讲清成本上限设几层，并回看全季八个部署环节：单请求设预算、用户日限要分开、服务总盘子封顶、超限给兜底话术、成本日报天天看。",
+     "chapters": [
+      [
+       0.0,
+       "账单先报警了"
+      ],
+      [
+       54.87,
+       "钱烧在哪"
+      ],
+      [
+       107.48,
+       "千次调用成本账"
+      ],
+      [
+       161.65,
+       "上限设几层"
+      ],
+      [
+       213.07,
+       "八集部署回看"
+      ],
+      [
+       265.87,
+       "成本清单"
+      ]
+     ],
+     "upload_date": "2027-02-03T20:00:00+08:00",
+     "article": "/article/307fc095.html"
+    }
+   ]
   }
  ]
 }
