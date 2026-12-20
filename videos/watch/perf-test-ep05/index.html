@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>JMeter 指标为什么没出现在 Grafana｜视频讲解 · 测试游记</title>
+  <meta name="description" content="压测跑完了，结果文件有数据，监控图却一片空白，先别重跑。这一集本地复跑一条指标链路：正常时采样器拉到 5 个样本、按正确指标名和时间窗查询命中 5 条；采集断了时存储新增 0 条；时间窗偏到未来 1 小时命中 0 条；指标名写错一个字母也命中 0 条。按源头、存储、查询条件一段段查，空图不等于没采集。">
+  <meta property="og:title" content="JMeter 指标为什么没出现在 Grafana｜视频讲解 · 测试游记">
+  <meta property="og:description" content="压测跑完了，结果文件有数据，监控图却一片空白，先别重跑。这一集本地复跑一条指标链路：正常时采样器拉到 5 个样本、按正确指标名和时间窗查询命中 5 条；采集断了时存储新增 0 条；时间窗偏到未来 1 小时命中 0 条；指标名写错一个字母也命中 0 条。按源头、存储、查询条件一段段查，空图不等于没采集。">
+  <meta property="og:type" content="video.other">
+  <meta property="og:site_name" content="测试游记">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:url" content="https://www.zhongxin.website/videos/watch/perf-test-ep05/">
+  <meta property="og:image" content="https://www.zhongxin.website/videos/article-posters/perf-test-ep05.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="JMeter 指标为什么没出现在 Grafana｜视频讲解 · 测试游记">
+  <meta name="twitter:description" content="压测跑完了，结果文件有数据，监控图却一片空白，先别重跑。这一集本地复跑一条指标链路：正常时采样器拉到 5 个样本、按正确指标名和时间窗查询命中 5 条；采集断了时存储新增 0 条；时间窗偏到未来 1 小时命中 0 条；指标名写错一个字母也命中 0 条。按源头、存储、查询条件一段段查，空图不等于没采集。">
+  <meta name="twitter:image" content="https://www.zhongxin.website/videos/article-posters/perf-test-ep05.webp">
+  <link rel="canonical" href="https://www.zhongxin.website/videos/watch/perf-test-ep05/">
+  <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
+  <link rel="icon" href="/images/trail.svg" type="image/svg+xml">
+  <script src="/js/appearance.js"></script>
+  <link rel="stylesheet" href="/css/blog.css?v=20261218-video">
+  <script src="/js/blog.js?v=20261212" defer></script>
+  <script id="site-analytics" src="/js/site-analytics.js" data-website-id="1b24a540-f89e-43de-bf0f-d783133d4a28" defer></script>
+  <meta property="og:video" content="https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/perf-test-ep05-xiaoxiao.mp4">
+<meta property="og:video:type" content="video/mp4">
+<meta name="robots" content="max-image-preview:large, max-video-preview:-1">
+<script src="/js/video-chapters.js" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"VideoObject","@id":"https://www.zhongxin.website/videos/watch/perf-test-ep05/#video","name":"JMeter 指标为什么没出现在 Grafana｜视频讲解","mainEntityOfPage":"https://www.zhongxin.website/videos/watch/perf-test-ep05/","publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"description":"压测跑完了，结果文件有数据，监控图却一片空白，先别重跑。这一集本地复跑一条指标链路：正常时采样器拉到 5 个样本、按正确指标名和时间窗查询命中 5 条；采集断了时存储新增 0 条；时间窗偏到未来 1 小时命中 0 条；指标名写错一个字母也命中 0 条。按源头、存储、查询条件一段段查，空图不等于没采集。","thumbnailUrl":["https://www.zhongxin.website/videos/article-posters/perf-test-ep05.webp"],"uploadDate":"2027-01-10T17:00:00+08:00","duration":"PT308S","contentUrl":"https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/perf-test-ep05-xiaoxiao.mp4","inLanguage":"zh-CN","url":"https://www.zhongxin.website/videos/watch/perf-test-ep05/","hasPart":[{"@type":"Clip","name":"压测完了图是空的","startOffset":0.0,"endOffset":48.04,"url":"https://www.zhongxin.website/videos/watch/perf-test-ep05/?t=0.0"},{"@type":"Clip","name":"三段链路先分清","startOffset":48.04,"endOffset":103.1,"url":"https://www.zhongxin.website/videos/watch/perf-test-ep05/?t=48.04"},{"@type":"Clip","name":"先查源头有没有数","startOffset":103.1,"endOffset":154.58,"url":"https://www.zhongxin.website/videos/watch/perf-test-ep05/?t=103.1"},{"@type":"Clip","name":"再查存储收到没有","startOffset":154.58,"endOffset":202.28,"url":"https://www.zhongxin.website/videos/watch/perf-test-ep05/?t=154.58"},{"@type":"Clip","name":"最后查查询条件","startOffset":202.28,"endOffset":252.25,"url":"https://www.zhongxin.website/videos/watch/perf-test-ep05/?t=202.28"},{"@type":"Clip","name":"空图排查清单","startOffset":252.25,"endOffset":308,"url":"https://www.zhongxin.website/videos/watch/perf-test-ep05/?t=252.25"}],"isBasedOn":"https://www.zhongxin.website/article/bc9c5188.html","width":1080,"height":1920}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="wordmark" href="/">测试游记</a>
+      <nav aria-label="主导航"><a href="/">首页</a><a href="/archives/">归档</a><a href="/categories/">分类</a><a href="/series/">系列</a><a href="/videos/" aria-current="location">视频</a><a href="/lab/">工具与课程</a><a href="/about/">关于</a></nav>
+      <div class="masthead-actions">
+        <label class="visually-hidden" for="site-appearance">外观</label>
+        <select id="site-appearance" class="site-appearance" hidden>
+          <option value="system">外观 · 系统</option>
+          <option value="light">外观 · 浅色</option>
+          <option value="dark">外观 · 深色</option>
+        </select>
+        <button type="button" data-open-search class="search-trigger" hidden>搜索 <kbd>⌘/Ctrl K</kbd></button>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="wrap"><article class="watch-page">
+      <header><p class="article-path"><a href="/videos/">视频讲解目录</a></p><h1>JMeter 指标为什么没出现在 Grafana｜视频讲解</h1></header>
+      <video id="video" controls playsinline preload="metadata" width="1080" height="1920" poster="/videos/article-posters/perf-test-ep05.webp"
+         aria-label="JMeter 指标为什么没出现在 Grafana">
+        <source src="https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/perf-test-ep05-xiaoxiao.mp4" type="video/mp4">
+        <track kind="captions" srclang="zh-CN" label="简体中文" src="/videos/article-captions/perf-test-ep05-xiaoxiao.vtt">
+      </video>
+      <p>压测跑完了，结果文件有数据，监控图却一片空白，先别重跑。这一集本地复跑一条指标链路：正常时采样器拉到 5 个样本、按正确指标名和时间窗查询命中 5 条；采集断了时存储新增 0 条；时间窗偏到未来 1 小时命中 0 条；指标名写错一个字母也命中 0 条。按源头、存储、查询条件一段段查，空图不等于没采集。</p>
+      <div class="watch-resources"><a href="/article/bc9c5188.html">阅读图文原文</a><a href="https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/perf-test-ep05-xiaoxiao.mp4" download>下载视频</a></div>
+      <nav aria-label="视频章节"><h2>视频章节</h2><ol><li><a href="?t=0.0" data-watch-offset="0.0">0:00 压测完了图是空的</a> <a href="#chapter-1" aria-label="阅读压测完了图是空的的文字稿">文字稿</a></li><li><a href="?t=48.04" data-watch-offset="48.04">0:48 三段链路先分清</a> <a href="#chapter-2" aria-label="阅读三段链路先分清的文字稿">文字稿</a></li><li><a href="?t=103.1" data-watch-offset="103.1">1:43 先查源头有没有数</a> <a href="#chapter-3" aria-label="阅读先查源头有没有数的文字稿">文字稿</a></li><li><a href="?t=154.58" data-watch-offset="154.58">2:34 再查存储收到没有</a> <a href="#chapter-4" aria-label="阅读再查存储收到没有的文字稿">文字稿</a></li><li><a href="?t=202.28" data-watch-offset="202.28">3:22 最后查查询条件</a> <a href="#chapter-5" aria-label="阅读最后查查询条件的文字稿">文字稿</a></li><li><a href="?t=252.25" data-watch-offset="252.25">4:12 空图排查清单</a> <a href="#chapter-6" aria-label="阅读空图排查清单的文字稿">文字稿</a></li></ol></nav>
+      <div class="watch-transcript" aria-labelledby="transcript-title"><h2 id="transcript-title">文字稿</h2>
+        <section id="chapter-1"><h3>0:00 压测完了图是空的</h3><p>一轮压测刚跑完</p><p>你打开监控看板，准备复盘</p><p>想看看刚才的曲线</p><p>结果图上一片空白</p><p>一条线都没有</p><p>你回去翻结果文件</p><p>请求数、响应时间都在</p><p>压测明明是实实在在跑了的</p><p>这时候最自然的反应</p><p>是觉得监控没采上</p><p>准备重跑一轮</p><p>先停一下，别急着重跑</p><p>图是空的</p><p>不等于数据没采集</p><p>中间任何一段对不上</p><p>图都会空给你看</p><p>重跑一轮要花不少时间</p><p>而且问题大概率还在</p><p>跑完照样是空的</p><p>这一集把链路拆开</p><p>一段一段查</p><p>看数据到底卡在哪一段</p><p>查对了</p><p>原来那轮数据可能还完整地在</p></section><section id="chapter-2"><h3>0:48 三段链路先分清</h3><p>先把链路分清</p><p>压测指标要上看板</p><p>要走完三段路</p><p>第一段是指标源头</p><p>JMeter 里的后端监听器</p><p>把压测指标发出来</p><p>第二段是时序存储</p><p>InfluxDB 负责收下数据</p><p>它存的是带时间的观测值</p><p>每个数值都带着它自己的时间点</p><p>第三段是查询展示</p><p>Grafana 把选中的数据画成图</p><p>它只负责查和画</p><p>不负责采集，也不负责存</p><p>这三段分工要记牢</p><p>源头发、存储收、看板查</p><p>哪一段出了问题</p><p>图都会是空的，什么都看不到</p><p>但修法完全不一样</p><p>还有一个前提</p><p>原文特别提醒</p><p>监控组件不要装在被测服务器上</p><p>免得监控本身抢了被测的资源</p><p>测出来的数就不准了，先避开这个坑</p></section><section id="chapter-3"><h3>1:43 先查源头有没有数</h3><p>排查从第一段开始</p><p>先查源头有没有数</p><p>这一集本地复跑一条链路</p><p>用本地采样器模拟指标源头</p><p>采样器拉到了 5 个样本</p><p>说明源头在正常出数</p><p>然后我把采集断掉</p><p>模拟第一种故障</p><p>指标端点返回的是空序列</p><p>一个样本都拉不到</p><p>存储里新增了 0 条</p><p>这一种情况很明确</p><p>源头这一段没出数</p><p>后面查什么都是空的</p><p>这时候要查的是源头这一段</p><p>后端监听器有没有挂上</p><p>指标有没有真的发出来</p><p>源头有数了</p><p>再往下一段走</p><p>源头没数就先修源头</p><p>别在看板上浪费时间</p><p>看板画不出不存在的数据</p><p>源头这一步先排除掉</p><p>再看存储那一段</p></section><section id="chapter-4"><h3>2:34 再查存储收到没有</h3><p>第二段查存储</p><p>指标发出来了</p><p>存储收到没有</p><p>正常链路里</p><p>采样器的 5 个样本写进存储</p><p>按正确条件查询</p><p>命中了 5 条</p><p>看板上就有数了</p><p>这说明三段都通的时候</p><p>数据一条都不少，看板自然有数</p><p>查存储的方法</p><p>是直接去存储里数</p><p>这一轮压测的时间段里</p><p>新增了多少条记录</p><p>有新增，说明数据已经到了</p><p>问题在更后面</p><p>没有新增</p><p>说明数据没写进来</p><p>回头查源头到存储这段路</p><p>监听器指向的地址对不对</p><p>写的是不是这个库</p><p>原文的排查顺序</p><p>第一步也是先确认存储</p><p>收没收到本轮压测的这批数据</p></section><section id="chapter-5"><h3>3:22 最后查查询条件</h3><p>存储有数据、图还是空的</p><p>问题多半在查询条件</p><p>这次复跑了两种情况</p><p>第一种，时间窗选错了</p><p>数据明明在存储里</p><p>但查询窗口偏到了未来 1 小时</p><p>命中 0 条</p><p>看板空白</p><p>不等于没采集</p><p>是查询查错了时间段</p><p>第二种，指标名写错了</p><p>查询用的指标名</p><p>只写错了一个字母</p><p>命中还是 0 条</p><p>数据再多</p><p>名字对不上，数据就查不到</p><p>原文也提醒过</p><p>模板导入之后</p><p>测量项名称要和 JMeter 侧一致</p><p>选错了测量项</p><p>不等于采集没有发生</p><p>最后再看看板连接</p><p>连的是不是正确的数据库</p><p>时间窗口和压测时段对不对得上</p></section><section id="chapter-6"><h3>4:12 空图排查清单</h3><p>把这一集收成一张清单</p><p>第一，先查指标源头</p><p>采样器拉不拉得到样本</p><p>源头没数就先修源头这一段</p><p>第二，再查存储</p><p>本轮时间段里新增了几条</p><p>有没有收到这一轮数据</p><p>第三，核对指标名</p><p>查询的名字和写入的名字</p><p>要一字不差</p><p>差一个字母就命中 0 条</p><p>第四，检查时间窗口</p><p>窗口偏到别的时间段</p><p>数据在也查不到</p><p>第五，最后看看板连接</p><p>连的数据库对不对</p><p>测量项选得对不对</p><p>实测回看</p><p>正常链路命中 5 条</p><p>采集断了存储新增 0 条</p><p>时间窗错了命中 0 条</p><p>指标名错一个字母也命中 0 条</p><p>下一集换一个问题</p><p>并发加不上去</p><p>服务器却闲得很，一点不忙</p></section>
+      </div>
+    </article></main>
+  <footer class="wrap footer">
+    <a class="footer-brand" href="/">测试游记<span>听白的技术博客</span></a>
+    <nav aria-label="页脚导航">
+      <a href="/archives/">文章归档</a><a href="/series/">系列阅读</a><a href="/tags/">标签</a><a href="/lab/">工具与课程</a><a href="/atom.xml">RSS</a>
+    </nav>
+    <nav class="footer-contact" aria-label="联系方式">
+      <a href="mailto:490336534@qq.com">490336534@qq.com</a><a href="https://github.com/zx490336534">GitHub</a>
+    </nav>
+  </footer>
+  <dialog id="search-dialog" aria-labelledby="search-title">
+    <div class="search-heading"><h2 id="search-title">搜索文章</h2><form method="dialog"><button>关闭</button></form></div>
+    <label class="visually-hidden" for="article-search">搜索标题、分类、标签或小节</label>
+    <input id="article-search" type="search" placeholder="搜标题、分类、标签或小节…" autocomplete="off" maxlength="100" autofocus>
+    <p id="search-status" role="status"></p>
+    <ol id="search-results"></ol>
+  </dialog>
+</body>
+</html>

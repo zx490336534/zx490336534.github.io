@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>JVM 堆一直涨，就是泄漏吗｜视频讲解 · 测试游记</title>
+  <meta name="description" content="堆内存一路涨到报警，先别喊泄漏，回收之后落不落回来，才是判据。这一集用本地进程做内存曲线演示，判读方法和 JVM 看回收后水位一致：正常组每轮分配时占用冲到约 4.0MB，回收后落回 0.0MB，六轮都是零；泄漏组每轮留住 1MB 不释放，回收后水位从 1.0MB 逐轮抬高到 6.0MB。单次高点说明不了问题，要看多次回收之后的水位趋势。">
+  <meta property="og:title" content="JVM 堆一直涨，就是泄漏吗｜视频讲解 · 测试游记">
+  <meta property="og:description" content="堆内存一路涨到报警，先别喊泄漏，回收之后落不落回来，才是判据。这一集用本地进程做内存曲线演示，判读方法和 JVM 看回收后水位一致：正常组每轮分配时占用冲到约 4.0MB，回收后落回 0.0MB，六轮都是零；泄漏组每轮留住 1MB 不释放，回收后水位从 1.0MB 逐轮抬高到 6.0MB。单次高点说明不了问题，要看多次回收之后的水位趋势。">
+  <meta property="og:type" content="video.other">
+  <meta property="og:site_name" content="测试游记">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:url" content="https://www.zhongxin.website/videos/watch/perf-test-ep08/">
+  <meta property="og:image" content="https://www.zhongxin.website/videos/article-posters/perf-test-ep08.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="JVM 堆一直涨，就是泄漏吗｜视频讲解 · 测试游记">
+  <meta name="twitter:description" content="堆内存一路涨到报警，先别喊泄漏，回收之后落不落回来，才是判据。这一集用本地进程做内存曲线演示，判读方法和 JVM 看回收后水位一致：正常组每轮分配时占用冲到约 4.0MB，回收后落回 0.0MB，六轮都是零；泄漏组每轮留住 1MB 不释放，回收后水位从 1.0MB 逐轮抬高到 6.0MB。单次高点说明不了问题，要看多次回收之后的水位趋势。">
+  <meta name="twitter:image" content="https://www.zhongxin.website/videos/article-posters/perf-test-ep08.webp">
+  <link rel="canonical" href="https://www.zhongxin.website/videos/watch/perf-test-ep08/">
+  <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
+  <link rel="icon" href="/images/trail.svg" type="image/svg+xml">
+  <script src="/js/appearance.js"></script>
+  <link rel="stylesheet" href="/css/blog.css?v=20261218-video">
+  <script src="/js/blog.js?v=20261212" defer></script>
+  <script id="site-analytics" src="/js/site-analytics.js" data-website-id="1b24a540-f89e-43de-bf0f-d783133d4a28" defer></script>
+  <meta property="og:video" content="https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/perf-test-ep08-xiaoxiao.mp4">
+<meta property="og:video:type" content="video/mp4">
+<meta name="robots" content="max-image-preview:large, max-video-preview:-1">
+<script src="/js/video-chapters.js" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"VideoObject","@id":"https://www.zhongxin.website/videos/watch/perf-test-ep08/#video","name":"JVM 堆一直涨，就是泄漏吗｜视频讲解","mainEntityOfPage":"https://www.zhongxin.website/videos/watch/perf-test-ep08/","publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"description":"堆内存一路涨到报警，先别喊泄漏，回收之后落不落回来，才是判据。这一集用本地进程做内存曲线演示，判读方法和 JVM 看回收后水位一致：正常组每轮分配时占用冲到约 4.0MB，回收后落回 0.0MB，六轮都是零；泄漏组每轮留住 1MB 不释放，回收后水位从 1.0MB 逐轮抬高到 6.0MB。单次高点说明不了问题，要看多次回收之后的水位趋势。","thumbnailUrl":["https://www.zhongxin.website/videos/article-posters/perf-test-ep08.webp"],"uploadDate":"2027-01-11T17:00:00+08:00","duration":"PT322S","contentUrl":"https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/perf-test-ep08-xiaoxiao.mp4","inLanguage":"zh-CN","url":"https://www.zhongxin.website/videos/watch/perf-test-ep08/","hasPart":[{"@type":"Clip","name":"堆涨到报警了","startOffset":0.0,"endOffset":47.22,"url":"https://www.zhongxin.website/videos/watch/perf-test-ep08/?t=0.0"},{"@type":"Clip","name":"堆里放的是对象","startOffset":47.22,"endOffset":101.22,"url":"https://www.zhongxin.website/videos/watch/perf-test-ep08/?t=47.22"},{"@type":"Clip","name":"回收后看水位","startOffset":101.22,"endOffset":158.06,"url":"https://www.zhongxin.website/videos/watch/perf-test-ep08/?t=101.22"},{"@type":"Clip","name":"锯齿不是泄漏","startOffset":158.06,"endOffset":212.18,"url":"https://www.zhongxin.website/videos/watch/perf-test-ep08/?t=158.06"},{"@type":"Clip","name":"水位抬高才指向泄漏","startOffset":212.18,"endOffset":269.21,"url":"https://www.zhongxin.website/videos/watch/perf-test-ep08/?t=212.18"},{"@type":"Clip","name":"泄漏判读清单","startOffset":269.21,"endOffset":322,"url":"https://www.zhongxin.website/videos/watch/perf-test-ep08/?t=269.21"}],"isBasedOn":"https://www.zhongxin.website/article/f32ce47c.html","width":1080,"height":1920}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="wordmark" href="/">测试游记</a>
+      <nav aria-label="主导航"><a href="/">首页</a><a href="/archives/">归档</a><a href="/categories/">分类</a><a href="/series/">系列</a><a href="/videos/" aria-current="location">视频</a><a href="/lab/">工具与课程</a><a href="/about/">关于</a></nav>
+      <div class="masthead-actions">
+        <label class="visually-hidden" for="site-appearance">外观</label>
+        <select id="site-appearance" class="site-appearance" hidden>
+          <option value="system">外观 · 系统</option>
+          <option value="light">外观 · 浅色</option>
+          <option value="dark">外观 · 深色</option>
+        </select>
+        <button type="button" data-open-search class="search-trigger" hidden>搜索 <kbd>⌘/Ctrl K</kbd></button>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="wrap"><article class="watch-page">
+      <header><p class="article-path"><a href="/videos/">视频讲解目录</a></p><h1>JVM 堆一直涨，就是泄漏吗｜视频讲解</h1></header>
+      <video id="video" controls playsinline preload="metadata" width="1080" height="1920" poster="/videos/article-posters/perf-test-ep08.webp"
+         aria-label="JVM 堆一直涨，就是泄漏吗">
+        <source src="https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/perf-test-ep08-xiaoxiao.mp4" type="video/mp4">
+        <track kind="captions" srclang="zh-CN" label="简体中文" src="/videos/article-captions/perf-test-ep08-xiaoxiao.vtt">
+      </video>
+      <p>堆内存一路涨到报警，先别喊泄漏，回收之后落不落回来，才是判据。这一集用本地进程做内存曲线演示，判读方法和 JVM 看回收后水位一致：正常组每轮分配时占用冲到约 4.0MB，回收后落回 0.0MB，六轮都是零；泄漏组每轮留住 1MB 不释放，回收后水位从 1.0MB 逐轮抬高到 6.0MB。单次高点说明不了问题，要看多次回收之后的水位趋势。</p>
+      <div class="watch-resources"><a href="/article/f32ce47c.html">阅读图文原文</a><a href="https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/perf-test-ep08-xiaoxiao.mp4" download>下载视频</a></div>
+      <nav aria-label="视频章节"><h2>视频章节</h2><ol><li><a href="?t=0.0" data-watch-offset="0.0">0:00 堆涨到报警了</a> <a href="#chapter-1" aria-label="阅读堆涨到报警了的文字稿">文字稿</a></li><li><a href="?t=47.22" data-watch-offset="47.22">0:47 堆里放的是对象</a> <a href="#chapter-2" aria-label="阅读堆里放的是对象的文字稿">文字稿</a></li><li><a href="?t=101.22" data-watch-offset="101.22">1:41 回收后看水位</a> <a href="#chapter-3" aria-label="阅读回收后看水位的文字稿">文字稿</a></li><li><a href="?t=158.06" data-watch-offset="158.06">2:38 锯齿不是泄漏</a> <a href="#chapter-4" aria-label="阅读锯齿不是泄漏的文字稿">文字稿</a></li><li><a href="?t=212.18" data-watch-offset="212.18">3:32 水位抬高才指向泄漏</a> <a href="#chapter-5" aria-label="阅读水位抬高才指向泄漏的文字稿">文字稿</a></li><li><a href="?t=269.21" data-watch-offset="269.21">4:29 泄漏判读清单</a> <a href="#chapter-6" aria-label="阅读泄漏判读清单的文字稿">文字稿</a></li></ol></nav>
+      <div class="watch-transcript" aria-labelledby="transcript-title"><h2 id="transcript-title">文字稿</h2>
+        <section id="chapter-1"><h3>0:00 堆涨到报警了</h3><p>服务跑着跑着出事了</p><p>监控上堆内存一路往上爬</p><p>爬到报警线附近</p><p>第一反应通常是</p><p>内存泄漏了，赶紧重启</p><p>先别急着下这个结论</p><p>堆往上涨这件事</p><p>本身说明不了什么</p><p>对象在创建，堆就会涨</p><p>这是正常的工作状态</p><p>忙的时候涨得更快</p><p>真正的判据在回收之后</p><p>垃圾回收跑完一轮</p><p>占用落不落得回来</p><p>落得回来，是正常起伏</p><p>落不回来、还一轮轮抬高</p><p>才真正指向泄漏</p><p>报警只是提醒你来看</p><p>这一集用本地演示跑两条曲线</p><p>一条涨上去又落回来</p><p>一条回收后越抬越高</p><p>把这个判据看清楚</p></section><section id="chapter-2"><h3>0:47 堆里放的是对象</h3><p>先分清两块内存</p><p>堆里放的是对象</p><p>程序创建的对象都住在这里</p><p>栈里放的是局部变量</p><p>方法执行时临时用</p><p>作用域一结束就释放</p><p>所以堆的涨和落</p><p>看的是对象生和死</p><p>对象没人引用了</p><p>就成了可以回收的垃圾</p><p>还被引用着的对象</p><p>回收器不能替业务删掉</p><p>引用链断了才收得走</p><p>内存泄漏说的是</p><p>申请了内存却不释放</p><p>用完也不还回去</p><p>能用的空间越来越少</p><p>注意两个不同的错</p><p>栈溢出是调用太深</p><p>堆溢出是对象放不下</p><p>完全不是一回事</p><p>这一集盯的是堆</p><p>盯它回收之后的水位</p><p>堆涨得快还是慢</p><p>先放一边不用管</p><p>涨多高也不是关键</p><p>关键是回收后剩多少</p></section><section id="chapter-3"><h3>1:41 回收后看水位</h3><p>怎么判？看回收后的水位</p><p>每轮回收结束之后</p><p>记一次还剩多少占用</p><p>这样连着记很多轮</p><p>看这条水位线往哪走</p><p>单次冲得再高也没用</p><p>都不足以确认泄漏</p><p>要看的是多次回收之后</p><p>水位还回不回得去</p><p>一轮两轮说明不了问题</p><p>真实排查的时候</p><p>靠的是回收日志和对象分布</p><p>工具像 jstat 和 jmap</p><p>还有 jconsole 这类</p><p>看对象分布和回收记录</p><p>这一集的演示在本地进程里跑</p><p>先把这句话说清楚</p><p>这是本地进程的内存演示</p><p>不是 JVM 的实测数字</p><p>判读方法是一样的</p><p>JVM 同理看回收后的水位</p><p>演示每轮分配后强制回收</p><p>再读一次当前占用</p><p>两组分配的量一模一样</p><p>区别只在放不放手</p></section><section id="chapter-4"><h3>2:38 锯齿不是泄漏</h3><p>先看正常的那条曲线</p><p>每轮先分配一批内存</p><p>占用冲到约四兆</p><p>接着强制回收一次</p><p>回收后占用落回零附近</p><p>第二轮还是这样</p><p>冲到约四兆，回收后落回零</p><p>这样连着跑六轮</p><p>每轮回收后的水位都是零</p><p>曲线长得像锯齿</p><p>涨上去，又落回来</p><p>这种涨上去又落回来的曲线</p><p>不是泄漏，是正常起伏</p><p>对象用完就被回收</p><p>空间一轮轮还回来</p><p>这就是健康的样子</p><p>只看峰值会吓一跳</p><p>看回收后的水位</p><p>其实一点事都没有</p><p>峰值高，只说明这轮活儿多</p><p>水位落回去，说明收得干净</p><p>峰值和水位要分开看</p><p>这一组先记牢了</p><p>涨得再高，落回来就没事</p></section><section id="chapter-5"><h3>3:32 水位抬高才指向泄漏</h3><p>再看泄漏型的那条</p><p>分配方式一模一样</p><p>区别只有一个地方</p><p>每轮留住一兆不释放</p><p>第一轮回收后，水位停在一兆</p><p>第二轮回收后，抬到两兆</p><p>第三轮三兆，第四轮四兆</p><p>第五轮五兆，第六轮六兆</p><p>回收照样每一轮在跑</p><p>可水位一兆一兆往上抬</p><p>被留住的对象还被引用着</p><p>回收器收不走它们</p><p>这条逐轮抬高的水位线</p><p>才真正指向泄漏</p><p>这时候再去找是谁留的</p><p>定位时再结合对象分布</p><p>看哪类对象越攒越多</p><p>是谁一直抓着不放</p><p>先拿到水位证据</p><p>再去定位具体的对象</p><p>这个顺序不要反过来</p><p>证据在前，定位在后</p><p>两条曲线摆在一起</p><p>一条锯齿，一条爬坡</p><p>判据就是回收后的水位</p></section><section id="chapter-6"><h3>4:29 泄漏判读清单</h3><p>把判读收成一张清单</p><p>第一，先看回收后的水位</p><p>不看单次冲到多高</p><p>第二，锯齿回落不是泄漏</p><p>涨上去又落回来是正常起伏</p><p>第三，水位逐轮抬高</p><p>回收也降不回去，才警惕</p><p>第四，结合对象分布定位</p><p>看哪类对象越攒越多</p><p>第五，单次高点不下结论</p><p>多轮水位趋势才算数</p><p>五条按顺序过一遍</p><p>实测数字回看一遍</p><p>正常组每轮冲到约四兆</p><p>回收后六轮全是零</p><p>泄漏组水位一到六兆</p><p>一轮比一轮抬得高</p><p>看水位，不看峰值</p><p>下一集换到接口那边</p><p>接口一下慢了十倍</p><p>先别急着扩机器</p><p>慢可能只在其中一层</p></section>
+      </div>
+    </article></main>
+  <footer class="wrap footer">
+    <a class="footer-brand" href="/">测试游记<span>听白的技术博客</span></a>
+    <nav aria-label="页脚导航">
+      <a href="/archives/">文章归档</a><a href="/series/">系列阅读</a><a href="/tags/">标签</a><a href="/lab/">工具与课程</a><a href="/atom.xml">RSS</a>
+    </nav>
+    <nav class="footer-contact" aria-label="联系方式">
+      <a href="mailto:490336534@qq.com">490336534@qq.com</a><a href="https://github.com/zx490336534">GitHub</a>
+    </nav>
+  </footer>
+  <dialog id="search-dialog" aria-labelledby="search-title">
+    <div class="search-heading"><h2 id="search-title">搜索文章</h2><form method="dialog"><button>关闭</button></form></div>
+    <label class="visually-hidden" for="article-search">搜索标题、分类、标签或小节</label>
+    <input id="article-search" type="search" placeholder="搜标题、分类、标签或小节…" autocomplete="off" maxlength="100" autofocus>
+    <p id="search-status" role="status"></p>
+    <ol id="search-results"></ol>
+  </dialog>
+</body>
+</html>
