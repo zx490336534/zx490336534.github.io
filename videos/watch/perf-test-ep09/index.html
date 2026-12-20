@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>接口变慢先看哪一层：入口、应用还是慢查询｜视频讲解 · 测试游记</title>
+  <meta name="description" content="接口从 30 毫秒变成 300 毫秒，先别扩机器，慢可能只在一层。本地复跑同一条按手机号查报名的查询：有索引时 10 并发每秒 702 个事务、平均响应 14.2 毫秒；去掉索引走模糊匹配后每秒只剩 54 个、平均响应 182.8 毫秒。单请求逐层计时里应用层始终 10.1 毫秒，慢全在数据库层。沿同一段流量逐层测，慢在哪层先修哪层。">
+  <meta property="og:title" content="接口变慢先看哪一层：入口、应用还是慢查询｜视频讲解 · 测试游记">
+  <meta property="og:description" content="接口从 30 毫秒变成 300 毫秒，先别扩机器，慢可能只在一层。本地复跑同一条按手机号查报名的查询：有索引时 10 并发每秒 702 个事务、平均响应 14.2 毫秒；去掉索引走模糊匹配后每秒只剩 54 个、平均响应 182.8 毫秒。单请求逐层计时里应用层始终 10.1 毫秒，慢全在数据库层。沿同一段流量逐层测，慢在哪层先修哪层。">
+  <meta property="og:type" content="video.other">
+  <meta property="og:site_name" content="测试游记">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:url" content="https://www.zhongxin.website/videos/watch/perf-test-ep09/">
+  <meta property="og:image" content="https://www.zhongxin.website/videos/article-posters/perf-test-ep09.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="接口变慢先看哪一层：入口、应用还是慢查询｜视频讲解 · 测试游记">
+  <meta name="twitter:description" content="接口从 30 毫秒变成 300 毫秒，先别扩机器，慢可能只在一层。本地复跑同一条按手机号查报名的查询：有索引时 10 并发每秒 702 个事务、平均响应 14.2 毫秒；去掉索引走模糊匹配后每秒只剩 54 个、平均响应 182.8 毫秒。单请求逐层计时里应用层始终 10.1 毫秒，慢全在数据库层。沿同一段流量逐层测，慢在哪层先修哪层。">
+  <meta name="twitter:image" content="https://www.zhongxin.website/videos/article-posters/perf-test-ep09.webp">
+  <link rel="canonical" href="https://www.zhongxin.website/videos/watch/perf-test-ep09/">
+  <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
+  <link rel="icon" href="/images/trail.svg" type="image/svg+xml">
+  <script src="/js/appearance.js"></script>
+  <link rel="stylesheet" href="/css/blog.css?v=20261218-video">
+  <script src="/js/blog.js?v=20261212" defer></script>
+  <script id="site-analytics" src="/js/site-analytics.js" data-website-id="1b24a540-f89e-43de-bf0f-d783133d4a28" defer></script>
+  <meta property="og:video" content="https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/perf-test-ep09-xiaoxiao.mp4">
+<meta property="og:video:type" content="video/mp4">
+<meta name="robots" content="max-image-preview:large, max-video-preview:-1">
+<script src="/js/video-chapters.js" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"VideoObject","@id":"https://www.zhongxin.website/videos/watch/perf-test-ep09/#video","name":"接口变慢先看哪一层：入口、应用还是慢查询｜视频讲解","mainEntityOfPage":"https://www.zhongxin.website/videos/watch/perf-test-ep09/","publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"description":"接口从 30 毫秒变成 300 毫秒，先别扩机器，慢可能只在一层。本地复跑同一条按手机号查报名的查询：有索引时 10 并发每秒 702 个事务、平均响应 14.2 毫秒；去掉索引走模糊匹配后每秒只剩 54 个、平均响应 182.8 毫秒。单请求逐层计时里应用层始终 10.1 毫秒，慢全在数据库层。沿同一段流量逐层测，慢在哪层先修哪层。","thumbnailUrl":["https://www.zhongxin.website/videos/article-posters/perf-test-ep09.webp"],"uploadDate":"2027-01-11T20:00:00+08:00","duration":"PT330S","contentUrl":"https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/perf-test-ep09-xiaoxiao.mp4","inLanguage":"zh-CN","url":"https://www.zhongxin.website/videos/watch/perf-test-ep09/","hasPart":[{"@type":"Clip","name":"接口慢了十倍","startOffset":0.0,"endOffset":42.47,"url":"https://www.zhongxin.website/videos/watch/perf-test-ep09/?t=0.0"},{"@type":"Clip","name":"沿同一段流量分层","startOffset":42.47,"endOffset":85.89,"url":"https://www.zhongxin.website/videos/watch/perf-test-ep09/?t=42.47"},{"@type":"Clip","name":"入口看分流是否均匀","startOffset":85.89,"endOffset":139.66,"url":"https://www.zhongxin.website/videos/watch/perf-test-ep09/?t=85.89"},{"@type":"Clip","name":"应用看连接占用","startOffset":139.66,"endOffset":191.98,"url":"https://www.zhongxin.website/videos/watch/perf-test-ep09/?t=139.66"},{"@type":"Clip","name":"数据库查慢查询","startOffset":191.98,"endOffset":279.21,"url":"https://www.zhongxin.website/videos/watch/perf-test-ep09/?t=191.98"},{"@type":"Clip","name":"分层定位清单","startOffset":279.21,"endOffset":330,"url":"https://www.zhongxin.website/videos/watch/perf-test-ep09/?t=279.21"}],"isBasedOn":"https://www.zhongxin.website/article/88f586e9.html","width":1080,"height":1920}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="wordmark" href="/">测试游记</a>
+      <nav aria-label="主导航"><a href="/">首页</a><a href="/archives/">归档</a><a href="/categories/">分类</a><a href="/series/">系列</a><a href="/videos/" aria-current="location">视频</a><a href="/lab/">工具与课程</a><a href="/about/">关于</a></nav>
+      <div class="masthead-actions">
+        <label class="visually-hidden" for="site-appearance">外观</label>
+        <select id="site-appearance" class="site-appearance" hidden>
+          <option value="system">外观 · 系统</option>
+          <option value="light">外观 · 浅色</option>
+          <option value="dark">外观 · 深色</option>
+        </select>
+        <button type="button" data-open-search class="search-trigger" hidden>搜索 <kbd>⌘/Ctrl K</kbd></button>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="wrap"><article class="watch-page">
+      <header><p class="article-path"><a href="/videos/">视频讲解目录</a></p><h1>接口变慢先看哪一层：入口、应用还是慢查询｜视频讲解</h1></header>
+      <video id="video" controls playsinline preload="metadata" width="1080" height="1920" poster="/videos/article-posters/perf-test-ep09.webp"
+         aria-label="接口变慢先看哪一层：入口、应用还是慢查询">
+        <source src="https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/perf-test-ep09-xiaoxiao.mp4" type="video/mp4">
+        <track kind="captions" srclang="zh-CN" label="简体中文" src="/videos/article-captions/perf-test-ep09-xiaoxiao.vtt">
+      </video>
+      <p>接口从 30 毫秒变成 300 毫秒，先别扩机器，慢可能只在一层。本地复跑同一条按手机号查报名的查询：有索引时 10 并发每秒 702 个事务、平均响应 14.2 毫秒；去掉索引走模糊匹配后每秒只剩 54 个、平均响应 182.8 毫秒。单请求逐层计时里应用层始终 10.1 毫秒，慢全在数据库层。沿同一段流量逐层测，慢在哪层先修哪层。</p>
+      <div class="watch-resources"><a href="/article/88f586e9.html">阅读图文原文</a><a href="https://github.com/zx490336534/zx490336534.github.io/releases/download/article-videos-topic-20261218-0001/perf-test-ep09-xiaoxiao.mp4" download>下载视频</a></div>
+      <nav aria-label="视频章节"><h2>视频章节</h2><ol><li><a href="?t=0.0" data-watch-offset="0.0">0:00 接口慢了十倍</a> <a href="#chapter-1" aria-label="阅读接口慢了十倍的文字稿">文字稿</a></li><li><a href="?t=42.47" data-watch-offset="42.47">0:42 沿同一段流量分层</a> <a href="#chapter-2" aria-label="阅读沿同一段流量分层的文字稿">文字稿</a></li><li><a href="?t=85.89" data-watch-offset="85.89">1:25 入口看分流是否均匀</a> <a href="#chapter-3" aria-label="阅读入口看分流是否均匀的文字稿">文字稿</a></li><li><a href="?t=139.66" data-watch-offset="139.66">2:19 应用看连接占用</a> <a href="#chapter-4" aria-label="阅读应用看连接占用的文字稿">文字稿</a></li><li><a href="?t=191.98" data-watch-offset="191.98">3:11 数据库查慢查询</a> <a href="#chapter-5" aria-label="阅读数据库查慢查询的文字稿">文字稿</a></li><li><a href="?t=279.21" data-watch-offset="279.21">4:39 分层定位清单</a> <a href="#chapter-6" aria-label="阅读分层定位清单的文字稿">文字稿</a></li></ol></nav>
+      <div class="watch-transcript" aria-labelledby="transcript-title"><h2 id="transcript-title">文字稿</h2>
+        <section id="chapter-1"><h3>0:00 接口慢了十倍</h3><p>云雀报名的查询接口昨天还很快</p><p>今天用户反馈说</p><p>查个报名要等好几秒</p><p>监控上一看</p><p>响应时间从三十毫秒</p><p>变成了三百毫秒</p><p>慢了整整十倍</p><p>群里马上有人说</p><p>是不是机器不够了</p><p>再加两台吧</p><p>先别急着扩机器</p><p>一个接口的响应时间</p><p>是好几段加起来的</p><p>请求先到入口</p><p>入口把请求分给应用</p><p>应用处理完业务</p><p>再去数据库查数据</p><p>最后把结果返回</p><p>慢可能只在其中一层</p><p>其他层其实都正常</p><p>这一集就沿着这条链</p><p>一层一层把慢找出来</p></section><section id="chapter-2"><h3>0:42 沿同一段流量分层</h3><p>先说清分层的方法</p><p>不要只看端到端的总时间</p><p>总时间慢了</p><p>只能说明慢了</p><p>说明不了慢在哪</p><p>正确的做法是</p><p>沿同一段流量</p><p>分别给每一层计时</p><p>入口转发用了多久</p><p>应用处理用了多久</p><p>数据库查询用了多久</p><p>三层的时间一对比</p><p>哪一层涨了，一目了然</p><p>这一集的本地复跑</p><p>就搭了这样一条链</p><p>入口转发大约两毫秒</p><p>应用处理大约十毫秒</p><p>数据库按手机号查报名</p><p>表里有二十万行数据</p><p>在四核机器上跑</p><p>同一条查询</p><p>分别测有索引和没索引</p><p>数字等会儿逐层看</p></section><section id="chapter-3"><h3>1:25 入口看分流是否均匀</h3><p>先看第一层，入口</p><p>入口负责把请求分出去</p><p>原文里用的是 Nginx</p><p>做负载均衡和反向代理</p><p>它手里记着多台后端机器</p><p>按策略把请求分给它们</p><p>策略有好几种</p><p>轮询，一台一台轮着分</p><p>按权重分，机器强的多分</p><p>按最小连接分</p><p>谁手头连接少给谁</p><p>还有按地址哈希分</p><p>同一个用户固定去同一台</p><p>这一层要查的</p><p>是分流均不均匀</p><p>如果一台机器分到大半请求</p><p>它先被压垮</p><p>其他机器却很闲</p><p>整体看起来就像系统变慢了</p><p>所以查入口</p><p>先对照各台实例的负载</p><p>看请求是不是均匀落下去</p><p>分流不均时</p><p>慢的是被压垮的那一台</p><p>不是整个系统都不行</p></section><section id="chapter-4"><h3>2:19 应用看连接占用</h3><p>第二层是应用</p><p>原文里应用跑在 Tomcat 上</p><p>负责接连接、处理请求</p><p>请求进来先由连接器接住</p><p>再交给处理线程去干活</p><p>这里有几个关键参数</p><p>最大线程数，默认两百</p><p>决定同时能处理多少请求</p><p>最大连接数</p><p>决定同时能接住多少连接</p><p>还有排队队列长度</p><p>线程都忙时请求先排队</p><p>队列满了就直接拒绝</p><p>这一层要查的</p><p>是连接和线程的占用情况</p><p>线程全被占满</p><p>新请求只能在队列里等</p><p>响应时间自然涨上去</p><p>但线程被占满</p><p>不一定是应用的错</p><p>也可能是它在等数据库返回</p><p>把线程晾在那里干等</p><p>所以应用层慢</p><p>要和数据库层一起看</p></section><section id="chapter-5"><h3>3:11 数据库查慢查询</h3><p>第三层是数据库</p><p>这一集的复跑里</p><p>慢就慢在这一层</p><p>先看有索引的情况</p><p>按手机号查报名</p><p>索引直接定位到那一行</p><p>不用把二十万行全翻一遍</p><p>十个并发一起查</p><p>每秒处理七百零二个事务</p><p>平均响应十四点二毫秒</p><p>再看去掉索引</p><p>查询改成模糊匹配</p><p>数据库只能一行一行扫</p><p>同样十个并发</p><p>每秒只剩五十四个事务</p><p>平均响应一百八十二点八毫秒</p><p>九十五分位二百九十六点三毫秒</p><p>吞吐掉了九成多</p><p>响应时间涨了十几倍</p><p>再看单请求的逐层计时</p><p>有索引时应用层十点一毫秒</p><p>数据库层十六点三毫秒</p><p>慢查询时应用层还是十点一</p><p>数据库层涨到二十三点七毫秒</p><p>应用层一动没动</p><p>入口转发也正常</p><p>慢全在数据库这一层</p><p>单请求只差几毫秒</p><p>但并发一上来</p><p>慢查询占着连接不放</p><p>后面的请求全排队</p><p>差距被放大成十几倍</p><p>定位这类问题</p><p>先翻慢查询日志</p><p>看哪条查询最慢</p><p>再看它有没有走索引</p><p>模糊匹配以通配符开头</p><p>索引就会失效</p><p>只能全表扫描</p><p>这时候加机器没用</p><p>把查询改对补上索引才是治本</p></section><section id="chapter-6"><h3>4:39 分层定位清单</h3><p>把这一集收成一张清单</p><p>第一，沿同一段流量逐层测</p><p>不要只看端到端总时间</p><p>第二，入口看分流均不均</p><p>对照各台实例的负载</p><p>第三，应用看连接与线程占用</p><p>线程满了分清是忙还是在等</p><p>第四，数据库先查慢查询日志</p><p>看慢查询有没有走索引</p><p>第五，慢在哪层先修哪层</p><p>不要一慢就先扩机器</p><p>实测里，有索引时</p><p>每秒七百零二个事务</p><p>平均响应十四点二毫秒</p><p>慢查询时每秒五十四个</p><p>平均响应一百八十二点八毫秒</p><p>下一集换到缓存这一层</p><p>缓存好好的</p><p>数据库却突然被打满</p><p>是怎么回事</p></section>
+      </div>
+    </article></main>
+  <footer class="wrap footer">
+    <a class="footer-brand" href="/">测试游记<span>听白的技术博客</span></a>
+    <nav aria-label="页脚导航">
+      <a href="/archives/">文章归档</a><a href="/series/">系列阅读</a><a href="/tags/">标签</a><a href="/lab/">工具与课程</a><a href="/atom.xml">RSS</a>
+    </nav>
+    <nav class="footer-contact" aria-label="联系方式">
+      <a href="mailto:490336534@qq.com">490336534@qq.com</a><a href="https://github.com/zx490336534">GitHub</a>
+    </nav>
+  </footer>
+  <dialog id="search-dialog" aria-labelledby="search-title">
+    <div class="search-heading"><h2 id="search-title">搜索文章</h2><form method="dialog"><button>关闭</button></form></div>
+    <label class="visually-hidden" for="article-search">搜索标题、分类、标签或小节</label>
+    <input id="article-search" type="search" placeholder="搜标题、分类、标签或小节…" autocomplete="off" maxlength="100" autofocus>
+    <p id="search-status" role="status"></p>
+    <ol id="search-results"></ol>
+  </dialog>
+</body>
+</html>
