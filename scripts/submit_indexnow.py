@@ -16,6 +16,7 @@ from urllib.request import Request, urlopen
 import xml.etree.ElementTree as ET
 
 SITE = "https://www.zhongxin.website"
+ENDPOINT = "https://api.indexnow.org/indexnow"
 
 
 def changed_urls(paths):
@@ -48,13 +49,16 @@ def main():
             if response.url != location or response.read(512).strip() != key.encode():
                 parser.error("线上密钥文件不匹配，已取消提交")
         data = {"host": urlsplit(SITE).hostname, "key": key, "keyLocation": location, "urlList": urls}
-        req = Request("https://api.indexnow.org/indexnow", json.dumps(data).encode(),
+        req = Request(ENDPOINT, json.dumps(data).encode(),
                       {"Content-Type": "application/json; charset=utf-8"})
         with urlopen(req, timeout=20) as response:
             if response.url != req.full_url or response.status not in (200, 202):
                 parser.error("未收到有效提交回执")
             print(f"IndexNow 收到 {len(urls)} 条通知，HTTP {response.status}。收录状态需另行核实。")
+            print("IndexNow 响应正文", response.read().replace(key.encode(), b"[redacted]"))
     except HTTPError as exc:
+        if exc.url == ENDPOINT:
+            print("IndexNow 响应正文", exc.read().replace(key.encode(), b"[redacted]"))
         parser.error(f"密钥验证或提交失败，HTTP {exc.code}")
     except OSError:
         parser.error("密钥验证或提交时网络异常，请核对连接")
