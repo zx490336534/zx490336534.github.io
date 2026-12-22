@@ -17,7 +17,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Agent 评测实战工坊","alternateName":"Agent Eval Lab","url":"https://www.zhongxin.website/tools/agent-eval-lab/","inLanguage":"zh-CN","description":"6 关交互实验讲透 Agent 评测：拖滑块对比 pass@k 与 pass^k，在 Trace 里抓死循环，关掉可复现开关看评估翻车，拆解 80 题题库与安全对照，20 道题验真并附 3 套代码骨架。"}</script>
   <style>
     /* ==========================================================================
-       1. 设计系统：清爽现代浅色学习工坊（零外部依赖，离线秒开）
+       1. 学习工坊配色与布局
        ========================================================================== */
     :root {
       --bg-page: #f6f8fb;
@@ -154,8 +154,10 @@
 
     .brand-title { font-size: 15.5px; font-weight: 800; line-height: 1.25; }
     .brand-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
-    .brand-back { display: inline-block; margin-top: 12px; font-size: 12px; font-weight: 600; color: var(--text-secondary); text-decoration: none; }
-    .brand-back:hover { color: var(--indigo); text-decoration: underline; }
+    .brand-back { display: flex; gap: 16px; font-size: 13px; font-weight: 600; }
+    .brand-back a { color: var(--text-secondary); text-decoration: none; padding: 4px 0; }
+    .brand-back a:hover { color: var(--indigo); text-decoration: underline; }
+    .sidebar-header .brand-back { margin-bottom: 10px; }
 
     .progress-box {
       background: var(--bg-page);
@@ -308,7 +310,7 @@
     }
 
     .core-takeaway {
-      background: linear-gradient(135deg, #eef2ff 0%, #ffffff 100%);
+      background: var(--indigo-bg);
       border: 1px solid var(--indigo-border);
       border-left: 4px solid var(--indigo);
       border-radius: var(--radius-md);
@@ -939,6 +941,25 @@
     }
     .copy-abs { position: absolute; top: 14px; right: 14px; }
 
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --bg-page: #161e29; --bg-surface: #1f2936; --bg-subtle: #293544;
+        --border: #394858; --border-strong: #596879;
+        --text-primary: #f0f4fa; --text-secondary: #d1dbea; --text-muted: #a7b9ca;
+        --indigo: #bfbbff; --indigo-dark: #a39cf6; --indigo-bg: #303254; --indigo-border: #56587e;
+        --emerald-dark: #78dfb9; --emerald-bg: #163d35; --emerald-border: #326d5e;
+        --amber-dark: #ffd189; --amber-bg: #473620; --amber-border: #805f37;
+        --red-dark: #ffaca6; --red-bg: #492930; --red-border: #81434d;
+      }
+      .callout-warn { color: var(--amber-dark); }
+      .callout-ok, .quiz-opt.correct { color: var(--emerald-dark); }
+      .callout-err, .quiz-opt.wrong { color: var(--red-dark); }
+      .brand-icon, .nav-item.active .nav-num, .nav-item.done .nav-num, .btn-primary, .btn-success,
+      .pill-btn.active, .toast, .run-dot, .flow-num { color: var(--bg-page); }
+      .btn-success:hover { background: var(--emerald); }
+    }
+
     /* 响应式断点 */
     @media (max-width: 1024px) {
       .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -947,11 +968,12 @@
       .trace-layout { grid-template-columns: minmax(0, 1fr); }
     }
     @media (max-width: 840px) {
-      .mobile-header { display: flex; }
+      .mobile-header { display: flex; height: 84px; flex-wrap: wrap; padding-block: 6px; }
+      .mobile-header nav { flex-basis: 100%; }
       .sidebar { transform: translateX(-100%); }
       .sidebar.open { transform: translateX(0); }
       .sidebar-overlay.open { display: block; }
-      .main-content { margin-left: 0; padding: 78px 16px 64px; }
+      .main-content { margin-left: 0; padding: 104px 16px 64px; }
       .grid-2, .grid-3, .grid-4, .flow-steps { grid-template-columns: minmax(0, 1fr); }
       .mastery-top { grid-template-columns: 1fr; }
       .slider-row { flex-wrap: wrap; }
@@ -967,6 +989,7 @@
       <span>Agent 评测实战工坊</span>
     </div>
     <button class="menu-btn" id="mobileMenuBtn">关卡目录</button>
+    <nav class="brand-back" aria-label="站点导航"><a href="/about/">← 返回听白的作品集</a><a href="/">首页</a></nav>
   </header>
 
   <div class="sidebar-overlay" id="sidebarOverlay"></div>
@@ -982,7 +1005,7 @@
             <div class="brand-sub">Agent Eval Lab · 6 关实战通关</div>
           </div>
         </div>
-        <a class="brand-back" href="https://www.zhongxin.website/lab/">← 测试游记 · 工具与课程</a>
+        <nav class="brand-back" aria-label="站点导航"><a href="/about/">← 返回听白的作品集</a><a href="/">首页</a></nav>
         <div class="progress-box">
           <div class="progress-meta">
             <span>总学习进度</span>
@@ -1734,7 +1757,7 @@
         <div class="level-footer">
           <button class="btn" data-goto="5">← 上一关</button>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
-            <a class="btn" href="https://www.zhongxin.website/lab/">回到工具与课程</a>
+            <a class="btn" href="https://www.zhongxin.website/lab/">回到工具与工坊</a>
             <a class="btn" href="https://www.zhongxin.website/series/agent-development/">读 Agent 评测系列文章 →</a>
             <button class="btn btn-success" data-complete="6">🎉 标记本关已掌握 · 全部通关</button>
           </div>

@@ -1,0 +1,102 @@
+const assert = require('node:assert/strict');
+const { join } = require('node:path');
+const { chromium } = require('playwright-core');
+
+const base = new URL(process.argv[2]);
+const screenshots = process.argv[3];
+const routes = ['/', '/about/', '/lab/', '/tools/agent-eval-lab/', '/tools/spec-collab/', '/tools/test-cases/'];
+
+async function checkPage(page, route, width, theme) {
+  const location = [route, width, theme].join(' ');
+  const response = await page.goto(new URL(route, base).href, { waitUntil: 'networkidle' });
+  assert.equal(response.status(), 200, location);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, location);
+  if (screenshots) {
+    const name = (route.split('/').at(-2) || 'home') + '-' + width + '-' + theme;
+    await page.screenshot({ path: join(screenshots, name + '.png') });
+  }
+  if (route === '/') {
+    await page.locator('.profile-links a[href="#featured-work"]').click();
+    assert.equal(await page.locator('#featured-work:target .work-card').count(), 4);
+    assert.equal(await page.locator('#interview-reading li').count(), 8);
+  } else if (route === '/about/') {
+    await page.locator('.work-profile-links a[href="#contact"]').click();
+    await page.locator('[data-copy-email]').click();
+    await page.getByText('邮箱已复制').waitFor();
+    assert.equal(await page.evaluate(() => window.copiedEmail), '490336534@qq.com');
+    await page.evaluate(() => { window.refuseCopy = true; });
+    await page.locator('[data-copy-email]').click();
+    await page.getByText('复制失败，请选中邮箱地址手动复制。').waitFor();
+  } else if (route.startsWith('/tools/')) {
+    const link = route === '/tools/agent-eval-lab/' ? (width === 390 ? '.mobile-header' : '.sidebar') : 'nav';
+    assert.ok(await page.locator(link + ' a[href="/about/"]').isVisible(), location);
+    if (route === '/tools/agent-eval-lab/') {
+      if (width === 390) await page.locator('#mobileMenuBtn').click();
+      await page.locator('#navList button').nth(1).click();
+      assert.ok(await page.locator('#level-2').isVisible());
+    } else if (route === '/tools/spec-collab/') {
+      for (const id of ['suggestion-toggle', 'apply', 'precheck', 'confirm']) await page.locator('#' + id).click();
+      await page.locator('#role').selectOption('engineering');
+      await page.locator('#confirm').click();
+      assert.ok(await page.locator('#download').isEnabled());
+      await page.locator('#duration').fill('48');
+      await page.locator('#save').click();
+      assert.ok(await page.locator('#download').isDisabled());
+      assert.equal(await page.locator('.signers [data-confirmed="false"]').count(), 2);
+    } else {
+      if (width === 390) await page.getByRole('button', { name: 'AI 对话', exact: true }).tap();
+      await page.locator('#root textarea:visible').first().waitFor();
+    }
+  }
+  console.log('OK', location);
+}
+
+async function main() {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  const links = new Set();
+  const errors = [];
+  try {
+    for (const width of [1440, 390]) {
+      for (const colorScheme of ['light', 'dark']) {
+        const page = await browser.newPage({ viewport: { width, height: width === 390 ? 844 : 900 },
+          colorScheme, isMobile: width === 390, hasTouch: width === 390 });
+        page.setDefaultTimeout(10000);
+        page.on('pageerror', error => errors.push([page.url(), error.message]));
+        page.on('console', msg => { if (msg.type() === 'error') errors.push([page.url(), msg.text()]); });
+        await page.addInitScript(() => {
+          Object.defineProperty(navigator, 'clipboard', { value: { writeText: async text => {
+            if (window.refuseCopy) throw new Error('denied');
+            window.copiedEmail = text;
+          } } });
+        });
+        for (const route of routes) {
+          await checkPage(page, route, width, colorScheme);
+          const hrefs = await page.locator('a[href]').evaluateAll(nodes => nodes.map(a => a.href));
+          for (const href of hrefs) {
+            const url = new URL(href);
+            if (url.origin === base.origin || url.origin === 'https://www.zhongxin.website') links.add(url.pathname + url.hash);
+          }
+        }
+        await page.close();
+      }
+    }
+    assert.deepEqual(errors, []);
+    const plain = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 320, height: 700 } });
+    await plain.goto(new URL('/lab/', base).href);
+    assert.equal(await plain.evaluate(() => document.documentElement.scrollWidth), 320);
+    await plain.goto(new URL('/about/', base).href);
+    assert.ok(await plain.locator('#contact a[href="mailto:490336534@qq.com"]').isVisible());
+    assert.ok(await plain.locator('[data-copy-email]').isHidden());
+    for (const link of links) {
+      const url = new URL(link, base);
+      const response = await plain.request.get(url.href, { maxRedirects: 0 });
+      assert.equal(response.status(), 200, link);
+      if (url.hash) assert.ok((await response.text()).includes('id="' + decodeURIComponent(url.hash.slice(1)) + '"'), link);
+    }
+    console.log('OK: 24 layouts, zero page/console errors, email copy and fallback,', links.size, 'local links including anchors.');
+  } finally {
+    await browser.close();
+  }
+}
+
+main().catch(error => { console.error(error); process.exitCode = 1; });

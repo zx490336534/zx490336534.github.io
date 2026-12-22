@@ -26,7 +26,8 @@ async function verifyTags(page, base) {
 }
 
 async function verifyCategoryTree(page, base) {
-  await page.goto(new URL('/categories/', base).href);
+  await page.locator('.footer a[href="/categories/"]').tap();
+  await page.waitForURL(new URL('/categories/', base).href);
   await page.locator('.catalog-menu > summary').tap();
   const branch = page.locator('.catalog-menu nav details').filter({
     has: page.locator(':scope > summary', { hasText: '自动化测试' }),

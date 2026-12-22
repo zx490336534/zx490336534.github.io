@@ -101,7 +101,7 @@ def lesson_href(item):
 
 def breadcrumbs(label=None):
     part = f'<a href="index.html">{escape(label)}</a>' if label else '<span aria-current="page">学习地图</span>'
-    return f'<div class="breadcrumbs"><a href="/lab/">工具与课程</a><span aria-hidden="true">/</span>{part}</div>'
+    return f'<div class="breadcrumbs"><a href="/lab/">工具与工坊</a><span aria-hidden="true">/</span>{part}</div>'
 
 def course_map(shell, slug, label, intro, audience, lessons):
     index = {item[0]: (i, item) for i, item in enumerate(lessons, 1)}

@@ -50,3 +50,37 @@
 .tool-guide h1 { font-size: .95rem; font-weight: 750; margin: .4rem 0 .2rem; }
 .tool-guide p { margin: .25rem 0; }
 .tool-guide a { text-decoration: underline; }
+
+@media (prefers-color-scheme: dark) {
+  .tool-guide { background: #202f37; color: #dce9ef; }
+  /* Limit the palette to the landing view. The editor owns its canvas and export colours. */
+  .workspace-views, .canvas-pane:has(.canvas-start) .canvas-heading, .canvas-start,
+  .workspace-chat:has(.chat-welcome), .workspace-shell:has(.canvas-start) .panel-separator,
+  .workspace-shell:has(.canvas-start) aside[aria-label="历史对话"] {
+    --ink: #f0effb; --ink-soft: #bbbcd2; --hairline: #46495e;
+    --accent: #beb8ff; --lavender: #393859;
+    color: var(--ink); background-color: #22243a;
+  }
+  .workspace-shell:has(.canvas-start) aside[aria-label="历史对话"] header {
+    border-color: var(--hairline);
+  }
+  .workspace-shell:has(.canvas-start) aside[aria-label="历史对话"] header :is(h2, svg) { color: inherit; }
+  .workspace-shell:has(.canvas-start) aside[aria-label="历史对话"] #collapse-history { color: var(--ink-soft); }
+  .workspace-shell:has(.canvas-start) aside[aria-label="历史对话"] #collapse-history:hover { background: var(--lavender); }
+  .canvas-start { background-image: radial-gradient(circle, #43455f .8px, transparent 1px); }
+  .canvas-intro h2 { color: var(--ink); }
+  .example-node, .example-detail, .intro-secondary, .intro-secondary:hover {
+    color: var(--ink); background: #30324b; border-color: var(--hairline);
+  }
+  .example-node[aria-pressed=true], .view-tab[aria-pressed=true], .canvas-pane:has(.canvas-start) .add-case {
+    color: var(--accent); background: var(--lavender);
+  }
+  .intro-manual { color: var(--ink-soft); }
+  .canvas-start .intro-primary { color: #22243a; background: var(--accent); }
+  .workspace-chat:has(.chat-welcome) :is(.composer-input, .workspace-chat-actions > .bg-background) {
+    color: var(--ink); background: #30324b; border-color: var(--hairline);
+  }
+  .workspace-chat:has(.chat-welcome) .chat-feed :is(button, summary) { color: var(--accent); }
+  .workspace-chat:has(.chat-welcome) .chat-feed button:hover { background: var(--lavender); }
+  .workspace-chat:has(.chat-welcome) .composer-input::placeholder { color: var(--ink-soft); }
+}

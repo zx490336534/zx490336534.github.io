@@ -165,11 +165,11 @@ def main():
             assert queue and queue.select_one('h2#vp-episodes') and queue.select('a[data-player-episode]'), path
 
     harness = "/article/wechat-8c84f5ed0590a0.html"
-    demo = "/tools/spec-collab/"
+    spec_demo = "/tools/spec-collab/"
     harness_lead = page(harness).select_one('.reading-guide[data-reading-kind="editorial"]')
     assert len(harness_lead.select('nav a[href^="#"]')) == 3
-    assert harness_lead.select_one(f'a[href="{demo}"]')
-    assert page(demo).select_one(f'header nav a[href="{harness}"]')
+    assert harness_lead.select_one(f'a[href="{spec_demo}"]')
+    assert page(spec_demo).select_one(f'header nav a[href="{harness}"]')
     eval_lab = "/tools/agent-eval-lab/"
     assert page(SERIES_PATH).select_one(f'section[aria-labelledby="case-reads"] a[href="{eval_lab}"]')
     for address in ("/", "/lab/"):
@@ -450,11 +450,35 @@ def main():
             (start, label) for start, label in entry["chapters"]
         ], slug
 
+    from blog_portfolio import PROFILE_SHARE_ALT, PROFILE_SHARE_IMAGE
     home = page("/")
-    assert home.select_one('meta[property="og:image"]')["content"] == SITE + home.select_one(".front-lead img")["src"]
-    assert len(home.select("h1")) == 1 and all(word in home.title.string for word in ("测试游记", "AI Agent", "自动化"))
-    assert home.select_one(f'.publication-intro a[href="{SERIES_PATH}#case-reads"]')
+    assert home.select_one('meta[property="og:image"]')["content"] == SITE + PROFILE_SHARE_IMAGE
+    assert len(home.select("h1")) == 1 and home.title.string == "听白｜资深测试开发 · AI 应用质量作品集（测试游记）"
+    assert home.select_one(f'main a[href="{SERIES_PATH}#case-reads"]')
     assert home.select_one(f'.publication-intro a[href="{AUTHOR_PATH}"]')
+    assert [a["href"] for a in home.select(".publication-intro .profile-links a")] == [
+        "#featured-work", eval_lab, "/about/#resume-summary"]
+    assert home.select_one(".front-lead") and home.select(".front-gallery img[srcset]")
+    assert not home.select_one('[data-popular-list], [data-popular-basis], #popular')
+    assert "热门文章" not in home.get_text()
+    for group, slugs in zip(home.select("#interview-reading ul"), (
+        ("skill-regression-testing", "promptfoo-agent-regression", "llm-judge-empty-output", "agents-md-to-lint-and-tests"),
+        ("agent-ui-testing", "traffic-replay-diff-report", "wechat-aa502c8ddb12db", "wechat-48b4c16be62430"),
+    ), strict=True):
+        assert [a["href"] for a in group.select("a")] == [f"/article/{slug}.html" for slug in slugs]
+    assert {"/tags/", "/categories/"} <= {a["href"] for a in home.select(".publication-topics a")}
+    assert {"/tags/", "/categories/"} <= {a["href"] for a in page("/archives/").select("main a")}
+    for address in ("/", "/about/", "/lab/", "/archives/", "/categories/", "/tags/", "/article/agent-ui-testing.html"):
+        doc = page(address)
+        assert [(a.text, a["href"]) for a in doc.select(".masthead nav a")] == [
+            ("首页", "/"), ("作品集", "/about/"), ("工具与工坊", "/lab/"),
+            ("系列", "/series/"), ("视频", "/videos/"), ("归档", "/archives/")], address
+        assert {"/tags/", "/categories/"} <= {a["href"] for a in doc.select("footer a")}, address
+    for address in ("/", "/about/", "/lab/"):
+        doc = page(address)
+        for key, value in (("title", doc.title.string), ("description", doc.select_one('meta[name="description"]')["content"])):
+            assert doc.select_one(f'meta[property="og:{key}"]')["content"] == value
+            assert doc.select_one(f'meta[name="twitter:{key}"]')["content"] == value
     website = json.loads(home.select_one('script[type="application/ld+json"]').string)["@graph"][0]
     assert website["@type"] == "WebSite" and website["@id"] == SITE + "/#website"
     series = page(SERIES_PATH)
@@ -484,12 +508,20 @@ def main():
     assert person["@id"] == website["publisher"]["@id"] == SITE + AUTHOR_PATH + "#tingbai"
     assert person["name"] == AUTHOR_NAME and person["alternateName"] == list(AUTHOR_ALIASES)
     cards = profile.select("#selected-work .work-card")
-    assert len(cards) == 3 and len(profile.select("h1")) == 1
-    assert "AI 应用开发" in profile.select_one(".page-heading p").get_text(strip=True)
-    assert profile.select_one(f'.work-profile-links a[href="{must_email}"]')
-    assert [a["href"] for a in home.select(".home-work li a")] == ["/about/#" + card["id"] for card in cards]
+    assert len(cards) == 4 and len(profile.select("h1")) == 1 and profile.h1.text == "听白的作品集"
+    assert profile.select_one(".page-heading p").get_text().strip() == "资深测试开发｜AI 应用质量 · 9 年+质量工程与 AI 应用实战 · 杭州"
+    assert profile.select_one(f'#contact a[href="{must_email}"]') and profile.select_one('#contact [data-copy-email][hidden]')
+    assert [item.get_text(strip=True) for item in profile.select("#resume-summary .timeline li")] == [
+        "2022.09–2026.12群核科技", "2021.06–2022.08微医集团", "2018.05–2021.06浙江宇视科技", "2016.11–2018.03浙江远望信科"]
+    assert not profile.select_one('a[href^="tel:"], a[href$=".pdf" i]')
+    assert not re.search(r"(?<!\d)1[3-9]\d{9}(?!\d)", profile.get_text(" ", strip=True))
+    for a, anchor in zip(profile.select(".work-profile-links a"), (
+            "selected-work", "enterprise-cases", "resume-summary", "qa-foundation", "contact"), strict=True):
+        assert a["href"] == "#" + anchor and profile.find(id=anchor)
+    assert [a["href"] for a in home.select("#featured-work h3 a")] == ["/about/#" + card["id"] for card in cards]
+    assert profile.find(id="agent-recovery")
     for card in cards:
-        assert [dt.get_text(strip=True) for dt in card.select("dt")] == ["怎么做", "怎么核对"]
+        assert [dt.get_text(strip=True) for dt in card.select("dt")] == ["我负责什么", "怎么做", "怎么核对"]
         for a in card.select('a[href^="/"]'):
             link = urlsplit(a["href"])
             assert target(link.path).is_file() and (not link.fragment or page(link.path).find(id=link.fragment)), a["href"]
@@ -509,7 +541,43 @@ def main():
     assert must_email not in profile.select_one('script[type="application/ld+json"]').string
     if args.baseline:
         assert old_page(args.baseline, "/about/").select_one(".post-body").decode_contents() == profile.select_one(".post-body").decode_contents()
-    from blog_portfolio import PROFILE_SHARE_ALT, PROFILE_SHARE_IMAGE
+    edit = "https://github.com/zx490336534/next-ai-test-cases/blob/main/eval/edit.mts"
+    spec = "https://github.com/zx490336534/dsh-spec-collab"
+    for doc in (home, profile, page("/lab/"), tool):
+        assert doc.select_one(f'a[href="{edit}"]')
+    for path in ("eval", "tests"):
+        assert plugin_card.select_one(f'a[href="https://github.com/zx490336534/next-ai-test-cases/tree/main/{path}"]')
+    for doc in (home, profile, page("/lab/"), page(spec_demo)):
+        assert doc.select_one(f'a[href="{spec}"]')
+    assert "按 ID" in plugin_card.text and "误改" in plugin_card.text
+    for slug in ("promptfoo-agent-regression", "kitaru-agent-replay-regression", "temporal-agent-recovery"):
+        assert profile.select_one(f'#agent-regression a[href="/article/{slug}.html"]')
+        assert profile.select_one(f'#agent-regression a[href="{watch_path(slug)}#transcript-title"]')
+    for doc in (home, profile):
+        cases = doc.select(".enterprise-cases article")
+        assert len(cases) == 2 and all(s in cases[0].text for s in ("AIHome", "落盘", "CI", "200 条预发 UI 回归"))
+        assert all(s in cases[1].text for s in ("KuAI", "LangGraph", "Langfuse", "共同开发"))
+    assert [s.text for s in profile.select(".profile-skills strong")] == [
+        "AI 应用质量与 Agent 评测", "测试开发与质量基本功", "AI 应用全栈与工程协作"]
+    for repo in ("pytest-mini", "UITest", "selenium-po"):
+        assert profile.select_one(f'#qa-foundation a[href="https://github.com/zx490336534/{repo}"]')
+    assert "暂无代码" in profile.select_one('#qa-foundation a[href$="/UITest"]').parent.text
+    assert f"{len(articles)} 篇" in profile.select_one("#qa-foundation").text
+    for course in ("kuai", "aihom"):
+        path = f"/teaching-{course}/lessons/index.html"
+        assert profile.select_one(f'#qa-foundation a[href="{path}"]') and len(page(path).select(".lesson-tile a")) == 24
+    assert [len(group.select(".resource-card")) for group in page("/lab/").select(".resource-grid")] == [3, 2]
+    for doc in (tool, page(spec_demo), page(eval_lab)):
+        assert doc.select_one('nav a[href="/about/"]')
+    lab_doc = page(eval_lab)
+    for selector in (".sidebar", ".mobile-header"):
+        assert {"/", "/about/"} <= {a["href"] for a in lab_doc.select(selector + " a")}
+    assert lab_doc.select_one('meta[http-equiv="Content-Security-Policy"]')["content"] == (
+        "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'")
+    assert not lab_doc.select_one('script[src],link[rel=stylesheet]')
+    llms = target("/llms.txt").read_text()
+    assert all(s in llms for s in (home.title.string, SITE + AUTHOR_PATH, edit, spec, SITE + eval_lab))
+    print("OK: portfolio, interview reading lists, enterprise cases, lab links, CSP and social metadata.")
     assert profile.select_one('head meta[property="og:type"]')["content"] == "website"
     if target(PROFILE_SHARE_IMAGE).is_file():
         expected_share = {"og:image": SITE + PROFILE_SHARE_IMAGE, "og:image:type": "image/jpeg",

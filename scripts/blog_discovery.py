@@ -9,8 +9,13 @@ import xml.etree.ElementTree as ET
 
 from blog_geo import GUIDES, GUIDE_DATE, NOTES
 
-HOME_TITLE = "测试游记｜AI Agent 评测、测试开发与自动化实践"
-HOME_SUMMARY = "听白的技术博客。用可复现案例讲解 AI Agent 评测、测试开发和自动化实践，提供实战文章、系列教程及测试用例脑图工具。"
+HOME_TITLE = "听白｜资深测试开发 · AI 应用质量作品集（测试游记）"
+HOME_SUMMARY = "听白，杭州，9 年+测试开发与质量工程经验。用公开代码、交互实验和脱敏案例讲清 AI 应用测试、Agent 评测、接口与 UI 自动化回归。"
+GITHUB = "https://github.com/zx490336534"
+TOOL_REPO = GITHUB + "/next-ai-test-cases"
+EDIT_EVAL = TOOL_REPO + "/blob/main/eval/edit.mts"
+SPEC_REPO = GITHUB + "/dsh-spec-collab"
+LAB_SOURCE = GITHUB + "/zx490336534.github.io/blob/master/tools/agent-eval-lab/index.html"
 TOOL_PATH = "/tools/test-cases/"
 TOOL_TITLE = "AI 测试用例生成器与脑图编辑器 · 测试游记"
 TOOL_SUMMARY = "把产品需求整理成测试点和测试用例，用脑图查看、编辑和导出。单文件版支持离线编辑及导出；AI 生成功能需要兼容的模型网关。"
@@ -167,7 +172,8 @@ def author_metadata(site, name=AUTHOR_NAME):
         return {"@type": "Person", "name": AUTHOR_NAME,
                 "alternateName": list(AUTHOR_ALIASES),
                 "@id": site + AUTHOR_PATH + "#tingbai",
-                "url": site + AUTHOR_PATH,
+                "url": site + AUTHOR_PATH, "sameAs": GITHUB,
+                "jobTitle": "资深测试开发", "knowsAbout": ["AI 应用质量", "Agent 评测", "接口与 UI 自动化回归"],
                 "homeLocation": {"@type": "Place", "name": "杭州"}}
     if name == "测试游记":
         return {"@type": "Organization", "name": name, "url": site + "/"}
@@ -176,7 +182,7 @@ def author_metadata(site, name=AUTHOR_NAME):
 
 def home_metadata(site, name):
     return json_ld({
-        "@type": "WebSite", "@id": site + "/#website", "name": name, "url": site + "/",
+        "@type": "WebSite", "@id": site + "/#website", "name": name, "alternateName": HOME_TITLE, "url": site + "/",
         "inLanguage": "zh-CN", "publisher": author_metadata(site), "description": HOME_SUMMARY,
     })
 
@@ -228,11 +234,25 @@ def article_metadata(post, site):
 
 def home_intro():
     return f"""<section class="publication-intro" aria-labelledby="publication-title">
-      <a class="author-link" href="/about/"><img src="/images/avatar-144.webp" width="54" height="54" alt="">
-        <strong>听白</strong><span>测试开发工程师，现居杭州</span></a>
-      <h1 id="publication-title">AI Agent 评测与测试开发实践</h1>
-      <p>我把测试中遇到的坑写成能复跑的案例，记录怎么发现问题、验证修复。</p>
-      <a class="intro-link" href="/series/agent-development/#case-reads">从一条 Agent 回归用例开始 <span aria-hidden="true">→</span></a>
+      <div>
+        <a class="author-link" href="/about/"><img src="/images/avatar-144.webp" width="60" height="60" alt="">
+          <strong>听白 · 资深测试开发｜AI 应用质量</strong>
+          <span>9 年+测试开发与质量工程 · AI 应用全栈研发实战 · 杭州</span></a>
+        <h1 id="publication-title">把 AI 的「假成功」变成可复跑的测试</h1>
+        <p>我做 AI 应用测试、Agent 评测与质量工程。遇到工具误改、流程中断后重复写入，我会补上断言，把案例加入评测集，和接口、UI 回归一起接入发布门禁。</p>
+        <nav class="profile-links" aria-label="作品集快捷入口">
+          <a href="#featured-work">看核心作品与代码</a>
+          <a href="/tools/agent-eval-lab/">打开 Agent 评测工坊</a>
+          <a href="/about/#resume-summary">履历与联系</a>
+        </nav>
+      </div>
+      <figure class="assertion-example">
+        <figcaption>局部修改评测 · 一条用例</figcaption>
+        <blockquote>将邀请模块里的<span class="phrase">“邮箱不符”改为 P0。</span></blockquote>
+        <dl><dt>目标用例</dt><dd>优先级从 P1 变成 P0</dd>
+            <dt>其他用例</dt><dd>按 ID 深比较，误改数必须为 0</dd></dl>
+        <a href="{EDIT_EVAL}">查看输入与断言 <code>eval/edit.mts</code> ↗</a>
+      </figure>
     </section>"""
 
 
@@ -550,28 +570,33 @@ def video_sitemap(posts, site, standalone=()):
 def llms_txt(posts, site):
     """Machine-readable site summary for AI search/answer engines."""
     lines = [
-        "# 测试游记",
+        f"# {HOME_TITLE}",
         "",
-        "> 听白的技术博客。用可复现案例讲解 AI Agent 评测、测试开发和自动化实践，"
-        "提供实战文章、系列教程及测试用例脑图工具。",
+        f"> {HOME_SUMMARY}",
         "",
-        "作者：听白（zx钟），测试开发工程师，现居杭州，关注 AI 应用开发、Agent 评测与研发效能。",
-        "站点语言：简体中文。内容以软件测试、质量工程、AI Agent 工程实践为主，文章多附可复现的实验与代码。",
+        "听白（钟鑫 / zx钟）是资深测试开发，近半年参与 AI 应用全栈研发。业务案例已脱敏，公开项目和模拟实验仅用于复现方法。",
         "",
         "## 主要栏目",
         "",
-        f"- [首页]({site}/): 最新文章与代表作品",
-        f"- [关于听白]({site}/about/): 作者介绍、代表作品与验证方式",
-        f"- [归档]({site}/archives/): 全部文章列表",
-        f"- [分类]({site}/categories/): 按主题浏览",
-        f"- [系列]({site}/series/): 系列教程",
-        f"- [视频]({site}/videos/): 文章视频讲解",
-        f"- [工具与课程]({site}/lab/): 在线工具与课程",
+        f"- [首页]({site}/) · 核心作品、精选阅读与近期文章",
+        f"- [听白的作品集]({site}/about/) · 公开代码、脱敏案例、履历与联系",
+        f"- [工具与工坊]({site}/lab/) · 在线工具、互动实验与两套 24 讲工程课程",
+        f"- [系列]({site}/series/)",
+        f"- [视频]({site}/videos/)",
+        f"- [归档]({site}/archives/)",
+        f"- [分类]({site}/categories/)",
+        "",
+        "## 公开作品与代码",
+        "",
+        f"- [next-ai-test-cases]({TOOL_REPO}) · [在线脑图]({site}{TOOL_PATH})",
+        f"- [局部修改评测 eval/edit.mts]({EDIT_EVAL}) · 分别核对目标修改和非目标用例的误改数",
+        f"- [dsh-spec-collab]({SPEC_REPO}) · [需求共审演示]({site}/tools/spec-collab/)",
+        f"- [Agent 评测实战工坊]({site}/tools/agent-eval-lab/) · [六关实验源码]({LAB_SOURCE})",
+        f"- [Agent 回归与故障恢复案例集]({site}/about/#agent-regression)",
         "",
         "## Agent 评测案例",
         "",
         f"- [从一条回归用例开始]({site}{SERIES_PATH}#case-reads)",
-        f"- [Agent 评测实战工坊：6 关交互实验]({site}/tools/agent-eval-lab/)",
         *(f"- [{item[0]}]({site}/article/{slug}.html#evidence-title)" for slug, item in EVIDENCE.items()),
         "",
         "## 近期文章",

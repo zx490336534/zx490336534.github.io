@@ -37,7 +37,7 @@ GISCUS_REPO = "zx490336534/zx490336534.github.io"
 GISCUS_REPO_ID = "MDEwOlJlcG9zaXRvcnkzNDQwOTE0MTc="
 GISCUS_CATEGORY = "文章评论"
 GISCUS_CATEGORY_ID = "DIC_kwDOFIJrGc4DL60Q"
-DESCRIPTION = "听白的技术博客，记录测试开发、自动化与 AI 工程实践。"
+DESCRIPTION = "听白的资深测试开发与 AI 应用质量作品集，记录 Agent 评测、自动化回归与质量工程实践。"
 ALLOWED_TAGS = set("a abbr b blockquote br caption code col colgroup dd del details div dl dt em figcaption figure h1 h2 h3 h4 h5 h6 hr i img kbd li mark ol p pre s section small span strong sub summary sup table tbody td th thead tfoot tr u ul".split())
 ALLOWED_ATTRIBUTES = {
     "*": {"id", "class"}, "a": {"href", "title"},
@@ -343,18 +343,17 @@ def update_resource_head_tags():
 
 def shell(title, path, content, description=DESCRIPTION, extra_head="", *, canonical_path=None, noindex=False, image=""):
     is_article = path.startswith("/article/")
-    style_version = "20261218-video" if is_article else "20261212"
-    if path.startswith("/videos/watch/"):
-        style_version = "20261218-video"
     title_tag = discovery.HOME_TITLE if path == "/" else f"{title} · {NAME}"
     nav = [
-        ("首页", "/"), ("归档", "/archives/"), ("分类", "/categories/"),
-        ("系列", "/series/"), ("视频", "/videos/"), ("工具与课程", "/lab/"), ("关于", "/about/"),
+        ("首页", "/"), ("作品集", "/about/"), ("工具与工坊", "/lab/"),
+        ("系列", "/series/"), ("视频", "/videos/"), ("归档", "/archives/"),
     ]
     links = []
     for label, url in nav:
         current = ' aria-current="page"' if url == path else ""
-        if not current and url != "/" and (path.startswith(url) or (path.startswith("/article/") and url == "/archives/") or (path.startswith(("/teaching-aihom/", "/teaching-kuai/")) and url == "/lab/")):
+        if not current and url != "/" and (path.startswith(url)
+                or (path.startswith(("/article/", "/categories/", "/tags/", "/page/")) and url == "/archives/")
+                or (path.startswith(("/teaching-aihom/", "/teaching-kuai/")) and url == "/lab/")):
             current = ' aria-current="location"'
         links.append(f'<a href="{url}"{current}>{label}</a>')
     links_html = "".join(links)
@@ -395,8 +394,8 @@ def shell(title, path, content, description=DESCRIPTION, extra_head="", *, canon
   <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
   <link rel="icon" href="/images/trail.svg" type="image/svg+xml">
   <script src="/js/appearance.js"></script>
-  <link rel="stylesheet" href="/css/blog.css?v={style_version}">
-  <script src="/js/blog.js?v=20261212" defer></script>
+  <link rel="stylesheet" href="/css/blog.css?v=20261222">
+  <script src="/js/blog.js?v=20261222" defer></script>
   {analytics_script()}
   {extra_head}
 </head>
@@ -421,7 +420,7 @@ def shell(title, path, content, description=DESCRIPTION, extra_head="", *, canon
   <footer class="wrap footer">
     <a class="footer-brand" href="/">测试游记<span>听白的技术博客</span></a>
     <nav aria-label="页脚导航">
-      <a href="/archives/">文章归档</a><a href="/series/">系列阅读</a><a href="/tags/">标签</a><a href="/lab/">工具与课程</a><a href="/atom.xml">RSS</a>
+      <a href="/about/">作品集</a><a href="/lab/">工具与工坊</a><a href="/series/">系列阅读</a><a href="/archives/">文章归档</a><a href="/categories/">分类</a><a href="/tags/">标签</a><a href="/atom.xml">RSS</a>
     </nav>
     <nav class="footer-contact" aria-label="联系方式">
       <a href="mailto:490336534@qq.com">490336534@qq.com</a><a href="https://github.com/zx490336534">GitHub</a>
@@ -526,21 +525,29 @@ def set_display_covers(posts):
                 break
 
 
-RESOURCES = [
-    ("在线工具", "测试用例脑图生成器", "把需求整理成测试点和用例，在脑图里查看和编辑。", f"{SITE}/tools/test-cases/"),
-    ("互动演示", "Spec Collab 需求共审", "采纳候选修改，体验改版后确认失效，再导出 Ready Spec。", "/tools/spec-collab/"),
-    ("互动工坊", "Agent 评测实战工坊", "拖滑块对比 pass@k 与 pass^k，在 Trace 里抓死循环，再用 20 道题验真。", "/tools/agent-eval-lab/"),
-    ("课程地图", "AI 应用全栈实战", "用虚构布局项目串起前后端、Agent、流式状态与故障恢复。", "/teaching-aihom/lessons/index.html"),
-    ("课程地图", "AI 测试平台与评测实战", "从调度执行到 Agent 生成用例、工具轨迹评测与回归。", "/teaching-kuai/lessons/index.html"),
+TOOLS = [
+    ("在线工具", "AI 测试用例脑图", "从需求提取测试点，按用例编辑和导出。", discovery.TOOL_PATH,
+     (("GitHub 源码", discovery.TOOL_REPO), ("局部修改评测 eval/edit.mts", discovery.EDIT_EVAL))),
+    ("互动演示", "Spec Collab 需求共审", "采纳候选修改，体验改版后确认失效，再导出 Ready Spec。", "/tools/spec-collab/",
+     (("GitHub 源码", discovery.SPEC_REPO), ("共审案例", "/article/wechat-8c84f5ed0590a0.html"))),
+    ("互动工坊", "Agent 评测实战工坊", "对比 pass@k 与 pass^k，在 Trace 里抓死循环，再用 20 道题验真。", "/tools/agent-eval-lab/",
+     (("实验源码", discovery.LAB_SOURCE), ("评测案例", discovery.SERIES_PATH + "#case-reads"))),
+]
+COURSES = [
+    ("24 讲学习地图", "AI 测试平台与评测实战", "从调度执行到 Agent 生成用例、工具轨迹评测与回归。", "/teaching-kuai/lessons/index.html", ()),
+    ("24 讲学习地图", "AI 应用全栈实战", "用虚构布局项目串起前后端、Agent、流式状态与故障恢复。", "/teaching-aihom/lessons/index.html", ()),
 ]
 
 
-def resource_cards():
-    return '<div class="resource-grid">' + "".join(
-        f'<a class="resource-card" href="{html(url)}"><span>{html(kind)}</span>'
-        f'<strong>{html(title)}</strong><p>{html(summary)}</p></a>'
-        for kind, title, summary, url in RESOURCES
-    ) + "</div>"
+def resource_cards(resources, *, evidence=False):
+    cards = []
+    for kind, title, summary, url, links in resources:
+        card = (f'<a class="resource-card" href="{html(url)}"><span>{html(kind)}</span>'
+                f'<strong>{html(title)}</strong><p>{html(summary)}</p></a>')
+        if evidence and links:
+            card = f'<article>{card}{portfolio.link_list(links)}</article>'
+        cards.append(card)
+    return '<div class="resource-grid">' + "".join(cards) + "</div>"
 
 
 def headline(title):
@@ -554,12 +561,11 @@ def headline(title):
 
 def home_story(post, picture, lead=False):
     heading = "h2" if lead else "h3"
-    priority = 'fetchpriority="high"' if lead else 'loading="lazy"'
-    sizes = ("(max-width: 900px) calc(100vw - 2rem), (max-width: 1256px) 62vw, 760px" if lead
+    sizes = ("(max-width: 760px) calc(100vw - 2rem), (max-width: 1256px) 38vw, 460px" if lead
              else "(max-width: 760px) 46vw, (max-width: 1050px) 30vw, 285px")
     attrs = portfolio.cover_attributes(picture, ROOT, sizes) if picture else ""
     image = (
-        f'<div class="front-media"><img src="{html(picture)}" alt=""{attrs} decoding="async" {priority}></div>'
+        f'<div class="front-media"><img src="{html(picture)}" alt=""{attrs} decoding="async" loading="lazy"></div>'
         if picture else ""
     )
     meta = post.topic.trail()[0].name if post.topic and post.topic.trail() else ""
@@ -582,20 +588,22 @@ def home_story(post, picture, lead=False):
     </article>'''
 
 
-def popular_section(posts):
-    ranked_paths = json.loads((ROOT / "scripts/popular_seed.json").read_text())
-    post_by_path = {post.path: post for post in posts}
-    rows = []
-    for path in dict.fromkeys(ranked_paths):
-        if post := post_by_path.get(path):
-            rows.append(f'<li><a href="{html(post.path)}"><span class="list-rank" aria-hidden="true"></span>'
-                        f'<span class="popular-thumb">{thumbnail(post)}</span>'
-                        f'<span class="popular-copy"><strong>{html(post.display_title)}</strong></span></a></li>')
-    if not rows:
-        return ""
-    return f'''<section class="section" id="popular" aria-labelledby="popular-title">
-    <header class="section-title"><h2 id="popular-title">热门文章</h2><p class="popular-basis" data-popular-basis>按公众号阅读人数排序</p></header>
-    <ol class="popular-list" role="list" data-popular-list>{"".join(rows)}</ol>
+def interview_reading(posts):
+    groups = (
+        ("AI 专项质量与 Agent 评测", "/series/agent-development/#case-reads", "Agent 评测系列",
+         ("skill-regression-testing", "promptfoo-agent-regression", "llm-judge-empty-output", "agents-md-to-lint-and-tests")),
+        ("测开基本功与测试平台工程", "/series/ui-automation/", "UI 自动化系列",
+         ("agent-ui-testing", "traffic-replay-diff-report", "wechat-aa502c8ddb12db", "wechat-48b4c16be62430")),
+    )
+    titles = {post.path: post.display_title for post in posts}
+    columns = []
+    for name, url, label, slugs in groups:
+        paths = [f"/article/{slug}.html" for slug in slugs]
+        rows = "".join(f'<li><a href="{path}">{html(titles[path])}</a></li>' for path in paths)
+        columns.append(f'<div><h3>{name}</h3><ul>{rows}</ul><a href="{url}">{label} ↗</a></div>')
+    return f'''<section class="section" id="interview-reading" aria-labelledby="interview-title">
+    <header class="section-title"><h2 id="interview-title">面试官 5 分钟精选阅读</h2></header>
+    <div class="reading-columns">{"".join(columns)}</div>
   </section>'''
 
 
@@ -606,7 +614,7 @@ def home(posts, catalog, series):
         picture = post.display_cover
         if picture:
             photos.append((post, picture))
-        if len(photos) == 8:
+        if len(photos) == 4:
             break
 
     gallery = "".join(home_story(post, picture) for post, picture in photos)
@@ -628,26 +636,25 @@ def home(posts, catalog, series):
     featured = {post.path for post, _ in photos}
     recent = [post for post in posts[1:] if post.path not in featured][:7]
     content = f'''
-  <div class="front-page">
-    {discovery.home_intro()}
-    <section class="publication-feature" aria-label="最新文章">
-      {home_story(feature, feature.display_cover, lead=True)}
-    </section>
-    {portfolio.home_work()}
-  </div>
-  <nav class="publication-topics" aria-label="主要分类">{paths}<a class="topics-index" href="/categories/">全部分类 →</a></nav>
+  {discovery.home_intro()}
+  {portfolio.home_work()}
+  {portfolio.enterprise_cases()}
+  {interview_reading(posts)}
+  <nav class="publication-topics" aria-label="主要分类">{paths}<a class="topics-index" href="/categories/">全部分类</a><a href="/tags/">标签</a></nav>
+  <section class="publication-feature section" aria-label="最新文章">
+    {home_story(feature, feature.display_cover, lead=True)}
+  </section>
   {illustrated}
+  <section class="section" id="courses" aria-labelledby="tools-title">
+    <header class="section-title"><h2 id="tools-title">工具与工程体系沉淀</h2><a href="/lab/">全部工具与工坊 ↗</a></header>
+    {resource_cards(TOOLS + COURSES)}
+  </section>
   {routes}
-  {popular_section(posts)}
   <section class="section" aria-labelledby="recent-title">
     <header class="section-title"><h2 id="recent-title">近期文章</h2><a href="/archives/">全部文章 ↗</a></header>
     {post_rows(recent)}
-  </section>
-  <section class="section" id="courses" aria-labelledby="tools-title">
-    <header class="section-title"><h2 id="tools-title">工具与课程</h2><a href="/lab/">前往工具页 ↗</a></header>
-    {resource_cards()}
   </section>'''
-    return shell(NAME, "/", content, discovery.HOME_SUMMARY, discovery.home_metadata(SITE, NAME), image=feature.display_cover)
+    return shell(NAME, "/", content, discovery.HOME_SUMMARY, discovery.home_metadata(SITE, NAME), image=portfolio.PROFILE_SHARE_IMAGE)
 
 
 def reading_time(post):
@@ -1181,7 +1188,7 @@ def archive(posts):
     )
     years = "".join(f'<a href="#y{year}">{year}<small>{len(members)} 篇</small></a>' for year, members in by_year.items())
     content = (f'<section class="listing archive"><header class="page-heading"><div><h1>文章归档</h1>'
-               f'<p>{len(posts)} 篇文章</p></div><a href="/categories/">按分类浏览 ↗</a></header>'
+               f'<p>{len(posts)} 篇文章</p></div><div><a href="/categories/">按分类浏览 ↗</a> · <a href="/tags/">按标签浏览 ↗</a></div></header>'
                f'<nav class="archive-nav" aria-label="按年份浏览">{years}</nav>{entries}</section>')
     write("/archives/", shell("文章归档", "/archives/", content,
                              "按年份和月份查看测试游记的技术文章，回看自动化测试、AI 工程和开发实践。", image=posts[0].display_cover))
@@ -1328,13 +1335,15 @@ def main():
     write(discovery.SITEMAP_PATH, discovery.sitemap(posts, series, SITE, catalog, public_course_paths(), playlists,
                                                     extra_paths=[ep.path for ep in standalone_videos]))
     write(discovery.VIDEO_SITEMAP_PATH, discovery.video_sitemap(posts, SITE, standalone_videos))
+    lab_title = "工具、互动工坊与工程体系沉淀"
     lab = (
         '<section class="listing resource-library"><header class="page-heading">'
-        '<div><h1>工具与课程</h1><p>打开在线工具，或按学习地图循序阅读。</p></div>'
-        '</header>' + resource_cards() + '</section>'
+        f'<div><h1>{lab_title}</h1><p>用一份需求试跑共审与用例设计，跟着失败案例练习 Agent 评测。</p></div>'
+        '</header><h2>在线工具与互动工坊（3 项）</h2>' + resource_cards(TOOLS, evidence=True)
+        + '<h2>体系化工程沉淀 · 24 讲学习地图（2 套）</h2>' + resource_cards(COURSES) + '</section>'
     )
-    write("/lab/", shell("工具与课程", "/lab/", lab,
-                         "使用测试用例生成与脑图编辑工具、需求共审演示，或按学习地图阅读 AI 应用全栈与测试评测课程。", image=portfolio.PROFILE_SHARE_IMAGE))
+    write("/lab/", shell(lab_title, "/lab/", lab,
+                         "试用 AI 测试用例脑图、Spec Collab 需求共审和 Agent 评测实战工坊，核对源码与评测，阅读两套各 24 讲的工程课程。", image=portfolio.PROFILE_SHARE_IMAGE))
     about = BeautifulSoup((ROOT / "about/index.html").read_text(), "lxml").select_one(".post-body")
     assert about is not None
     about_body = about.decode_contents().strip()
@@ -1343,22 +1352,27 @@ def main():
             "<p>我是听白。在测试游记，我记录测试开发、自动化测试和 AI 工程的实战经验。</p>"
             "<p>可以按分类找一个主题，按年份回看文章，或从工具与课程开始上手。</p>"
         )
+    focus, experience = portfolio.PROFILE_FOCUS.split(" · ", 1)
     profile = (
-        f'<section class="listing profile" id="tingbai"><header class="page-heading"><div><h1>听白的公开作品</h1><p>{portfolio.PROFILE_FOCUS}</p></div>'
+        '<section class="listing profile" id="tingbai"><header class="page-heading"><div><h1>听白的作品集</h1>'
+        f'<p>{focus} · <span class="phrase">{experience}</span></p></div>'
         '<img class="profile-avatar" src="/images/avatar-144.webp" alt="" width="72" height="72"></header>'
-        '<div class="profile-links work-profile-links"><a href="#selected-work">看代表作品 ↓</a>'
-        '<a href="mailto:490336534@qq.com">邮件联系</a><a href="https://github.com/zx490336534">GitHub ↗</a></div>'
+        '<nav class="profile-links work-profile-links" aria-label="作品集目录">'
+        '<a href="#selected-work">公开作品与代码</a><a href="#enterprise-cases">脱敏业务案例</a>'
+        '<a href="#resume-summary">履历与能力</a><a href="#qa-foundation">传统测开开源</a><a href="#contact">联系我</a></nav>'
         + portfolio.work_cards(ROOT)
-        + f'<div class="post-body">{about_body}</div>'
-        '<nav class="profile-links" aria-label="继续浏览"><a href="/categories/">浏览分类 ↗</a>'
-        '<a href="/lab/">工具与课程 ↗</a><a href="/videos/">视频讲解目录 ↗</a><a href="/atom.xml">订阅 RSS ↗</a></nav>'
+        + portfolio.enterprise_cases(detailed=True)
         + portfolio.skills_section()
-        + '<section class="profile-contact" aria-labelledby="contact-title"><h2 id="contact-title">联系听白</h2>'
-        '<p>邮箱：<a href="mailto:490336534@qq.com">490336534@qq.com</a> · <a href="https://github.com/zx490336534">GitHub</a></p></section>'
+        + portfolio.foundation(len(posts), about_body)
+        + '<section class="profile-contact" id="contact" aria-labelledby="contact-title"><h2 id="contact-title">联系我</h2>'
+        '<p>如需完整简历 PDF 或技术交流，欢迎邮件联系。</p>'
+        '<div class="profile-links"><a href="mailto:490336534@qq.com">490336534@qq.com</a>'
+        '<button type="button" hidden data-copy-email>复制邮箱</button><a href="https://github.com/zx490336534">GitHub ↗</a></div>'
+        '<p role="status" class="copy-status"></p></section>'
         '<p class="analytics-notice">本站使用 Umami 统计公开页面访问和常用入口点击。统计字段为页面路径、标题、来源站点和入口。'
         '浏览器的不跟踪或全局隐私信号会关闭统计。</p></section>'
     )
-    write("/about/", shell("听白的公开作品", "/about/", profile, portfolio.PROFILE_SUMMARY, portfolio.profile_metadata(SITE, ROOT), image=portfolio.PROFILE_SHARE_IMAGE))
+    write("/about/", shell("听白的作品集", "/about/", profile, portfolio.PROFILE_SUMMARY, portfolio.profile_metadata(SITE, ROOT), image=portfolio.PROFILE_SHARE_IMAGE))
     missing = ('<section class="listing missing-page"><header class="page-heading"><h1>找不到页面</h1></header>'
                '<div class="profile-links"><a href="/archives/">浏览文章归档 ↗</a><a href="/lab/">工具与新版课程 ↗</a><a href="/">返回首页 ↗</a>'
                '<button type="button" data-open-search hidden>搜索文章</button></div></section>')

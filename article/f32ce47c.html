@@ -21,8 +21,8 @@
   <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
   <link rel="icon" href="/images/trail.svg" type="image/svg+xml">
   <script src="/js/appearance.js"></script>
-  <link rel="stylesheet" href="/css/blog.css?v=20261218-video">
-  <script src="/js/blog.js?v=20261212" defer></script>
+  <link rel="stylesheet" href="/css/blog.css?v=20261222">
+  <script src="/js/blog.js?v=20261222" defer></script>
   <script id="site-analytics" src="/js/site-analytics.js" data-website-id="1b24a540-f89e-43de-bf0f-d783133d4a28" defer></script>
 
 <meta name="robots" content="max-image-preview:large">
@@ -30,14 +30,14 @@
 <meta property="article:published_time" content="2021-06-05T10:44:00+08:00">
 <meta name="giscus:backlink" content="https://www.zhongxin.website/article/f32ce47c.html">
 <script src="/js/comments.js?v=4" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"JVM 内存分析：堆、垃圾回收与泄漏排查","description":"从堆和栈的区别入手，梳理 JVM 的内存使用和垃圾回收过程，了解内存泄漏排查时要关注的现象。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/f32ce47c.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/f32ce47c.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"abstract":"先观察多次垃圾回收后的占用趋势，再结合对象分布和回收记录分析。单次堆内存高点不足以确认泄漏。","keywords":["内存","性能测试"],"datePublished":"2021-06-05T10:44:00+08:00","dateModified":"2026-12-12","image":"https://www.zhongxin.website/images/article-covers/f32ce47c.webp","articleSection":["测试与质量","性能与监控","系统与性能监控"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"测试与质量","item":"https://www.zhongxin.website/categories/testing/"},{"@type":"ListItem","position":3,"name":"性能与监控","item":"https://www.zhongxin.website/categories/testing/performance/"},{"@type":"ListItem","position":4,"name":"系统与性能监控","item":"https://www.zhongxin.website/categories/testing/performance/monitoring/"},{"@type":"ListItem","position":5,"name":"JVM 内存分析：堆、垃圾回收与泄漏排查","item":"https://www.zhongxin.website/article/f32ce47c.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"JVM 内存分析：堆、垃圾回收与泄漏排查","description":"从堆和栈的区别入手，梳理 JVM 的内存使用和垃圾回收过程，了解内存泄漏排查时要关注的现象。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/f32ce47c.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/f32ce47c.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","sameAs":"https://github.com/zx490336534","jobTitle":"资深测试开发","knowsAbout":["AI 应用质量","Agent 评测","接口与 UI 自动化回归"],"homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","sameAs":"https://github.com/zx490336534","jobTitle":"资深测试开发","knowsAbout":["AI 应用质量","Agent 评测","接口与 UI 自动化回归"],"homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"abstract":"先观察多次垃圾回收后的占用趋势，再结合对象分布和回收记录分析。单次堆内存高点不足以确认泄漏。","keywords":["内存","性能测试"],"datePublished":"2021-06-05T10:44:00+08:00","dateModified":"2026-12-12","image":"https://www.zhongxin.website/images/article-covers/f32ce47c.webp","articleSection":["测试与质量","性能与监控","系统与性能监控"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"测试与质量","item":"https://www.zhongxin.website/categories/testing/"},{"@type":"ListItem","position":3,"name":"性能与监控","item":"https://www.zhongxin.website/categories/testing/performance/"},{"@type":"ListItem","position":4,"name":"系统与性能监控","item":"https://www.zhongxin.website/categories/testing/performance/monitoring/"},{"@type":"ListItem","position":5,"name":"JVM 内存分析：堆、垃圾回收与泄漏排查","item":"https://www.zhongxin.website/article/f32ce47c.html"}]}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
   <header class="masthead">
     <div class="wrap masthead-inner">
       <a class="wordmark" href="/">测试游记</a>
-      <nav aria-label="主导航"><a href="/">首页</a><a href="/archives/" aria-current="location">归档</a><a href="/categories/">分类</a><a href="/series/">系列</a><a href="/videos/">视频</a><a href="/lab/">工具与课程</a><a href="/about/">关于</a></nav>
+      <nav aria-label="主导航"><a href="/">首页</a><a href="/about/">作品集</a><a href="/lab/">工具与工坊</a><a href="/series/">系列</a><a href="/videos/">视频</a><a href="/archives/" aria-current="location">归档</a></nav>
       <div class="masthead-actions">
         <label class="visually-hidden" for="site-appearance">外观</label>
         <select id="site-appearance" class="site-appearance" hidden>
@@ -231,7 +231,7 @@
   <footer class="wrap footer">
     <a class="footer-brand" href="/">测试游记<span>听白的技术博客</span></a>
     <nav aria-label="页脚导航">
-      <a href="/archives/">文章归档</a><a href="/series/">系列阅读</a><a href="/tags/">标签</a><a href="/lab/">工具与课程</a><a href="/atom.xml">RSS</a>
+      <a href="/about/">作品集</a><a href="/lab/">工具与工坊</a><a href="/series/">系列阅读</a><a href="/archives/">文章归档</a><a href="/categories/">分类</a><a href="/tags/">标签</a><a href="/atom.xml">RSS</a>
     </nav>
     <nav class="footer-contact" aria-label="联系方式">
       <a href="mailto:490336534@qq.com">490336534@qq.com</a><a href="https://github.com/zx490336534">GitHub</a>

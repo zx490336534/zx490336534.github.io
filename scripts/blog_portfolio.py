@@ -4,46 +4,67 @@ from html import escape
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 
-from blog_discovery import AUTHOR_ALIASES, AUTHOR_PATH, author_metadata, json_ld
+from blog_discovery import (
+    AUTHOR_PATH, EDIT_EVAL, GITHUB, LAB_SOURCE, SPEC_REPO, TOOL_PATH, TOOL_REPO, author_metadata, json_ld,
+)
 
 
-
-PROFILE_FOCUS = "AI 应用开发、Agent 评测与研发效能"
-PROFILE_SUMMARY = "听白的公开作品：TypeScript 测试用例脑图工具、Promptfoo Agent 回归案例，以及 Temporal Agent 恢复设计。可直接查看源码、演示和验证依据。"
-TOOL_REPO = "https://github.com/zx490336534/next-ai-test-cases"
+PROFILE_FOCUS = "资深测试开发｜AI 应用质量 · 9 年+质量工程与 AI 应用实战 · 杭州"
+PROFILE_SUMMARY = "听白（钟鑫 / zx钟）的资深测试开发与 AI 应用质量作品集。查看局部修改防误改评测、Agent 回归与恢复、接口和 UI 自动化、脱敏业务案例与履历。"
 CODEX_RELEASE = TOOL_REPO + "/releases/latest"
 CODEX_INSTALL = TOOL_REPO + "#%E5%AE%89%E8%A3%85"
 CODEX_SELECTION_TEST = TOOL_REPO + "/blob/v0.4.0/tests/codex-plugin.test.ts#L38-L62"
 CODEX_EVIDENCE_TEST = TOOL_REPO + "/blob/v0.4.0/tests/codex-plugin.test.ts#L94-L124"
+REGRESSION_CASES = (
+    ("Promptfoo", "promptfoo-agent-regression", "排队时状态必须为 pending，不能带 assetId。"),
+    ("Kitaru", "kitaru-agent-replay-regression", "超额退款应转人工，轨迹里连失败的退款尝试也不能有。"),
+    ("Temporal", "temporal-agent-recovery", "保存后注入异常，两次写入尝试共用一个操作键，最终只留一条记录。"),
+)
 SELECTED_WORK = (
     ("ai-test-cases", "源码公开的应用", "AI 测试用例脑图",
-     "把需求变成可编辑的用例节点，支持对话式修改，再从当前脑图导出 CSV 或 XMind。",
-     "用 Next.js 和 TypeScript 实现对话式增删改、脑图编辑与文件导出。两版均可导入文字 Skill；完整版还支持 MCP 读取已配置的文档。",
-     "仓库公开了界面示例、运行说明和测试代码。编辑和导出不需要模型；AI 生成需要配置模型。",
-     (("打开工具", "/tools/test-cases/"), ("查看 GitHub 源码", TOOL_REPO), ("查看测试代码", TOOL_REPO + "/tree/main/tests"))),
-    ("agent-regression", "可复跑案例", "把 Agent 失败变成回归测试",
-     "Agent 回复看似正确，任务状态却不对。案例把这类失败拆成可执行断言。",
-     "先固定输入和预期状态，再用 Promptfoo 分别验证回放样本和当前 Agent，区分两类结果能证明什么。",
-     "文章给出状态约定、样本和运行方法；视频页附文字稿，便于对照。",
-     (("看复跑步骤", "/article/promptfoo-agent-regression.html"), ("看视频与文字稿", "/videos/watch/promptfoo-agent-regression/"),
-      ("更多 Agent 评测", "/series/agent-development/#case-reads"))),
-    ("agent-recovery", "架构案例", "让 Agent 任务中断后能恢复",
-     "外部写入已经成功，完成回执却丢了。直接重试可能重复写入，不重试又可能丢结果。",
-     "用 Temporal 的 Workflow、Activity 和业务幂等拆分恢复责任，说明何时可以重试，何时需要查回已有结果。",
-     "公开文章给出故障时序和验收思路；这是设计案例，不是线上部署或性能报告。",
-     (("看恢复设计", "/article/temporal-agent-recovery.html"), ("看原文里的视频", "/article/temporal-agent-recovery.html#article-video-title"))),
+     "在线脑图生成用例，本地 Codex 插件记录执行证据。只改一条，怎么防止误改其他用例？",
+     "核对目标修改是否生效，再按 ID 深比较其他用例，任何差异都记为误改。",
+     "我开发了公开项目 next-ai-test-cases 的脑图编辑、Codex 插件和局部修改评测。",
+     "用 Next.js 和 TypeScript 实现对话式增删改、CSV 与 XMind 导出。编辑和导出可离线完成，AI 生成需要配置模型。",
+     (("在线脑图", TOOL_PATH), ("eval/edit.mts", EDIT_EVAL), ("GitHub", TOOL_REPO))),
+    ("spec-collab", "需求共审工具", "Spec Collab 需求共审",
+     "把验收证据绑定到同一版规格。需求改版后，产品和研发之前的确认还算数吗？",
+     "把保留期从 24 改成 48 小时，旧确认失效，重新确认前无法导出。",
+     "我开发了 dsh-spec-collab 插件和单页互动演示。演示使用虚构需求、预设评审意见和模拟确认。",
+     "把验收标准和确认记录绑定到同一版规格。正式改动写入 Git，导出的 Ready Spec 保留验收依据。",
+     (("互动演示", "/tools/spec-collab/"), ("GitHub 源码", SPEC_REPO))),
+    ("agent-eval-lab", "零依赖互动实验", "Agent 评测实战工坊",
+     "多试几次总能成功，算稳定吗？用 6 关实验对比 pass@k 和 pass^k，在 Trace 里抓死循环。",
+     "可拆解 80 题题库，做 20 题验真，查看 3 套代码骨架。",
+     "我设计了六关练习、答题反馈和可在浏览器里离线运行的交互页面。",
+     "固定单次成功率，拖动尝试次数，对比至少成功一次和每次都成功的概率。再逐步核对工具轨迹，定位重复调用。",
+     (("打开工坊", "/tools/agent-eval-lab/"), ("实验源码", LAB_SOURCE))),
+    ("agent-regression", "回归实验与架构设计", "Agent 回归与故障恢复案例集",
+     "回复说成功，任务还在排队。保存已完成，回执却丢了。重试会写两份吗？",
+     "用 Promptfoo 断言状态、Kitaru 回放轨迹、Temporal 验证幂等恢复。",
+     "我构造失败输入、编写断言并复现实验。Temporal 部分是恢复架构设计与本地故障注入，未验证生产故障接管。",
+     "固定输入后分别核对任务状态、工具调用和最终产物。区分回放样本、本地模拟服务与线上模型的验证范围。",
+     (("Promptfoo", "/article/promptfoo-agent-regression.html"),
+      ("Kitaru", "/article/kitaru-agent-replay-regression.html"),
+      ("Temporal 文字稿", "/videos/watch/temporal-agent-recovery/#transcript-title"))),
 )
 
 
+def link_list(links):
+    items = "".join(f'<li><a href="{escape(url)}">{escape(label)}</a></li>' for label, url in links)
+    return f'<ul class="work-links">{items}</ul>'
+
+
 def home_work():
-    links = "".join(f'<li><a href="/about/#{slug}"><strong>{escape(title)}</strong><span>{escape(kind)}</span></a></li>'
-                    for slug, kind, title, *_ in SELECTED_WORK)
-    return ('<section class="home-work" aria-labelledby="home-work-title">'
-            '<header><h2 id="home-work-title">代表作品</h2><a href="/about/#selected-work">查看全部作品</a></header>'
-            f'<ul>{links}</ul>'
-            '<p class="home-work-video">视频系列《Agent 翻车实录》：'
-            '<a href="https://www.douyin.com/collection/7718994793396701225">抖音合集 <span aria-hidden="true">↗</span></a> · '
-            '<a href="https://www.youtube.com/playlist?list=PLfnVQbLB4ar8">YouTube 播放列表 <span aria-hidden="true">↗</span></a></p></section>')
+    cards = "".join(
+        f'<article class="work-card"><p class="work-kind">{kind}</p>'
+        f'<h3><a href="/about/#{slug}">{title}</a></h3><p>{problem}</p>'
+        f'<p class="work-proof">{proof}</p>{link_list(links)}</article>'
+        for slug, kind, title, problem, proof, _, _, links in SELECTED_WORK)
+    return ('<section class="home-work section" id="featured-work" aria-labelledby="home-work-title">'
+            '<header class="section-title"><h2 id="home-work-title">核心公开作品</h2>'
+            '<a href="/about/#selected-work">作品详解与演示 ↗</a></header>'
+            f'<div class="work-cards">{cards}</div></section>')
 
 
 DEMO_PREFIX = "/videos/portfolio/ai-test-cases-demo-v6"
@@ -85,17 +106,28 @@ def work_demo(root):
 def work_cards(root):
     cards = []
     demo = work_demo(root)
-    for slug, kind, title, problem, method, proof, links in SELECTED_WORK:
-        actions = "".join(f'<li><a href="{escape(url)}">{escape(label)} <span aria-hidden="true">↗</span></a></li>' for label, url in links)
+    for slug, kind, title, problem, proof, role, method, links in SELECTED_WORK:
         feature = demo if slug == "ai-test-cases" else ""
-        body = (f'<p class="work-kind">{escape(kind)}</p><h3 id="{slug}-title">{escape(title)}</h3>'
-                f'<p>{escape(problem)}</p><dl><dt>怎么做</dt><dd>{escape(method)}</dd>'
-                f'<dt>怎么核对</dt><dd>{escape(proof)}</dd></dl><ul>{actions}</ul>')
         if slug == "ai-test-cases":
-            body += ('<p><strong>本地 Codex 插件：</strong>从看板选中要测的用例，记录执行结果和依据。'
-                     '修改一条用例的步骤和预期，只取消那一条的勾选；更新执行上下文（例如换验收环境），已选用例都要重新确认。'
-                     '之后即使用例被编辑，仍可查到当时执行的版本。'
-                     f' <a href="{CODEX_RELEASE}">下载最新安装包</a> · '
+            proof += ("在 eval/edit.mts 的 priority 样本里，「邮箱不符」应改成 P0。"
+                      "success 记录目标是否达成，collateral 单独计入误改、缺失或多出的用例。我要求前者为真、后者为 0。")
+            links += (("评测目录", TOOL_REPO + "/tree/main/eval"), ("测试代码", TOOL_REPO + "/tree/main/tests"))
+        body = (f'<p class="work-kind">{kind}</p><h3 id="{slug}-title">{title}</h3><p>{problem}</p>'
+                f'{link_list(links) if feature else ""}'
+                f'<dl><dt>我负责什么</dt><dd>{role}</dd><dt>怎么做</dt><dd>{method}</dd>'
+                f'<dt>怎么核对</dt><dd>{proof}</dd></dl>')
+        if slug == "agent-regression":
+            body += '<ul class="case-links" id="agent-recovery">' + "".join(
+                f'<li><a href="/article/{case}.html">{name} 实验</a><span>{check}</span>'
+                f'<a href="/videos/watch/{case}/#transcript-title">{name} 视频文字稿</a></li>'
+                for name, case, check in REGRESSION_CASES) + '</ul>'
+        elif not feature:
+            body += link_list(links)
+        if slug == "ai-test-cases":
+            body += ('<p class="plugin-note"><strong>本地 Codex 插件</strong> · 从看板选中要测的用例，记录执行结果和依据。'
+                     '修改一条用例的步骤和预期，只取消那一条的勾选。更新执行上下文（例如换验收环境），已选用例都要重新确认。'
+                     '之后即使用例被编辑，仍可查到当时执行的版本。</p>'
+                     f'<p><a href="{CODEX_RELEASE}">下载最新安装包</a> · '
                      f'<a href="{CODEX_INSTALL}">看本地安装说明</a> · '
                      f'<a href="{CODEX_SELECTION_TEST}">看勾选重确认测试（v0.4.0）</a> · '
                      f'<a href="{CODEX_EVIDENCE_TEST}">看历史批次和证据测试（v0.4.0）</a></p>')
@@ -103,12 +135,12 @@ def work_cards(root):
         contents = f'<div class="work-card-copy">{body}</div>{feature}' if feature else body
         cards.append(f'<article class="work-card{layout}" id="{slug}" aria-labelledby="{slug}-title">'
                      f'{contents}</article>')
-    return ('<section class="selected-work" id="selected-work" aria-labelledby="work-title"><h2 id="work-title">代表作品</h2>'
-            '<p>从能直接打开的工具，到可按步骤复跑的评测，再到故障恢复的设计。</p>'
-            '<div class="work-cards' + (' with-demo' if demo else "") + '">' + "".join(cards) + '</div>'
-            '<p class="work-video">视频系列《Agent 翻车实录》：把 Agent 的真实失败案例做成视频讲解，抖音与 YouTube 同步更新。'
-            '<a href="https://www.douyin.com/collection/7718994793396701225">抖音合集 <span aria-hidden="true">↗</span></a> · '
-            '<a href="https://www.youtube.com/playlist?list=PLfnVQbLB4ar8">YouTube 播放列表 <span aria-hidden="true">↗</span></a></p></section>')
+    return ('<section class="selected-work" id="selected-work" aria-labelledby="work-title">'
+            '<h2 id="work-title">公开作品与可核验代码</h2>'
+            '<div class="work-cards">' + "".join(cards) + '</div>'
+            '<p class="work-video">视频系列《Agent 翻车实录》 · '
+            '<a href="https://www.douyin.com/collection/7718994793396701225">抖音合集 ↗</a> · '
+            '<a href="https://www.youtube.com/playlist?list=PLfnVQbLB4ar8">YouTube 播放列表 ↗</a></p></section>')
 
 
 PROFILE_SHARE_IMAGE = "/videos/portfolio/ai-test-cases-demo-v3-share.jpg"
@@ -117,10 +149,9 @@ PROFILE_SHARE_ALT = "一份需求文档连接三张测试用例卡片"
 
 def profile_metadata(site, root):
     path = site + AUTHOR_PATH
-    profile_json = json_ld({"@type": "ProfilePage", "url": path, "inLanguage": "zh-CN",
-                    "description": PROFILE_SUMMARY, "mainEntity": {**author_metadata(site),
-                    "alternateName": list(AUTHOR_ALIASES),
-                    "sameAs": "https://github.com/zx490336534"}})
+    profile_json = json_ld({"@type": "ProfilePage", "name": "听白的作品集", "url": path,
+                            "inLanguage": "zh-CN", "description": PROFILE_SUMMARY,
+                            "mainEntity": author_metadata(site)})
     meta = {}
     if (root / PROFILE_SHARE_IMAGE.lstrip("/")).is_file():
         meta.update({"og:image:type": "image/jpeg",
@@ -199,10 +230,39 @@ def series_metadata(series, site, *, summary=None):
     return summary, data
 
 
+ENTERPRISE_CASES = (
+    ("Coohom AIHome · Agent 端到端质量工程",
+     "工具返回成功后，我按本次任务回读设计产物，用硬断言确认落盘。接口回归接入 CI，配合 200 条预发 UI 回归。线上 Bad Case 回流后，分层做确定性断言、算法评分和人工复核。",
+     "我负责 Agent 端到端质量验证和自动化回归。设计链路跨越工具调用、异步处理和保存，任一步中断都可能让用户拿不到结果。",
+     "产物缺失直接判失败。可量化的布局效果交给算法评分，边界样本再由人工复核。把线上 Bad Case 转成固定输入和预期结果，补进回归集。",
+     (("复现保存假成功", "/article/agent-ui-testing.html"), ("任务状态断言", "/article/promptfoo-agent-regression.html"))),
+    ("KuAI · 企业 AI 测试平台",
+     "我参与搭建基于 LangChain.js / LangGraph 的共享 Agent 底座，管理提示词与 MCP 工具。用 Langfuse Trace 追踪失败，把案例补进评测集。脑图测试用例助手由我和团队共同开发。",
+     "平台为不同测试任务提供共用的模型与工具调用能力。我的部分包括 Agent 接入、提示词和 MCP 管理、链路追踪及评测集回流。",
+     "沿 Trace 对照输入、工具调用和结果，挑出可复现的失败补入评测集。脑图开源项目是独立的公开延伸，演示数据与企业环境分开。",
+     (("公开脑图项目", TOOL_REPO), ("局部修改评测", EDIT_EVAL), ("评测平台课程", "/teaching-kuai/lessons/index.html"))),
+)
+
+
+def enterprise_cases(*, detailed=False):
+    cards = []
+    for title, summary, role, method, links in ENTERPRISE_CASES:
+        detail = (f'<dl><dt>业务背景与我的职责</dt><dd>{role}</dd><dt>验证方法</dt><dd>{method}</dd></dl>'
+                  f'{link_list(links)}') if detailed else ""
+        cards.append(f'<article class="work-card"><h3>{title}</h3><p>{summary}</p>{detail}</article>')
+    heading = "脱敏业务质量工程案例" if detailed else "脱敏业务质量工程"
+    note = ('业务已脱敏。仅说明我的职责和验证方法，公开复现实验不代表企业代码、生产数据或线上效果。'
+            if detailed else '业务已脱敏')
+    more = '' if detailed else '<a href="/about/#enterprise-cases">职责边界与公开证据 ↗</a>'
+    return ('<section id="enterprise-cases" class="section enterprise-cases" aria-labelledby="cases-title">'
+            f'<header class="section-title"><h2 id="cases-title">{heading}</h2>{more}</header>'
+            f'<p class="case-note">{note}</p><div class="work-cards">{"".join(cards)}</div></section>')
+
+
 SKILL_GROUPS = (
-    ("Agent 评测与回归", ("Promptfoo", "Kitaru 回放", "LLM 裁判评测", "工具轨迹断言", "MCP")),
-    ("测试开发", ("Python", "UI 自动化", "接口测试", "性能测试", "流量回放")),
-    ("AI 应用开发", ("TypeScript", "Next.js", "Temporal", "Codex 工作流")),
+    ("AI 应用质量与 Agent 评测", ("Promptfoo", "Kitaru 回放", "Langfuse Trace", "产物硬断言", "局部修改防误改评测", "LLM 裁判偏差校准", "MCP")),
+    ("测试开发与质量基本功", ("Python", "pytest", "Playwright", "接口/UI 自动化回归", "流量回放与精准测试", "性能测试", "CI/CD")),
+    ("AI 应用全栈与工程协作", ("TypeScript", "Next.js", "React", "LangChain.js / LangGraph", "Temporal", "Spec 驱动与 Codex 工作流")),
 )
 
 
@@ -210,6 +270,35 @@ def skills_section():
     groups = "".join(
         f'<li><strong>{escape(name)}</strong><span>{" · ".join(escape(s) for s in skills)}</span></li>'
         for name, skills in SKILL_GROUPS)
-    return ('<section class="profile-skills" aria-labelledby="skills-title">'
-            '<h2 id="skills-title">技能与工具</h2>'
-            f'<ul>{groups}</ul></section>')
+    return f"""<section class="section" id="resume-summary" aria-labelledby="resume-title">
+      <h2 id="resume-title">履历速览与能力结构</h2>
+      <p>听白（钟鑫 / zx钟） · 现居杭州 · 寻找直招机会</p>
+      <p>9 年+测试开发与质量工程经验，近半年参与 AI 应用全栈业务开发。优先考虑资深测试开发、AI 应用测试和 Agent 评测，也考虑应用层 Agent 开发与研发效能。</p>
+      <ol class="timeline" aria-label="工作经历">
+        <li><span>2022.09–2026.12</span>群核科技</li>
+        <li><span>2021.06–2022.08</span>微医集团</li>
+        <li><span>2018.05–2021.06</span>浙江宇视科技</li>
+        <li><span>2016.11–2018.03</span>浙江远望信科</li>
+      </ol>
+      <ul class="profile-skills">{groups}</ul>
+      <a href="#contact">邮件联系听白 ↓</a>
+    </section>"""
+
+
+def foundation(count, about_body):
+    return f"""<section class="section" id="qa-foundation" aria-labelledby="foundation-title">
+      <h2 id="foundation-title">传统测开开源与长期沉淀</h2>
+      <h3>小程序与 Web 自动化</h3>
+      <ul class="qa-projects">
+        <li><a href="{GITHUB}/pytest-mini">pytest-mini</a> · 基于 MiniTest 的微信小程序自动化测试插件</li>
+        <li><a href="{GITHUB}/selenium-po">selenium-po</a> · 封装 Selenium Page Object，用 YAML 管理元素定位</li>
+        <li><a href="{GITHUB}/UITest">UITest</a> · 公开仓库暂无代码</li>
+      </ul>
+      <h3>两套公开课程 · 每套 24 讲</h3>
+      <p><a href="/teaching-kuai/lessons/index.html">AI 测试平台与评测实战</a> ·
+        <a href="/teaching-aihom/lessons/index.html">AI 应用全栈实战</a></p>
+      <h3>《测试游记》 · <a href="/archives/">{count} 篇技术文章</a></h3>
+      <div class="post-body">{about_body}</div>
+      <nav class="profile-links" aria-label="继续浏览"><a href="/categories/">浏览分类</a>
+        <a href="/lab/">工具与工坊</a><a href="/videos/">视频讲解目录</a><a href="/atom.xml">订阅 RSS</a></nav>
+    </section>"""

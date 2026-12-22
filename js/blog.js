@@ -6,6 +6,21 @@ const results = document.querySelector('#search-results');
 const status = document.querySelector('#search-status');
 let index;
 
+const copyEmail = document.querySelector('[data-copy-email]');
+if (copyEmail && navigator.clipboard?.writeText) {
+  const email = document.querySelector('.profile-contact a[href^="mailto:"]');
+  const feedback = document.querySelector('.profile-contact .copy-status');
+  copyEmail.hidden = false;
+  copyEmail.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(email.textContent.trim());
+      feedback.textContent = '邮箱已复制';
+    } catch {
+      feedback.textContent = '复制失败，请选中邮箱地址手动复制。';
+    }
+  });
+}
+
 function enableScrollNavigation() {
   const masthead = document.querySelector('.masthead');
   if (!masthead) return;
