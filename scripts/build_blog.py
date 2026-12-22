@@ -23,6 +23,7 @@ import blog_geo as geo
 import blog_portfolio as portfolio
 import blog_read_next as read_next
 import blog_video_series as video_series
+import blog_yijianqing as product
 from blog_code import repair_python_spaces
 from build_public_courses import build_courses, public_course_paths
 
@@ -170,6 +171,8 @@ def prepare_body(body, title):
         image["loading"] = "lazy"
         image["decoding"] = "async"
         image.attrs.setdefault("alt", "")
+        if not image.has_attr("width") and (size := portfolio.dimensions(image["src"], ROOT)):
+            image["width"], image["height"] = map(str, size)
         if (urlsplit(image["src"]).hostname or "").endswith(".sinaimg.cn"):
             image["referrerpolicy"] = "no-referrer"
     return headings
@@ -178,6 +181,7 @@ def prepare_body(body, title):
 
 # Reviewed summaries for posts whose old excerpts were truncated or link-heavy.
 ARTICLE_DESCRIPTIONS = {
+    "agents-md-to-lint-and-tests": "AGENTS.md 规则越写越长怎么办？用近两千行写作规范拆解三类规则，把机械检查交给 Lint、类型和测试，保留需要判断的经验。附对照实验设计与误删风险。",
     "wechat-6f37e7e7fa04c4": "用 pytest fixture 管理浏览器和测试状态，用参数化和用例编号组织多组 Web 测试，再用 Allure 查看报告。包含 2018 年示例的 Selenium 版本提示。",
     "16c0776c": "用 awk 按测试人员统计日志中的用例通过数和失败数，再按 ERROR 和 CRITICAL 等级汇总。通过 BEGIN、条件规则和 END 生成表格报告。",
     "wechat-4810ecd375e281": "用 LangChain 按段落、中文标点、Token 或 Markdown 标题切分知识库文档，理解块大小和重叠怎么选，并用检索召回率检查切分效果。",
@@ -367,10 +371,13 @@ def shell(title, path, content, description=DESCRIPTION, extra_head="", *, canon
     picture = html(SITE + (image or "/images/avatar.jpeg"))
     if not noindex and 'application/ld+json' not in extra_head:
         kind = "LearningResource" if path.startswith("/teaching-") and not path.endswith("index.html") else "CollectionPage"
+        url = SITE + (canonical_path or path)
         extra_head += discovery.json_ld({
-            "@type": kind, "name": title, "url": SITE + (canonical_path or path),
+            "@type": kind, "@id": url, "name": title, "url": url,
             "description": description, "inLanguage": "zh-CN", "isPartOf": {"@id": SITE + "/#website"},
         })
+    if path in ("/", "/about/", product.PATH):
+        extra_head += '<link rel="stylesheet" href="/css/yijianqing.css">'
     return f'''<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -638,6 +645,7 @@ def home(posts, catalog, series):
     content = f'''
   {discovery.home_intro()}
   {portfolio.home_work()}
+  {product.card()}
   {portfolio.enterprise_cases()}
   {featured_reading(posts)}
   <nav class="publication-topics" aria-label="主要分类">{paths}<a class="topics-index" href="/categories/">全部分类</a><a href="/tags/">标签</a></nav>
@@ -826,6 +834,10 @@ def series_card(post):
 
 # Keep the published headline and historical links when clarifying older search titles.
 SEARCH_TITLES = {
+    "agents-md-to-lint-and-tests": "AGENTS.md 规则怎么精简？用 Lint、类型和测试拦住重复错误",
+    "bookkeeping-agent-evaluation": "怎么修好总犯错的 AI 助手？用 80 道题和 Trace 排查记账 Agent",
+    "yijianqing-furniture-layout": "一间晴家具摆放教程｜导入户型图、试摆沙发与查看 3D 布局",
+    "ai-coding-thinking": "用 AI 写代码，为什么越来越不想思考？从交差到真正弄懂改动",
     "agent-ui-testing": "AI 做 UI 自动化测试：为什么提示保存成功，刷新后数据却丢了？",
     "pi-agent-four-tools": "Pi Agent 的四个默认工具怎么用？从失败单测到回归验证",
     "freehand-agent-harness": "Freehand 论文对照实验：精简 Agent Harness 对得分和成本的影响",
@@ -940,7 +952,7 @@ def article(post, older, newer, series_position=None, follow_up=None):
         cover_meta += '\n<meta name="robots" content="max-image-preview:large">'
         cover_attrs = portfolio.cover_attributes(post.display_cover, ROOT, "(max-width: 760px) clamp(4.8rem, 24vw, 8rem), min(30vw, 22rem)")
         cover_image = (
-            f'<figure class="article-cover"><img src="{html(post.display_cover)}" alt=""{cover_attrs} decoding="async"></figure>'
+            f'<figure class="article-cover"><img src="{html(post.display_cover)}" alt=""{cover_attrs} decoding="async" fetchpriority="high"></figure>'
         )
     stem = Path(post.path).stem
     watch_link = (f'<span class="watch-link"><a href="{discovery.watch_path(stem)}">'
@@ -970,6 +982,7 @@ def article(post, older, newer, series_position=None, follow_up=None):
           <p><a href="https://www.lemonban.com/curriculum/">柠檬班官方课程大纲</a>把 AITS 列为综合实战项目，并与 AIES 智能体测评平台分开列出。下文对向量知识库、人工复核及执行链路的介绍，是基于公开演示的实现推测，不代表厂商公布的内部架构。</p>
         </aside>'''
     topic_title = f' data-topic-title="{html(post.title)}"' if post.numbered_title else ""
+    faq = geo.faq_items(post)
     content = f'''
   <article class="article">
     <header class="article-header">
@@ -992,8 +1005,8 @@ def article(post, older, newer, series_position=None, follow_up=None):
         <div class="post-tags" aria-label="文章标签">{tags}</div>
         <div class="legacy-tags" hidden>{original_tags}</div>
         {related}
-        {read_next.render(follow_up)}
-        {geo.faq_section(post)}
+        {read_next.render(follow_up, post)}
+        {geo.faq_section(faq)}
         {comments}
       </div>
     </div>
@@ -1004,7 +1017,7 @@ def article(post, older, newer, series_position=None, follow_up=None):
         f'<meta name="giscus:backlink" content="{html(SITE + post.path)}">\n'
         '<script src="/js/comments.js?v=4" defer></script>\n'
         + discovery.article_metadata(post, SITE)
-        + geo.faq_jsonld(post)
+        + geo.faq_jsonld(faq, SITE + post.path)
     )
     return shell(SEARCH_TITLES.get(stem, post.title), post.path, content, post.description, head, image=post.display_cover)
 
@@ -1253,14 +1266,14 @@ def indexes(posts, catalog):
     ET.SubElement(feed, "id").text = SITE + "/"
     ET.SubElement(feed, "link", href=SITE + "/")
     ET.SubElement(feed, "link", href=SITE + "/atom.xml", rel="self")
-    ET.SubElement(feed, "updated").text = timestamp(posts[0])
+    ET.SubElement(feed, "updated").text = max(updated_timestamp(p) for p in posts[:20])
     ET.SubElement(ET.SubElement(feed, "author"), "name").text = "听白"
     for post in posts[:20]:
         entry = ET.SubElement(feed, "entry")
         ET.SubElement(entry, "id").text = SITE + post.path
         ET.SubElement(entry, "title").text = post.display_title
         ET.SubElement(entry, "link", href=SITE + post.path)
-        ET.SubElement(entry, "updated").text = timestamp(post)
+        ET.SubElement(entry, "updated").text = updated_timestamp(post)
         ET.SubElement(entry, "published").text = timestamp(post)
         ET.SubElement(entry, "summary").text = post.description
         ET.SubElement(entry, "content", type="html").text = atom_entry_html(post.body, SITE + post.path)
@@ -1271,6 +1284,11 @@ def atom_entry_html(body, article_url):
     # A reader might resolve a bare fragment against atom.xml, not the entry.
     anchor_fragment = r'''(<a\b(?:"[^"]*"|'[^']*'|[^<>"'])*?\s+href\s*=\s*)(["'])(#[^"'<>\s]+)\2'''
     return re.sub(anchor_fragment, lambda m: m[1] + m[2] + article_url + m[3] + m[2], body)
+
+
+def updated_timestamp(post):
+    day = discovery.modified_date(post)
+    return timestamp(post) if day == post.day else day + "T00:00:00+08:00"
 
 
 def timestamp(post):
@@ -1296,8 +1314,14 @@ def main():
             record, number = position
             post.numbered_title = f"{record.title} · {chapter_title(post, number)}"
     write("/", home(posts, catalog, series))
-    write("/series/", shell("系列阅读", "/series/", catalog_page(series, lambda post: thumbnail(post, "series")),
-                           "按测试开发、AI 工程、研发工具和学习笔记浏览测试游记的系列教程，选择适合自己的阅读顺序。", image=series[0].chapters[0].display_cover))
+    product_head = discovery.json_ld(
+        product.application(SITE, discovery.author_metadata(SITE)),
+        discovery.breadcrumb(SITE, [("一间晴", product.PATH)]),
+    ) + geo.faq_jsonld(product.QUESTIONS, SITE + product.PATH)
+    write(product.PATH, shell(product.TITLE, product.PATH, product.page(), product.SUMMARY,
+                              product_head, image=product.COVER))
+    write("/series/", shell("系列教程｜Agent 评测、MCP、Skills、RAG 与自动化测试", "/series/", catalog_page(series, lambda post: thumbnail(post, "series")),
+                           "按学习顺序阅读 Agent 开发与评测、MCP 工具接入、Skills 制作、RAG 知识库和 UI 自动化系列，配有实例、代码和视频讲解。", image=series[0].chapters[0].display_cover))
     for record in series:
         is_eval_hub = record.url == discovery.SERIES_PATH
         case_guide = discovery.series_evidence() if is_eval_hub else ""
@@ -1331,11 +1355,16 @@ def main():
     for playlist in playlists:
         content, description, markup = video_series.player(playlist, SITE)
         write(playlist.path, shell(playlist.title + "｜视频系列", playlist.path, content, description, markup, image=playlist.episodes[0].video["poster"]))
-    write(discovery.SITEMAP_INDEX_PATH, discovery.sitemap_index(SITE))
-    write(discovery.SITEMAP_PATH, discovery.sitemap(posts, series, SITE, catalog, public_course_paths(), playlists,
-                                                    extra_paths=[ep.path for ep in standalone_videos]))
-    write(discovery.VIDEO_SITEMAP_PATH, discovery.video_sitemap(posts, SITE, standalone_videos))
-    lab_title = "工具、互动工坊与工程体系沉淀"
+    watched = {Path(p.path).stem: p for p in posts if Path(p.path).stem in discovery.WATCH}
+    if watched.keys() != discovery.WATCH.keys():
+        raise ValueError("独立视频观看页与视频站点地图不一致")
+    watched.update((ep.slug, ep) for ep in standalone_videos)
+    video_dates = {discovery.watch_path(slug): discovery.video_date(ep) for slug, ep in watched.items()}
+    web_dates = discovery.sitemap_dates(posts, series, catalog, public_course_paths(), playlists, video_dates)
+    write(discovery.SITEMAP_INDEX_PATH, discovery.sitemap_index(SITE, web_dates, video_dates))
+    write(discovery.SITEMAP_PATH, discovery.sitemap(SITE, web_dates))
+    write(discovery.VIDEO_SITEMAP_PATH, discovery.video_sitemap(watched, SITE, video_dates))
+    lab_title = "AI 测试用例脑图、需求共审与 Agent 评测工坊"
     lab = (
         '<section class="listing resource-library"><header class="page-heading">'
         f'<div><h1>{lab_title}</h1><p>用一份需求试跑共审与用例设计，跟着失败案例练习 Agent 评测。</p></div>'
@@ -1356,11 +1385,12 @@ def main():
     profile = (
         '<section class="listing profile" id="tingbai"><header class="page-heading"><div><h1>听白的作品集</h1>'
         f'<p>{focus} · <span class="phrase">{experience}</span></p></div>'
-        '<img class="profile-avatar" src="/images/avatar-144.webp" alt="" width="72" height="72"></header>'
+        '<img class="profile-avatar" src="/images/avatar-144.webp" alt="" width="72" height="72" fetchpriority="high"></header>'
         '<nav class="profile-links work-profile-links" aria-label="作品集目录">'
         '<a href="#selected-work">公开作品与代码</a><a href="#enterprise-cases">脱敏业务案例</a>'
         '<a href="#background">背景与技术栈</a><a href="#qa-foundation">传统测开开源</a><a href="#contact">联系我</a></nav>'
         + portfolio.work_cards(ROOT)
+        + product.card()
         + portfolio.enterprise_cases(detailed=True)
         + portfolio.skills_section()
         + portfolio.foundation(len(posts), about_body)
@@ -1372,7 +1402,7 @@ def main():
         '<p class="analytics-notice">本站使用 Umami 统计公开页面访问和常用入口点击。统计字段为页面路径、标题、来源站点和入口。'
         '浏览器的不跟踪或全局隐私信号会关闭统计。</p></section>'
     )
-    write("/about/", shell("听白的作品集", "/about/", profile, portfolio.PROFILE_SUMMARY, portfolio.profile_metadata(SITE, ROOT), image=portfolio.PROFILE_SHARE_IMAGE))
+    write("/about/", shell("听白的作品集｜AI 应用质量、测试开发与独立产品", "/about/", profile, portfolio.PROFILE_SUMMARY, portfolio.profile_metadata(SITE, ROOT), image=portfolio.PROFILE_SHARE_IMAGE))
     missing = ('<section class="listing missing-page"><header class="page-heading"><h1>找不到页面</h1></header>'
                '<div class="profile-links"><a href="/archives/">浏览文章归档 ↗</a><a href="/lab/">工具与新版课程 ↗</a><a href="/">返回首页 ↗</a>'
                '<button type="button" data-open-search hidden>搜索文章</button></div></section>')
@@ -1394,6 +1424,7 @@ def main():
     if tool_page != original_tool:
         tool.write_text(tool_page)
     write("/llms.txt", discovery.llms_txt(posts, SITE))
+    write("/llms-full.txt", discovery.llms_txt(posts, SITE, full=True))
     write_redirects()
     print(f"已生成 {len(posts)} 篇文章及首页、归档、分类、搜索和 RSS。")
 

@@ -4,19 +4,39 @@ const { chromium } = require('playwright-core');
 
 const base = new URL(process.argv[2]);
 const screenshots = process.argv[3];
-const routes = ['/', '/about/', '/lab/', '/tools/agent-eval-lab/', '/tools/spec-collab/', '/tools/test-cases/'];
+const routes = ['/', '/about/', '/lab/', '/yijianqing/', '/tools/agent-eval-lab/', '/tools/spec-collab/', '/tools/test-cases/'];
 
 async function checkPage(page, route, width, theme) {
   const location = [route, width, theme].join(' ');
   const response = await page.goto(new URL(route, base).href, { waitUntil: 'networkidle' });
   assert.equal(response.status(), 200, location);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, location);
-  if (['/', '/about/', '/lab/'].includes(route)) {
+  if (['/', '/about/', '/lab/', '/yijianqing/'].includes(route)) {
     assert.doesNotMatch(await page.locator('body').innerText(), /面试官|简历|履历|直招|求职|应聘|寻找工作机会/, location);
   }
   if (screenshots) {
     const name = (route.split('/').at(-2) || 'home') + '-' + width + '-' + theme;
     await page.screenshot({ path: join(screenshots, name + '.png') });
+  }
+  if (['/', '/about/', '/yijianqing/'].includes(route)) {
+    const code = page.locator('.qing-code');
+    await code.scrollIntoViewIfNeeded();
+    assert.deepEqual(await code.evaluate(async image => {
+      await image.decode();
+      return [image.naturalWidth, image.naturalHeight];
+    }), [430, 430], location);
+    if (route === '/yijianqing/') {
+      const first = page.locator('.article-faq details').first();
+      await first.locator('summary').click();
+      assert.ok(await first.locator('p').isVisible(), location);
+      await first.locator('summary').click();
+    } else {
+      assert.equal(await page.locator('.qing-card h2 a').getAttribute('href'), '/yijianqing/');
+    }
+    if (screenshots) await page.locator(route === '/yijianqing/' ? '.qing' : '.qing-card').screenshot({
+      path: join(screenshots, (route.split('/').at(-2) || 'home') + '-product-' + width + '-' + theme + '.png')
+    });
+    await page.evaluate(() => window.scrollTo(0, 0));
   }
   if (route === '/') {
     await page.locator('.profile-links a[href="#featured-work"]').click();
@@ -101,7 +121,7 @@ async function main() {
       assert.equal(response.status(), 200, link);
       if (url.hash) assert.ok((await response.text()).includes('id="' + decodeURIComponent(url.hash.slice(1)) + '"'), link);
     }
-    console.log('OK: 24 layouts, zero page/console errors, email copy and fallback,', links.size, 'local links including anchors.');
+    console.log('OK: 28 layouts, zero page/console errors, email copy and fallback,', links.size, 'local links including anchors.');
   } finally {
     await browser.close();
   }

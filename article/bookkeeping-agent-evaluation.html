@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>怎么修好总犯错的 AI 助手？用 80 道题和 Trace 排查记账 Agent · 测试游记</title>
+  <meta name="description" content="用中文记账 Agent 演示一轮评测。固定时间和初始账本，串行跑 80 道题，再用 Trace 排查日期、预算和多轮指代错误。附 12 张分步图。">
+  <meta property="og:title" content="怎么修好总犯错的 AI 助手？用 80 道题和 Trace 排查记账 Agent · 测试游记">
+  <meta property="og:description" content="用中文记账 Agent 演示一轮评测。固定时间和初始账本，串行跑 80 道题，再用 Trace 排查日期、预算和多轮指代错误。附 12 张分步图。">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="测试游记">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:url" content="https://www.zhongxin.website/article/bookkeeping-agent-evaluation.html">
+  <meta property="og:image" content="https://www.zhongxin.website/images/blog-media/d791c6a85259a09d09ee.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="怎么修好总犯错的 AI 助手？用 80 道题和 Trace 排查记账 Agent · 测试游记">
+  <meta name="twitter:description" content="用中文记账 Agent 演示一轮评测。固定时间和初始账本，串行跑 80 道题，再用 Trace 排查日期、预算和多轮指代错误。附 12 张分步图。">
+  <meta name="twitter:image" content="https://www.zhongxin.website/images/blog-media/d791c6a85259a09d09ee.webp">
+  <link rel="canonical" href="https://www.zhongxin.website/article/bookkeeping-agent-evaluation.html">
+  <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
+  <link rel="icon" href="/images/trail.svg" type="image/svg+xml">
+  <script src="/js/appearance.js"></script>
+  <link rel="stylesheet" href="/css/blog.css?v=20261222">
+  <script src="/js/blog.js?v=20261222" defer></script>
+  <script id="site-analytics" src="/js/site-analytics.js" data-website-id="1b24a540-f89e-43de-bf0f-d783133d4a28" defer></script>
+  <meta name="blog-cover" content="/images/blog-media/d791c6a85259a09d09ee.webp">
+<meta name="robots" content="max-image-preview:large">
+<meta name="author" content="听白">
+<meta property="article:published_time" content="2026-12-16T11:52:10+08:00">
+<meta name="giscus:backlink" content="https://www.zhongxin.website/article/bookkeeping-agent-evaluation.html">
+<script src="/js/comments.js?v=4" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["BlogPosting","TechArticle"],"@id":"https://www.zhongxin.website/article/bookkeeping-agent-evaluation.html#article","headline":"怎么修好总犯错的AI助手","description":"用中文记账 Agent 演示一轮评测。固定时间和初始账本，串行跑 80 道题，再用 Trace 排查日期、预算和多轮指代错误。附 12 张分步图。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/bookkeeping-agent-evaluation.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/bookkeeping-agent-evaluation.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","sameAs":"https://github.com/zx490336534","jobTitle":"资深测试开发","knowsAbout":["AI 应用质量","Agent 评测","接口与 UI 自动化回归"],"homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","sameAs":"https://github.com/zx490336534","jobTitle":"资深测试开发","knowsAbout":["AI 应用质量","Agent 评测","接口与 UI 自动化回归"],"homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"abstract":"先固定时间、每题重置账本，串行跑同一套题。再查工具轨迹，分清遗漏日期查询、预算提醒和多轮指代错误，逐项对比修改前后的表现。","keywords":["Agent 评测","LangSmith","回归测试"],"datePublished":"2026-12-16T11:52:10+08:00","dateModified":"2026-12-22","image":"https://www.zhongxin.website/images/blog-media/d791c6a85259a09d09ee.webp","isBasedOn":"https://mp.weixin.qq.com/s/kE5KXuO5bd3YfTYuQckhdA","articleSection":["测试与质量","质量工程"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"测试游记","item":"https://www.zhongxin.website/"},{"@type":"ListItem","position":2,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":3,"name":"测试与质量","item":"https://www.zhongxin.website/categories/testing/"},{"@type":"ListItem","position":4,"name":"质量工程","item":"https://www.zhongxin.website/categories/testing/quality/"},{"@type":"ListItem","position":5,"name":"怎么修好总犯错的AI助手","item":"https://www.zhongxin.website/article/bookkeeping-agent-evaluation.html"}]}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","@id":"https://www.zhongxin.website/article/bookkeeping-agent-evaluation.html#faq-title","isPartOf":{"@id":"https://www.zhongxin.website/article/bookkeeping-agent-evaluation.html"},"inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"为什么评测记账助手要给每道题重置账本？","acceptedAnswer":{"@type":"Answer","text":"前一题写入的数据会影响后面的余额和预算判断。固定日期、恢复初始账本并串行执行，才能按相同条件比较 80 道题的结果。"}},{"@type":"Question","name":"改了系统提示后，怎么判断旧能力有没有退步？","acceptedAnswer":{"@type":"Answer","text":"把两个版本的分项得分并排看，既看新修好的日期或预算项，也复查原本通过的项。再抽样由人复核，检查自动评分有没有偏差。"}}]}</script>
+
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="wordmark" href="/">测试游记</a>
+      <nav aria-label="主导航"><a href="/">首页</a><a href="/about/">作品集</a><a href="/lab/">工具与工坊</a><a href="/series/">系列</a><a href="/videos/">视频</a><a href="/archives/" aria-current="location">归档</a></nav>
+      <div class="masthead-actions">
+        <label class="visually-hidden" for="site-appearance">外观</label>
+        <select id="site-appearance" class="site-appearance" hidden>
+          <option value="system">外观 · 系统</option>
+          <option value="light">外观 · 浅色</option>
+          <option value="dark">外观 · 深色</option>
+        </select>
+        <button type="button" data-open-search class="search-trigger" hidden>搜索 <kbd>⌘/Ctrl K</kbd></button>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+  <article class="article">
+    <header class="article-header">
+      <figure class="article-cover"><img src="/images/blog-media/d791c6a85259a09d09ee.webp" alt="" width="810" height="1080" srcset="/images/cover-variants/384/d791c6a85259a09d09ee.webp 384w, /images/cover-variants/768/d791c6a85259a09d09ee.webp 768w, /images/blog-media/d791c6a85259a09d09ee.webp 810w" sizes="(max-width: 760px) clamp(4.8rem, 24vw, 8rem), min(30vw, 22rem)" decoding="async" fetchpriority="high"></figure>
+      <div class="wrap article-heading">
+        <h1 class="post-title">怎么修好总犯错的AI助手</h1>
+        <div class="entry-meta"><span class="post-author"><a href="/about/" rel="author">听白</a></span><time itemprop="datePublished" datetime="2026-12-16T11:52:10+08:00">2026-12-16</time>
+          <span class="post-category" hidden><a href="/categories/%E5%85%AC%E4%BC%97%E5%8F%B7/">公众号</a></span>
+          <span class="read-time">约 1 分钟</span>
+          <a href="#comments" data-jump-comments>评论</a></div>
+        <nav class="article-path" aria-label="文章分类"><a href="/categories/">分类</a> <span aria-hidden="true">/</span> <a href="/categories/testing/">测试与质量</a> <span aria-hidden="true">/</span> <a href="/categories/testing/quality/">质量工程</a></nav>
+      </div>
+    </header>
+    <div class="wrap article-layout with-outline">
+      <aside class="outline"><details open><summary><span class="outline-label">本文目录</span><span class="outline-rail-icon" aria-hidden="true"></span><span class="outline-rail-label">目录</span></summary><ol><li><a href="#%E5%9B%BA%E5%AE%9A%E8%AE%B0%E8%B4%A6%E6%9D%A1%E4%BB%B6-%E8%B7%91%E5%AE%8C-80-%E9%81%93%E9%A2%98">固定记账条件，跑完 80 道题</a></li><li><a href="#%E4%BB%8E-Trace-%E6%9F%A5%E6%89%BE%E5%A4%B1%E8%B4%A5%E5%8E%9F%E5%9B%A0">从 Trace 查找失败原因</a></li><li><a href="#%E5%85%88%E6%94%B9%E8%A7%84%E5%88%99-%E5%86%8D%E6%AF%94%E8%BE%83%E6%A8%A1%E5%9E%8B">先改规则，再比较模型</a></li><li><a href="#%E6%9F%A5%E7%9C%8B%E5%9B%9E%E5%BD%92%E5%92%8C%E8%A3%81%E5%88%A4%E5%88%86%E6%AD%A7">查看回归和裁判分歧</a></li></ol></details></aside>
+      <div class="article-main">
+        <section class="reading-guide" data-reading-kind="reviewed" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">记账 Agent 总把日期算错，该从哪里查起？</h2><p class="takeaway">先固定时间、每题重置账本，串行跑同一套题。再查工具轨迹，分清遗漏日期查询、预算提醒和多轮指代错误，逐项对比修改前后的表现。</p><p class="reading-scope">对照原文<a href="#%E4%BB%8E-Trace-%E6%9F%A5%E6%89%BE%E5%A4%B1%E8%B4%A5%E5%8E%9F%E5%9B%A0">从 Trace 查找失败原因</a> <small>速读更新于 <time datetime="2026-12-22">2026-12-22</time></small></p></section>
+        <div class="post-body" id="article-text"><p>做 Agent 最常见的一个错觉，就是手动试了两句“今天午饭花了40”记对了，就觉得能上线了。</p><p>一换成真实场景，问题全冒出来。说“上周三买咖啡35”把日期算错一天，预算超支一声不吭，甚至用户说一句“删除所有账单”就直接动手。</p><p>这 12 张图拿一个中文记账 Agent 当例子，把“凭感觉调 AI”换成一套能复现的排查步骤。</p><h2 id="固定记账条件-跑完-80-道题">固定记账条件，跑完 80 道题</h2><p>第 1 到 4 张，先搭稳测试台。固定时间、每题重置初始账本、串行跑完 80 道四维考题，把金额、日期、预算、多轮和安全逐项打分，避免每次跑分忽高忽低。</p><figure><img alt="记账、日期、预算与删除操作里的四种故障" decoding="async" height="1080" loading="lazy" src="/images/blog-media/3c4aef415ade9cbf3687.webp" width="1920"/><figcaption>图 1 · 记账、日期、预算与删除操作里的四种故障</figcaption></figure><figure><img alt="评测循环中的样本、评分、改进和回归" decoding="async" height="1080" loading="lazy" src="/images/blog-media/2e9873a7a61420b0a217.webp" width="1920"/><figcaption>图 2 · 评测循环中的样本、评分、改进和回归</figcaption></figure><figure><img alt="固定时间、重置账本、串行执行" decoding="async" height="1080" loading="lazy" src="/images/blog-media/921c6b5929938d673cb3.webp" width="1920"/><figcaption>图 3 · 固定时间、重置账本、串行执行</figcaption></figure><figure><img alt="拆开金额、余额、日期等评分结果" decoding="async" height="1080" loading="lazy" src="/images/blog-media/44c613c6b6e545b26637.webp" width="1920"/><figcaption>图 4 · 拆开金额、余额、日期等评分结果</figcaption></figure><h2 id="从-Trace-查找失败原因">从 Trace 查找失败原因</h2><p>第 5 到 6 张，打开 Trace 看每一步调了什么工具。先分清哪些是没把规矩讲明白（比如漏调日期和预算工具），哪些真是小模型记不住跨轮指代的能力上限。</p><figure><img alt="从 Trace 追查日期和预算工具调用" decoding="async" height="1080" loading="lazy" src="/images/blog-media/86e3dbc077d670fa2248.webp" width="1920"/><figcaption>图 5 · 从 Trace 追查日期和预算工具调用</figcaption></figure><figure><img alt="区分规则遗漏与多轮指代能力" decoding="async" height="1080" loading="lazy" src="/images/blog-media/1830f9e91a621921e039.webp" width="1920"/><figcaption>图 6 · 区分规则遗漏与多轮指代能力</figcaption></figure><h2 id="先改规则-再比较模型">先改规则，再比较模型</h2><p>第 7 到 9 张，按成本从低到高去修。先补齐 System Prompt 和工具说明，再用 Trace 抓出死循环并收口；确认规则真补不动了，再按需升级强模型。</p><figure><img alt="修改系统提示与工具说明" decoding="async" height="1080" loading="lazy" src="/images/blog-media/ae7d804982834a6c6c3a.webp" width="1920"/><figcaption>图 7 · 修改系统提示与工具说明</figcaption></figure><figure><img alt="从轨迹定位重复调用" decoding="async" height="1080" loading="lazy" src="/images/blog-media/6735b4422d123ca24b76.webp" width="1920"/><figcaption>图 8 · 从轨迹定位重复调用</figcaption></figure><figure><img alt="按需要切换模型并复测" decoding="async" height="1080" loading="lazy" src="/images/blog-media/3e092398aaefc3ffae12.webp" width="1920"/><figcaption>图 9 · 按需要切换模型并复测</figcaption></figure><h2 id="查看回归和裁判分歧">查看回归和裁判分歧</h2><p>第 10 到 12 张，把改动前后的版本并排对比。新分涨上去的同时，还要盯紧旧项有没有退步，再用人工抽样校准机器裁判。</p><figure><img alt="并排对比两轮评测的各项分数" decoding="async" height="1080" loading="lazy" src="/images/blog-media/aa3ac67e4c191faa0320.webp" width="1920"/><figcaption>图 10 · 并排对比两轮评测的各项分数</figcaption></figure><figure><img alt="用人工抽样校准自动裁判" decoding="async" height="1080" loading="lazy" src="/images/blog-media/c4f9772f07caec8c9bc1.webp" width="1920"/><figcaption>图 11 · 用人工抽样校准自动裁判</figcaption></figure><figure><img alt="从记账场景总结回归流程" decoding="async" height="1080" loading="lazy" src="/images/blog-media/278ad2b646ed64b571e1.webp" width="1920"/><figcaption>图 12 · 从记账场景总结回归流程</figcaption></figure><p>从上到下可以按顺序看完，适合正在做 Agent 开发和评测的朋友留着对照。</p><p>#Agent评测 #AI开发 #测试游记 #LangSmith</p></div>
+        <aside class="source-panel" aria-labelledby="article-sources-title"><h2 id="article-sources-title">来源与参考</h2><ul><li><a class="source-link" href="https://mp.weixin.qq.com/s/kE5KXuO5bd3YfTYuQckhdA">查看微信公众号原文 ↗</a></li></ul></aside>
+        <div class="post-tags" aria-label="文章标签"><a href="/tags/Agent-%E8%AF%84%E6%B5%8B/">Agent 评测</a><a href="/tags/LangSmith/">LangSmith</a><a href="/tags/%E5%9B%9E%E5%BD%92%E6%B5%8B%E8%AF%95/">回归测试</a></div>
+        <div class="legacy-tags" hidden></div>
+        <nav class="related" aria-label="相邻文章"><a href="/article/yijianqing-furniture-layout.html"><small>较新文章</small>买家具前先用「一间晴」摆一遍，门能不能开、路好不好走一眼看清</a><a href="/article/agents-md-to-lint-and-tests.html"><small>较早文章</small>别再往 AGENTS.md 里硬塞规则了，先分清哪些该交给 Lint 和测试</a></nav>
+        <nav class="read-next" aria-labelledby="read-next-title"><h2 id="read-next-title">延伸阅读</h2><ul><li><a href="/article/kitaru-agent-replay-regression.html">用 Kitaru 把一次 Agent 失败变成回归测试</a><p>共同主题：回归测试、Agent 评测</p></li><li><a href="/article/promptfoo-agent-regression.html">用 Promptfoo 把一个 Agent 失败案例变成回归测试</a><p>共同主题：回归测试、Agent 评测</p></li><li><a href="/article/skill-regression-testing.html">改完一个 Skill，怎么知道它真的变好了？</a><p>共同主题：回归测试、Agent 评测</p></li></ul><p><a href="/tools/agent-eval-lab/">动手查一条 Agent 调用轨迹，比较修改前后的得分 →</a></p><a class="read-next-topic" href="/categories/testing/quality/">浏览「质量工程」分类</a></nav>
+        <section class="article-faq" aria-labelledby="faq-title"><h2 id="faq-title">常见问题</h2><details class="faq-item"><summary>为什么评测记账助手要给每道题重置账本？</summary><p>前一题写入的数据会影响后面的余额和预算判断。固定日期、恢复初始账本并串行执行，才能按相同条件比较 80 道题的结果。</p></details><details class="faq-item"><summary>改了系统提示后，怎么判断旧能力有没有退步？</summary><p>把两个版本的分项得分并排看，既看新修好的日期或预算项，也复查原本通过的项。再抽样由人复核，检查自动评分有没有偏差。</p></details></section>
+        <section class="article-comments" id="comments" aria-labelledby="comments-title"
+          data-repo="zx490336534/zx490336534.github.io" data-repo-id="MDEwOlJlcG9zaXRvcnkzNDQwOTE0MTc="
+          data-category="文章评论" data-category-id="DIC_kwDOFIJrGc4DL60Q" data-article-path="/article/bookkeeping-agent-evaluation.html">
+
+          <h2 id="comments-title">评论与讨论</h2>
+          <p>使用 GitHub 账号留言，评论公开显示。</p>
+          <p data-comment-guide hidden>点评论时间可定位到原评论，在 GitHub 用评论旁的「…」修改或删除自己的留言。</p>
+          <p role="status"></p>
+          <button type="button" class="comment-retry" data-retry-comments hidden>重新加载评论</button>
+          <div class="giscus" id="article-discussion"></div>
+        </section>
+      </div>
+    </div>
+  </article></main>
+  <footer class="wrap footer">
+    <a class="footer-brand" href="/">测试游记<span>听白的技术博客</span></a>
+    <nav aria-label="页脚导航">
+      <a href="/about/">作品集</a><a href="/lab/">工具与工坊</a><a href="/series/">系列阅读</a><a href="/archives/">文章归档</a><a href="/categories/">分类</a><a href="/tags/">标签</a><a href="/atom.xml">RSS</a>
+    </nav>
+    <nav class="footer-contact" aria-label="联系方式">
+      <a href="mailto:490336534@qq.com">490336534@qq.com</a><a href="https://github.com/zx490336534">GitHub</a>
+    </nav>
+  </footer>
+  <dialog id="search-dialog" aria-labelledby="search-title">
+    <div class="search-heading"><h2 id="search-title">搜索文章</h2><form method="dialog"><button>关闭</button></form></div>
+    <label class="visually-hidden" for="article-search">搜索标题、分类、标签或小节</label>
+    <input id="article-search" type="search" placeholder="搜标题、分类、标签或小节…" autocomplete="off" maxlength="100" autofocus>
+    <p id="search-status" role="status"></p>
+    <ol id="search-results"></ol>
+  </dialog>
+</body>
+</html>

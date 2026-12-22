@@ -4,7 +4,7 @@ from collections import Counter
 from html import escape
 from pathlib import Path
 
-from blog_geo import HARD_RISK, SENSITIVE_LINE, SENSITIVE_TOPIC
+from blog_geo import FAQS, HARD_RISK, SENSITIVE_LINE, SENSITIVE_TOPIC
 from blog_topics import tag_key
 
 # Readers can follow a concrete question across categories when metadata alone
@@ -79,10 +79,36 @@ def build(posts, positions):
     return mapping
 
 
-def render(result):
+def practice(post):
+    slug = Path(post.path).stem
+    if slug == "yijianqing-furniture-layout":
+        return "/yijianqing/", "微信打开一间晴，照着示例试摆自家的沙发"
+    if slug not in FAQS:
+        return None
+    if slug in {"wechat-da23494d893d34", "wechat-1b90c48fee3ca4", "wechat-cb23738a6398e5", "wechat-cb4d246838b3d7", "wechat-b9f3426626fd5c"}:
+        return "/tools/test-cases/", "拿一份需求，在脑图里检查边界和漏项"
+    if slug in {"agents-md-to-lint-and-tests", "wechat-f1f50e7e0dda4c", "wechat-a8994137dd879e"}:
+        return "/tools/spec-collab/", "改一次需求，看看哪些确认需要重做"
+    if slug in EVAL_NEXT or slug in {"skill-regression-testing", "bookkeeping-agent-evaluation", "wechat-2499cfc9d36cbb", "mcp-gateway-name-collision"}:
+        return "/tools/agent-eval-lab/", "动手查一条 Agent 调用轨迹，比较修改前后的得分"
+    if post.topic.key.startswith("ai/mcp/"):
+        if post.topic.key.endswith("/skills"):
+            return "/article/skill-regression-testing.html", "给改过的 Skill 跑一次回归"
+        return "/article/mcp-gateway-name-collision.html", "检查同名工具有没有调错服务"
+    if post.topic.key.startswith("ai/agents/"):
+        return "/series/agent-development/#case-reads", "从一个工具调用错误开始做回归"
+    return None
+
+
+def render(result, post):
     if not result:
         return ""
     topic, links = result
+    extra = ""
+    if action := practice(post):
+        href, label = action
+        if all(target.path != href for target, _ in links):
+            extra = f'<p><a href="{href}">{label} →</a></p>'
     rows = "".join(
         f'<li><a href="{escape(post.path)}">{escape(post.display_title)}</a>'
         + (f'<p>{escape(why)}</p>' if why else "") + "</li>"
@@ -90,4 +116,4 @@ def render(result):
     )
     items = f'<ul>{rows}</ul>' if rows else ""
     return ('<nav class="read-next" aria-labelledby="read-next-title"><h2 id="read-next-title">延伸阅读</h2>'
-            f'{items}<a class="read-next-topic" href="{escape(topic.url)}">浏览「{escape(topic.name)}」分类</a></nav>')
+            f'{items}{extra}<a class="read-next-topic" href="{escape(topic.url)}">浏览「{escape(topic.name)}」分类</a></nav>')

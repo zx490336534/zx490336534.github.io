@@ -5,12 +5,12 @@ from pathlib import Path
 from urllib.parse import quote, urlsplit
 
 from blog_discovery import (
-    AUTHOR_PATH, EDIT_EVAL, GITHUB, LAB_SOURCE, SPEC_REPO, TOOL_PATH, TOOL_REPO, author_metadata, json_ld,
+    AUTHOR_PATH, EDIT_EVAL, GITHUB, LAB_SOURCE, SPEC_REPO, TOOL_PATH, TOOL_REPO, author_metadata, breadcrumb, json_ld,
 )
 
 
 PROFILE_FOCUS = "资深测试开发｜AI 应用质量 · 9 年+质量工程与 AI 应用实战 · 杭州"
-PROFILE_SUMMARY = "听白（钟鑫 / zx钟）的测试开发与 AI 应用质量作品集。通过开源工具、可复跑的实验和脱敏业务案例，分享局部修改防误改评测、Agent 回归与恢复、接口和 UI 自动化实践。"
+PROFILE_SUMMARY = "听白（钟鑫 / zx钟）的测试开发与 AI 应用质量作品集。查看 Agent 回归与恢复实验、测试用例脑图和需求共审源码，体验独立开发的家居布局小程序一间晴。"
 CODEX_RELEASE = TOOL_REPO + "/releases/latest"
 CODEX_INSTALL = TOOL_REPO + "#%E5%AE%89%E8%A3%85"
 CODEX_SELECTION_TEST = TOOL_REPO + "/blob/v0.4.0/tests/codex-plugin.test.ts#L38-L62"
@@ -149,9 +149,10 @@ PROFILE_SHARE_ALT = "一份需求文档连接三张测试用例卡片"
 
 def profile_metadata(site, root):
     path = site + AUTHOR_PATH
-    profile_json = json_ld({"@type": "ProfilePage", "name": "听白的作品集", "url": path,
+    profile_json = json_ld({"@type": "ProfilePage", "@id": path, "name": "听白的作品集", "url": path,
+                            "isPartOf": {"@id": site + "/#website"},
                             "inLanguage": "zh-CN", "description": PROFILE_SUMMARY,
-                            "mainEntity": author_metadata(site)})
+                            "mainEntity": author_metadata(site)}, breadcrumb(site, [("听白的作品集", AUTHOR_PATH)]))
     meta = {}
     if (root / PROFILE_SHARE_IMAGE.lstrip("/")).is_file():
         meta.update({"og:image:type": "image/jpeg",
@@ -216,16 +217,12 @@ def series_metadata(series, site, *, summary=None):
     summary = summary if summary is not None else f"{series.description} {len(series.chapters)} 篇，适合{series.audience}。"
     data = json_ld(
         {"@type": "CollectionPage", "name": series.title, "description": summary,
-         "url": site + path, "inLanguage": "zh-CN",
+         "@id": site + path, "url": site + path, "inLanguage": "zh-CN", "isPartOf": {"@id": site + "/#website"},
          "mainEntity": {"@type": "ItemList", "numberOfItems": len(series.chapters),
                         "itemListElement": [{"@type": "ListItem", "position": i, "name": post.title,
                                              "url": site + post.path}
                                             for i, post in enumerate(series.chapters, 1)]}},
-        {"@type": "BreadcrumbList", "itemListElement": [
-            {"@type": "ListItem", "position": 1, "name": "首页", "item": site + "/"},
-            {"@type": "ListItem", "position": 2, "name": "系列阅读", "item": site + "/series/"},
-            {"@type": "ListItem", "position": 3, "name": series.title, "item": site + path},
-        ]},
+        breadcrumb(site, [("系列阅读", "/series/"), (series.title, path)]),
     )
     return summary, data
 

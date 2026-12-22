@@ -1,0 +1,449 @@
+# 测试游记｜听白的 Agent 评测、AI 应用测试与自动化实践
+
+> 听白的测试开发博客与作品集。从真实故障学习 Agent 评测、MCP、Skills 和 UI 自动化回归，动手试用测试用例脑图、需求共审和评测工坊，查看代码与验证结果。
+
+[听白（钟鑫 / zx钟）](https://www.zhongxin.website/about/#tingbai) 在杭州做测试开发和 AI 应用质量工程，也是家居布局小程序一间晴的作者。业务案例已脱敏，模拟数据仅用于复现方法。
+
+[精简导航](https://www.zhongxin.website/llms.txt)
+
+## 主要栏目
+
+- [首页](https://www.zhongxin.website/) · 核心作品、精选阅读与近期文章
+- [听白的作品集](https://www.zhongxin.website/about/) · 公开代码、脱敏案例、背景与联系
+- [工具与工坊](https://www.zhongxin.website/lab/) · 在线工具、互动实验与两套 24 讲工程课程
+- [系列](https://www.zhongxin.website/series/)
+- [视频](https://www.zhongxin.website/videos/)
+- [归档](https://www.zhongxin.website/archives/)
+- [分类](https://www.zhongxin.website/categories/)
+
+## 独立产品
+
+- [一间晴](https://www.zhongxin.website/yijianqing/) · 买床、沙发或餐桌前，在微信里用一间晴试摆。上传户型图或描述房间需求，自动生成家具布局，按尺寸拖动调整，用 2D 看净距、3D 看比例，还能用 AI 美化实景、保存和分享方案。
+- [户型图与家具试摆教程](https://www.zhongxin.website/article/yijianqing-furniture-layout.html) · 微信扫码或搜索小程序「一间晴」
+
+## 公开作品与代码
+
+- [next-ai-test-cases](https://github.com/zx490336534/next-ai-test-cases) · [在线脑图](https://www.zhongxin.website/tools/test-cases/)
+- [局部修改评测 eval/edit.mts](https://github.com/zx490336534/next-ai-test-cases/blob/main/eval/edit.mts) · 分别核对目标修改和非目标用例的误改数
+- [dsh-spec-collab](https://github.com/zx490336534/dsh-spec-collab) · [需求共审演示](https://www.zhongxin.website/tools/spec-collab/)
+- [Agent 评测实战工坊](https://www.zhongxin.website/tools/agent-eval-lab/) · [六关实验源码](https://github.com/zx490336534/zx490336534.github.io/blob/master/tools/agent-eval-lab/index.html)
+- [Agent 回归与故障恢复案例集](https://www.zhongxin.website/about/#agent-regression)
+
+### 工具能验证什么
+
+- [测试用例脑图](https://www.zhongxin.website/about/#ai-test-cases) · 把目标用例改成 P0 后，逐个 ID 深比较其余用例，单列误改、缺失和新增。
+- [需求共审](https://www.zhongxin.website/tools/spec-collab/) · 把虚构报表的保留期从 24 小时改到 48 小时，检查旧确认失效、重新确认与导出状态。
+- [评测工坊](https://www.zhongxin.website/tools/agent-eval-lab/) · 固定单次成功率，改变尝试次数，比较至少成功一次和每次都成功的概率。
+
+### 一间晴场景问答
+
+#### 怎样上传户型图生成家具布局？
+
+在首页点「导入户型图」，选图后对照原图检查房间、门窗和墙体。用套内面积或实测净宽校准比例，再看自动摆入的家具，按需要拖动、旋转或替换。
+
+[操作说明](https://www.zhongxin.website/yijianqing/#faq-title)
+
+#### 没有户型图也能在手机上试摆家具吗？
+
+可以输入「90 平，三室两厅一厨一卫」这类需求生成布局草图，也可以用泡泡图安排各个房间的相邻关系。准备下单时，还要按家中实测尺寸复核。
+
+[操作说明](https://www.zhongxin.website/yijianqing/#faq-title)
+
+#### 买床前怎么判断衣柜门还能不能打开？
+
+在 2D 平面里选中床，点「调尺寸」，填入床架外沿的实际长宽。把床拖到计划位置，对照床边剩余距离、柜门展开宽度和站人的位置，回到现场再量一次。
+
+[操作说明](https://www.zhongxin.website/yijianqing/#faq-title)
+
+#### 2D 平面与 3D 家居预览怎么切换？
+
+点画布左下角的「3D」就能旋转查看家具和房间的比例，点「2D」回到平面图。判断过道还剩多宽时，看平面上的尺寸标注更直接。
+
+[操作说明](https://www.zhongxin.website/yijianqing/#faq-title)
+
+#### 小户型空间规划，餐桌摆得下就够了吗？
+
+再试一下椅子拉开后人能不能经过。保留餐椅，分别试摆长桌和圆桌，把门边、餐椅背后和通往厨房的路线一起看。
+
+[操作说明](https://www.zhongxin.website/yijianqing/#faq-title)
+
+#### AI 美化和 3D 预览有什么区别？
+
+3D 预览展示当前布局的空间关系。AI 美化用来参考墙面、地板、家具的风格搭配，可以先看内置示例。生成前请查看页面的次数和费用提示，尺寸仍以实测为准。
+
+[操作说明](https://www.zhongxin.website/yijianqing/#faq-title)
+
+#### 试好的方案能发给家人吗？
+
+保存布局后，点画布右上角的「分享」，把同一份方案发给家人。讨论时可以对照家具尺寸、开门方向和通行位置，再回到方案调整。
+
+[操作说明](https://www.zhongxin.website/yijianqing/#faq-title)
+
+## Agent 评测案例
+
+- [从一条回归用例开始](https://www.zhongxin.website/series/agent-development/#case-reads)
+- [改了 Skill，怎么判断有没有退步？](https://www.zhongxin.website/article/skill-regression-testing.html#evidence-title)
+- [简化 Agent 框架一定能提高得分吗？](https://www.zhongxin.website/article/freehand-agent-harness.html#evidence-title)
+- [Agent 状态回归该断言什么？](https://www.zhongxin.website/article/promptfoo-agent-regression.html#evidence-title)
+- [评测报告里，空输出要不要单列？](https://www.zhongxin.website/article/llm-judge-empty-output.html#evidence-title)
+- [UI 提示保存成功，可以作为测试通过条件吗？](https://www.zhongxin.website/article/agent-ui-testing.html#evidence-title)
+- [流程恢复后，怎么确认下游没有重复写入？](https://www.zhongxin.website/article/temporal-agent-recovery.html#evidence-title)
+- [最后一句说已转人工，能证明 Agent 没尝试退款吗？](https://www.zhongxin.website/article/kitaru-agent-replay-regression.html#evidence-title)
+
+## 专题阅读
+
+- [MCP 接入与工具路由](https://www.zhongxin.website/series/mcp-integration/)
+- [Agent Skills 制作与分发](https://www.zhongxin.website/series/agent-skills/)
+- [RAG 与知识库](https://www.zhongxin.website/series/rag-knowledge-base/)
+- [UI 自动化](https://www.zhongxin.website/series/ui-automation/)
+
+## AI 编程与研发
+
+### 为什么多加了测试，用 AI 写代码还是容易放弃思考？
+
+作者发现自己只盯着能否交付，检查全绿也说不清改动的来龙去脉。换成要长期使用的测试平台，他会反复调整输入、核对结果和追问原因。
+
+[用 AI 越顺手越不想思考？我才发现问题出在「交差」](https://www.zhongxin.website/article/ai-coding-thinking.html) · [公众号原文](https://mp.weixin.qq.com/s/iTlNEAdVZrZcWPZJqMPG7g)
+
+### AGENTS.md 太长，哪些规则适合先移出去？
+
+代码和类型已经说明的内容去掉重复，能机械判断的交给 Lint 或测试。语气、取舍等靠判断的经验留在指令里，配上正反例。
+
+[别再往 AGENTS.md 里硬塞规则了，先分清哪些该交给 Lint 和测试](https://www.zhongxin.website/article/agents-md-to-lint-and-tests.html) · [公众号原文](https://mp.weixin.qq.com/s/76RIXqpWAbX1mjEPCjs8DA)
+
+### 为什么 AI 编码更快，需求上线时间却没有缩短？
+
+把编码、等待、验证、人工复核和返工分别计时。作者发现上游能并行生成更多改动，下游仍需逐项确认，排队会抵消编码节省的时间。
+
+[AI 写代码快了，交付为什么还在等？](https://www.zhongxin.website/article/wechat-a8994137dd879e.html) · [公众号原文](https://mp.weixin.qq.com/s/K3TuUpUgT89xK-oi4DBenQ)
+
+### 从 Copilot 补全到 Coding Agent，人的判断哪里最容易丢？
+
+从补几行代码到同时推进完整任务，作者能交出更多改动，却越来越难解释实现细节。复核时要把问题原因、改法和验证依据连起来。
+
+[从 Copilot 到 Coding Agent，代码理解遇到了什么问题](https://www.zhongxin.website/article/wechat-ec5fd2ccd70dc8.html) · [公众号原文](https://mp.weixin.qq.com/s/_S8T1myWMJ3KG7KVb5wRaA)
+
+### 需求改版后，之前的确认还有效吗？
+
+DeepSeek Harness 的多人需求共创，把需求正文与讨论记录分开：Git 保存正文版本，评论、依据和确认归到对应版本。正文修改后，要重新核对受影响的确认；AI 能提出建议，但不代替产品或研发确认。
+
+[用 DeepSeek Harness 搭建多人需求共创工作台](https://www.zhongxin.website/article/wechat-8c84f5ed0590a0.html) · [公众号原文](https://mp.weixin.qq.com/s/pJAF5PGu2emdlMGyphVYFw)
+
+### AI 改完代码，交付记录应该留下什么？
+
+说明书把开发步骤、检查方式和交付证据放在一起。复核者要能从记录中看出目标和影响范围，再核实每一步有没有按要求验证。
+
+[给 AI 写研发流程说明书，让交付带上验证证据](https://www.zhongxin.website/article/wechat-f1f50e7e0dda4c.html) · [公众号原文](https://mp.weixin.qq.com/s/JMHYW-noTWmtFHwj5nOtcQ)
+
+## 家居布局
+
+### 买沙发前，怎么在手机上试摆真实尺寸？
+
+导入户型图后，先用套内面积或量过的墙宽标定比例。选中沙发调整尺寸，在平面图核对门边净距，再切到 3D 看过道和家具比例。
+
+[买家具前先用「一间晴」摆一遍，门能不能开、路好不好走一眼看清](https://www.zhongxin.website/article/yijianqing-furniture-layout.html) · [公众号原文](https://mp.weixin.qq.com/s/_2Tu77ZdiHW0-o0eCLYBhg)
+
+## 质量工程
+
+### 记账 Agent 总把日期算错，该从哪里查起？
+
+先固定时间、每题重置账本，串行跑同一套题。再查工具轨迹，分清遗漏日期查询、预算提醒和多轮指代错误，逐项对比修改前后的表现。
+
+[怎么修好总犯错的AI助手](https://www.zhongxin.website/article/bookkeeping-agent-evaluation.html) · [公众号原文](https://mp.weixin.qq.com/s/kE5KXuO5bd3YfTYuQckhdA)
+
+### 改了 Skill，怎么判断有没有退步？
+
+固定输入和评分规则，在新会话里重跑失败案例和过去能做对的任务，逐项比较结果。以周报为例，原始材料写的是「修复已提交，等待验收」。如果输出把进度写成「已解决」，即使总分上升，这项也应判为回归。文中的五条留出用例用于定版检查。
+
+[改完一个 Skill，怎么知道它真的变好了？](https://www.zhongxin.website/article/skill-regression-testing.html) · [公众号原文](https://mp.weixin.qq.com/s/WLHDg-ZMmv1seedllDvyOw)
+
+### Agent 状态回归该断言什么？
+
+断言排队状态与产物字段的约束，不能只检查回复里有没有「排队」。固定的四条样本里，一条通过、三条反例失败、零运行错误；换成本地模拟接口后，同一断言又区分出一条通过与一条失败。前者检验断言，后者还检验调用路径，两者都不是线上模型表现。
+
+[用 Promptfoo 把一个 Agent 失败案例变成回归测试](https://www.zhongxin.website/article/promptfoo-agent-regression.html)
+
+### 评测报告里，空输出要不要单列？
+
+把终态无产物、有产物时的质量判断和同题候选排序分开统计。构造例中，四条有产物样本只有两条与人工一致；加入四条双方都判失败的空输出，总体变为 6/8（75%），有产物组仍为 2/4（50%）。另一组构造数据中，汇总相关约 0.92，同题选对却为 0/3。
+
+[为什么一批空输出，能让 AI 裁判看起来更准？](https://www.zhongxin.website/article/llm-judge-empty-output.html)
+
+### 最后一句说已转人工，能证明 Agent 没尝试退款吗？
+
+用完整工具事件校验「没有尝试退款」且「成功升级人工」，不只看最后一句回复。构造反例中，『只转人工』通过，『退款尝试失败后再转人工』与『什么也没做』均失败。单独保留正常可直接退款样本，以免全部转人工也过关。
+
+[用 Kitaru 把一次 Agent 失败变成回归测试](https://www.zhongxin.website/article/kitaru-agent-replay-regression.html)
+
+### 一份 Agent 评测报告要能追到哪里？
+
+从报告里的异常回到那条用例、当时的执行记录和判断依据，才能区分数据、执行与评判环节的问题。
+
+[给 Agent 做评测：数据、执行与报告](https://www.zhongxin.website/article/wechat-2499cfc9d36cbb.html) · [公众号原文](https://mp.weixin.qq.com/s/cBqJQLALlf1uP5WqW8lGrA)
+
+### 怎样让 AI 根据 Figma 交互稿整理测试分析？
+
+示例先接通 Figma 工具，再把具体交互稿的链接交给模型，要求它结合设计中的页面和控件编写测试分析文档。
+
+[用 Figma MCP 读取设计稿并开展测试分析](https://www.zhongxin.website/article/wechat-b9f3426626fd5c.html) · [公众号原文](https://mp.weixin.qq.com/s/fiWarMziLcI_efn4OksfeQ)
+
+## Agent 架构与开发
+
+### 简化 Agent 框架一定能提高得分吗？
+
+结果取决于模型和任务。比较框架时，要让同一模型做同一批任务，同时记录得分和成本。论文对三种前沿模型做了 11 组对照，Freehand 平均高 5.1 个百分点。换到 Terminal-Bench 4 的三种较弱模型，原厂框架反而高出 5.1 到 6.7 个百分点。
+
+[模型够强，马具轻一点，活反而干得更好](https://www.zhongxin.website/article/freehand-agent-harness.html) · [公众号原文](https://mp.weixin.qq.com/s/oGCsffs0vBve7hXJqG9zUw)
+
+### 四个工具不够用时，怎样判断要不要扩展？
+
+用一次失败单测判断四个默认工具够不够：先读取、再改动、再执行验证；新增扩展应能解决任务中观察到的缺口。
+
+[Pi Agent 为什么默认只给四个工具？](https://www.zhongxin.website/article/pi-agent-four-tools.html)
+
+### 团队共用 Agent 时，B/S 与 C/S 怎样选？
+
+作者希望团队集中维护技能、接入日常流程，因此倾向服务端管理。依赖个人设备和本地操作的场景，还要衡量客户端带来的便利。
+
+[Agent 架构选择：B/S 与 C/S 的取舍](https://www.zhongxin.website/article/wechat-82b02d4337507c.html) · [公众号原文](https://mp.weixin.qq.com/s/DU6rxD7IyPSuLMA3J-vgNw)
+
+### Next.js 对话应用刷新以后，Agent 怎样继续上次的对话？
+
+示例将会话与消息分开保存在 MongoDB。重新进入时按会话读取历史，再把消息传入执行流程，页面刷新后仍有上下文。
+
+[用 Next.js 与 LangGraph 构建带会话持久化的 Agent](https://www.zhongxin.website/article/wechat-33e9d98b06d956.html) · [公众号原文](https://mp.weixin.qq.com/s/zSItZgFgW7d-0WJn7Z6i8Q)
+
+### LangChain 生成测试用例，怎样让结果能被程序读取？
+
+先约定用例字段，把格式说明放入提示，再用 JsonOutputParser 解析返回内容。还需要限制字段类型时，文章建议用 Pydantic。
+
+[用 LangChain 解析结构化输出](https://www.zhongxin.website/article/wechat-cb23738a6398e5.html) · [公众号原文](https://mp.weixin.qq.com/s/0qLS-l7SQleEjqWzu47HiA)
+
+### 天气助手怎么把自然语言问题变成一次工具调用？
+
+先从问题里识别查询地点和时间，再按工具说明选取查询能力，把查回的天气信息组织成用户能读的答复。
+
+[用天气助手理解 Agent 的规划与工具调用](https://www.zhongxin.website/article/wechat-f74655a616dac8.html) · [公众号原文](https://mp.weixin.qq.com/s/PxSnBsX4lp6T6wQTgwaI2g)
+
+## 工作流与多 Agent
+
+### 流程恢复后，怎么确认下游没有重复写入？
+
+分开验证流程能继续和下游写入幂等，不能从恢复成功推导出只写一次。本地注入保存之后报错：假模型被调用一次，保存步骤两次，SQLite 最终一条产物记录；完成历史的重放没有再执行 Activity。这不是对真实进程退出或超时接管的验证。
+
+[Agent 任务跑到一半崩了，Temporal 怎么让它接着跑？](https://www.zhongxin.website/article/temporal-agent-recovery.html)
+
+### Agent 工具多了，什么时候适合改成固定工作流？
+
+先检查单个工具能否独立完成动作、工具描述是否冲突。固定顺序和明确分支可以交给工作流，需要临场选择的部分保留给模型。
+
+[Agent 何时走工作流：策略、工具歧义与编排边界](https://www.zhongxin.website/article/wechat-1e07613cac3463.html) · [公众号原文](https://mp.weixin.qq.com/s/9lSHvUkVgBhcAAcoaDaPmA)
+
+### LangChain 主 Agent 怎么调用子 Agent 而不带入全部上下文？
+
+把子 Agent 注册为工具，由主流程决定委派时机。子任务在自己的上下文中执行，内部调用过程留在子任务里，只把最终结果交回。
+
+[用 LangChain SubAgent 隔离多 Skills 冲突](https://www.zhongxin.website/article/wechat-4a191dcec80262.html) · [公众号原文](https://mp.weixin.qq.com/s/08phy_NrbeFFVh1pfN7SbQ)
+
+## MCP 协议与接入
+
+### 同名工具怎样避免转发到错误的服务？
+
+当两个 MCP 服务暴露同名工具，网关应能从唯一公开名找到目标后端；不论列表是否过滤，调用时都要再判断权限。
+
+[两个 MCP Server 暴露了同名工具，网关怎么处理？](https://www.zhongxin.website/article/mcp-gateway-name-collision.html)
+
+### WebMCP 怎样让 Agent 使用网页功能？
+
+网页声明可调用的业务动作和参数，Agent 直接提交结构化工具调用。文中以浏览器端提案为例，说明它怎样减少逐个查找控件的步骤。
+
+[用 WebMCP 为网页声明可调用工具](https://www.zhongxin.website/article/wechat-d28ba46f39fd83.html) · [公众号原文](https://mp.weixin.qq.com/s/Wbz7K8kfy7dJ_EiRPVxAoQ)
+
+### MCP 工具太多，怎样减少每轮携带的参数说明？
+
+把发现、读取定义和执行拆开。先用任务描述检索候选工具，再获取选中工具的完整参数和示例，最后按名称调用。
+
+[用语义检索为 MCP 工具做动态路由](https://www.zhongxin.website/article/wechat-bb128e42936bb4.html) · [公众号原文](https://mp.weixin.qq.com/s/v3VGAVNzyNt6uzVfjZRYVA)
+
+### n8n 连接 MCP 时，怎样分清客户端和服务端？
+
+工作流调用其他服务提供的工具时，n8n 是客户端。把选中的工作流对外提供给其他客户端调用时，n8n 扮演服务端。
+
+[在 n8n 中使用 MCP 工具并暴露自己的工作流](https://www.zhongxin.website/article/wechat-1657c4bd848a94.html) · [公众号原文](https://mp.weixin.qq.com/s/IxGD_P6WEJM_P5MMx7ZMJA)
+
+### Python 异步对话怎样把 MCP 工具结果接回当前会话？
+
+示例用 asyncio 管理等待，在 MCP 客户端会话里加载工具。代理结合用户输入与历史消息发起调用，拿到结果再继续组织回复。
+
+[在异步对话 Agent 中调用 MCP 工具](https://www.zhongxin.website/article/wechat-0d879bf65b755c.html) · [公众号原文](https://mp.weixin.qq.com/s/qHtWadb_aR9tdTwU8KGmVA)
+
+### FastAPI 路由怎样变成 MCP 工具？
+
+先让一个简单接口独立工作，再把路由暴露给 MCP 客户端，对照直接请求和工具调用的返回内容。
+
+[把 FastAPI 路由发布为 MCP 工具](https://www.zhongxin.website/article/wechat-9bd0c980eeb7a6.html) · [公众号原文](https://mp.weixin.qq.com/s/Nlt9lMqOwh2WNCyGZubO2A)
+
+## RAG 与知识库
+
+### 笔记更新后怎样追溯结论的出处？
+
+先保留原始笔记，再用 Codex 更新 Wiki 的主题结论；新证据出现时修订原条目，而不是继续堆一份同主题总结。
+
+[我怎么用 Codex 和 Obsidian，把散落笔记编成可追溯的 Wiki](https://www.zhongxin.website/article/codex-obsidian-wiki.html)
+
+### 已有 FastGPT 知识库，怎样接进 LangChain.js 问答？
+
+文中的 FastGPT 负责文档切分、向量化和问答对管理。LangChain.js 读取已存的数据，检索相关问答对，再将召回内容用于生成答复。
+
+[用 FastGPT 管理知识库并接入 LangChain.js](https://www.zhongxin.website/article/wechat-922250fd295742.html) · [公众号原文](https://mp.weixin.qq.com/s/BhOVnXwyT5VwfwzbKP-LZw)
+
+### Streamlit 和 LangChain 搭文档问答，各负责什么？
+
+Streamlit 用侧栏收集配置，用表单接收问题并显示答复。应用在提交时调用 LangChain 组织材料和请求模型，再把结果送回页面。
+
+[用 Streamlit 和 LangChain 搭建文档问答](https://www.zhongxin.website/article/wechat-a74e66513669c2.html) · [公众号原文](https://mp.weixin.qq.com/s/dkfpfA5GEE6uyvTt7wry3g)
+
+### 做知识库预处理时，spaCy 的分词、实体识别和相似度有什么区别？
+
+分词确定词的边界，实体识别给文本里的具体对象分类，向量相似度用来比较词语接近程度。三类输出需要按各自任务检查。
+
+[用 spaCy 做分词、实体识别和相似度计算](https://www.zhongxin.website/article/wechat-92759fc89d47d7.html) · [公众号原文](https://mp.weixin.qq.com/s/V_7EIoSJSDgVbd6xQaiEsA)
+
+### Obsidian 配合 Ollama 做本地问答，为什么要配置两种模型？
+
+向量模型负责给笔记建立可检索的表示，大语言模型负责根据材料回答。文中分别添加了对话模型与向量模型，再选择默认配置。
+
+[用 Obsidian、Ollama 和本地向量模型做笔记问答](https://www.zhongxin.website/article/wechat-06bc9c9a4dd9bc.html) · [公众号原文](https://mp.weixin.qq.com/s/FZkk0j3c9Dncn2afmbZFjQ)
+
+### LangChain 递归切分为什么会留下超过块大小的长文本？
+
+连续 650 个相同汉字没有命中分隔符。把空字符串放在分隔符末尾，块长设 300、重叠 30，实测得到长度为 300、300、110 的三块。
+
+[用 LangChain 切分知识库文本](https://www.zhongxin.website/article/wechat-4810ecd375e281.html) · [公众号原文](https://mp.weixin.qq.com/s/jpiXW43g12cO2LGyZi56tg)
+
+## Web 与桌面自动化
+
+### UI 提示保存成功，可以作为测试通过条件吗？
+
+把模型定位或操作与业务断言分开，以落地数据回读作为保存的结果证据。原文对照两个本地模拟版本：两者都返回 HTTP 200、都提示保存成功，但刷新后只有写入版能找到卡片。仅验状态码或提示，会漏掉跳过写入的故障。
+
+[Agent 时代的 UI 自动化，哪些步骤值得用 AI？](https://www.zhongxin.website/article/agent-ui-testing.html)
+
+### 什么样的视觉断言可以交给模型？
+
+视觉模型只判断一个可观察的现象。用正常暗色图和被遮挡图一起验，不能把界面颜色当成是否失败的依据。
+
+[用 AI 补上 UI 自动化里的视觉断言](https://www.zhongxin.website/article/ai-visual-assertions-ui-testing.html)
+
+### 用 Playwright 测 Electron，选型时具体要试什么？
+
+用同一桌面应用验证启动、连接窗口和操作元素。文中也试了 Puppeteer，因为已有测试框架可以复用，最终优先考虑了后者。
+
+[Electron自动化测试技术选型调研](https://www.zhongxin.website/article/wechat-1237d7e55a11d7.html) · [公众号原文](https://mp.weixin.qq.com/s/ElcWn428yb4Fd28Gj0IEIA)
+
+## 测试平台与工具
+
+### 回放报告怎样帮人定位第一个差异？
+
+HTTP 状态相同不代表回放一致；一条记录要能定位到不同的字段，并读出基线与候选各是什么。
+
+[流量回放出了差异，报告该怎么做](https://www.zhongxin.website/article/traffic-replay-diff-report.html)
+
+### AI 生成测试脑图以后，怎么发现只写了一部分？
+
+写入后回读完整脑图，按测试策略做覆盖和质量审计。发现缺口就按项补齐再复查，保留已有节点，避免整份重写。
+
+[AI 测试用例 Agent 的五个阶段：从生成脑图到回读校验](https://www.zhongxin.website/article/wechat-da23494d893d34.html) · [公众号原文](https://mp.weixin.qq.com/s/WnE2Yx6zppHvvpvvfHt_jw)
+
+### AI 测试平台生成用例后，为什么还要有人审核？
+
+按 AITS 公开演示推测，知识库提供业务路径、页面元素和接口依赖，模型生成初稿，测试人员再核对和修改。文中没有验证厂商内部架构。
+
+[AI 测试平台 AITS：知识库、用例协作与自动化](https://www.zhongxin.website/article/wechat-cb4d246838b3d7.html) · [公众号原文](https://mp.weixin.qq.com/s/j0PSD7LVPBlob7vPV0-wwA)
+
+### LangGraph 从 PRD 生成用例时，哪些步骤值得拆开检查？
+
+分别核对需求材料解析、测试点整理和用例生成。用工具读取文档或调用知识库，再按中间结果检查遗漏，便于追查问题出在哪一步。
+
+[用 LangGraph 搭建测试用例 Agent：从 PRD 到用例](https://www.zhongxin.website/article/wechat-1b90c48fee3ca4.html) · [公众号原文](https://mp.weixin.qq.com/s/98g5MaFEv97N8gxlLzB8OA)
+
+### Python 测试任务平台为什么要把任务和执行记录分开？
+
+任务描述需要运行的脚本，执行记录保存某一次调度的状态和结果。重复运行同一个任务时，排查问题要定位到具体批次。
+
+[搭建 Python 测试任务平台：项目、执行记录与数据展示](https://www.zhongxin.website/article/wechat-aa502c8ddb12db.html) · [公众号原文](https://mp.weixin.qq.com/s/PJpo2cW7D4FXUmse8iAAuw)
+
+## 效率工具
+
+### 同一段文字出现两次时怎么定位？
+
+用 URL 文本片段把读者带到报告里的一段文字。重复内容要缩小匹配范围，不能只给一个到处出现的函数名。
+
+[用 URL 文本片段把测试报告定位到具体一行](https://www.zhongxin.website/article/text-fragment-report-links.html)
+
+## 写作与图解
+
+### ELI5 是什么？
+
+ELI5 是 Explain Like I’m Five 的缩写，意思是用没有背景知识的人也能懂的方式解释复杂主题。本文的 eli5 技能把长文做成中文交互 HTML：先保留原文的关键条件，再让读者通过操作看见结果如何变化。
+
+[eli5，把长文做成能操作的图解](https://www.zhongxin.website/article/wechat-d41d5dcfd90fdd.html) · [公众号原文](https://mp.weixin.qq.com/s/ir1btrYQ7IJ5AHLvUrUslA)
+
+## Skills 与提示词
+
+### 用 skill-creator 评测一个 Skill，要分开测哪两件事？
+
+先用真实请求检查是否在合适时机触发，再执行代表性任务核对产物。触发描述和执行步骤影响不同环节，调整后也要分开复测。
+
+[用 skill-creator 创建、测试并优化 Skill](https://www.zhongxin.website/article/wechat-66d4145e032f8d.html) · [公众号原文](https://mp.weixin.qq.com/s/bZL-0ckRQiDnIMXS4YWa8w)
+
+### 怎样通过 MCP 给多个客户端分发 Skills？
+
+服务启动时扫描技能目录，按分类创建独立端点。客户端先列出可用技能，按需读取内容，含脚本的能力只执行可信代码。
+
+[通过 MCP 分发 Claude Skills](https://www.zhongxin.website/article/wechat-93a1a69a0ff89b.html) · [公众号原文](https://mp.weixin.qq.com/s/tpxDTW8yTo6pJA9eHE80YA)
+
+### 如何把团队经验整理成可以反复使用的 Skill？
+
+用入口文件描述适用场景和操作步骤，把资料、脚本放进独立目录。先暴露必要说明，选中后再加载详细内容，每项技能可以单独更新。
+
+[把团队经验做成可维护的 Skill](https://www.zhongxin.website/article/wechat-77e2fc1117899d.html) · [公众号原文](https://mp.weixin.qq.com/s/nSHrmFD7Ap78zlQ9YAVCtw)
+
+### 提示词、Skill 和 MCP 怎么选？
+
+一次任务的要求写进提示词，可复用的执行步骤整理成 Skill，连接外部数据和工具的接口交给 MCP。
+
+[Skills、MCP 和提示词各自负责什么](https://www.zhongxin.website/article/wechat-f5420f237f80dc.html) · [公众号原文](https://mp.weixin.qq.com/s/W9LQzvx8vlafFGcfl7nirA)
+
+## UI 自动化框架
+
+### UI 自动化把定位规则放进 YAML，每个元素要记什么？
+
+用变量名关联元素描述、定位方式、定位语句和等待时间。加载时生成 Locator 对象，测试步骤按变量名取回定位信息。
+
+[用 YAML 管理 UI 元素定位规则](https://www.zhongxin.website/article/wechat-48b4c16be62430.html) · [公众号原文](https://mp.weixin.qq.com/s/JANJnoLWywv4ORuVpougfQ)
+
+## 近期文章
+
+- [用 AI 越顺手越不想思考？我才发现问题出在「交差」](https://www.zhongxin.website/article/ai-coding-thinking.html)
+- [买家具前先用「一间晴」摆一遍，门能不能开、路好不好走一眼看清](https://www.zhongxin.website/article/yijianqing-furniture-layout.html)
+- [怎么修好总犯错的AI助手](https://www.zhongxin.website/article/bookkeeping-agent-evaluation.html)
+- [别再往 AGENTS.md 里硬塞规则了，先分清哪些该交给 Lint 和测试](https://www.zhongxin.website/article/agents-md-to-lint-and-tests.html)
+- [模型够强，马具轻一点，活反而干得更好](https://www.zhongxin.website/article/freehand-agent-harness.html)
+- [改完一个 Skill，怎么知道它真的变好了？](https://www.zhongxin.website/article/skill-regression-testing.html)
+- [Agent 任务跑到一半崩了，Temporal 怎么让它接着跑？](https://www.zhongxin.website/article/temporal-agent-recovery.html)
+- [用 Promptfoo 把一个 Agent 失败案例变成回归测试](https://www.zhongxin.website/article/promptfoo-agent-regression.html)
+- [Pi Agent 为什么默认只给四个工具？](https://www.zhongxin.website/article/pi-agent-four-tools.html)
+- [两个 MCP Server 暴露了同名工具，网关怎么处理？](https://www.zhongxin.website/article/mcp-gateway-name-collision.html)
+- [为什么一批空输出，能让 AI 裁判看起来更准？](https://www.zhongxin.website/article/llm-judge-empty-output.html)
+- [我怎么用 Codex 和 Obsidian，把散落笔记编成可追溯的 Wiki](https://www.zhongxin.website/article/codex-obsidian-wiki.html)
+- [Agent 时代的 UI 自动化，哪些步骤值得用 AI？](https://www.zhongxin.website/article/agent-ui-testing.html)
+- [流量回放出了差异，报告该怎么做](https://www.zhongxin.website/article/traffic-replay-diff-report.html)
+- [用 URL 文本片段把测试报告定位到具体一行](https://www.zhongxin.website/article/text-fragment-report-links.html)
+
+## 订阅与索引
+
+- [Atom 订阅](https://www.zhongxin.website/atom.xml)
+- [站点地图索引](https://www.zhongxin.website/sitemap-index.xml)
+- [站点地图](https://www.zhongxin.website/sitemap.xml)
+- [视频站点地图](https://www.zhongxin.website/sitemap-videos.xml)

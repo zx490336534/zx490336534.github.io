@@ -4,6 +4,7 @@
 # ///
 """Verify the generated discovery contract and optionally compare protected content."""
 import argparse
+from hashlib import sha256
 from collections import Counter, defaultdict
 from datetime import date, datetime
 import json
@@ -14,11 +15,12 @@ from urllib.parse import unquote, urlsplit
 import xml.etree.ElementTree as ET
 
 from bs4 import BeautifulSoup
+import blog_yijianqing as product
 from blog_discovery import (
-    AUTHOR_ALIASES, AUTHOR_NAME, AUTHOR_PATH, EDITORIAL_LASTMOD, EVIDENCE, SERIES_PATH,
+    AUTHOR_ALIASES, AUTHOR_NAME, AUTHOR_PATH, HOME_TITLE, EDITORIAL_LASTMOD, EVIDENCE, SERIES_PATH,
     SITEMAP_INDEX_PATH, SITEMAP_PATH, VIDEO_SITEMAP_PATH, WATCH, caption_cues, watch_path,
 )
-from blog_geo import FAQS, GUIDES, NOTES, HARD_RISK, SENSITIVE_LINE, SENSITIVE_TOPIC, compact, fragments, safe
+from blog_geo import FAQ_DATE, FAQS, GUIDE_DATE, GUIDES, NOTES, STALE_CLAIM, HARD_RISK, SENSITIVE_LINE, SENSITIVE_TOPIC, compact, fragments, safe
 from blog_portfolio import dimensions
 from build_blog import REDIRECTS
 from build_public_courses import COURSE_REDIRECTS, public_course_paths
@@ -78,6 +80,51 @@ def verify_legacy_tag_pages():
         assert back.get_text(strip=True) == f"查看「{tag}」标签当前收录的 {count} 篇文章", file
 
 
+def verify_product(llms, full):
+    doc = page(product.PATH)
+    assert product.GUIDE in doc.get_text() and doc.select_one(f'a[href="{product.ARTICLE}"]')
+    assert sha256(target(product.CODE).read_bytes()).hexdigest() == "8a48982653c3c00aa762ee0d73b981f06c8b693767ccc0f9e2cf872e49321a03"
+    for path in ("/", "/about/", product.PATH):
+        markup = page(path)
+        image = markup.select_one(f'img.qing-code[src="{product.CODE}"][alt]')
+        assert image and image["width"] == image["height"] == "430", path
+        if path != product.PATH:
+            assert image["loading"] == "lazy" and markup.select_one(f'.qing-card a[href="{product.PATH}"]'), path
+        else:
+            assert image["fetchpriority"] == "high"
+    graph, faq = [json.loads(script.string) for script in doc.select('script[type="application/ld+json"]')]
+    app = graph["@graph"][0]
+    assert app["@type"] == "SoftwareApplication" and app["operatingSystem"] == "WeChat Mini Program"
+    assert app["author"]["@id"] == SITE + AUTHOR_PATH + "#tingbai"
+    assert faq["@type"] == "FAQPage" and len(product.QUESTIONS) >= 5
+    visible = [(n.summary.get_text(strip=True), n.p.get_text(strip=True)) for n in doc.select(".article-faq details")]
+    assert visible == list(product.QUESTIONS) == [(q["name"], q["acceptedAnswer"]["text"]) for q in faq["mainEntity"]]
+    assert all(q in full and a in full for q, a in visible)
+    assert SITE + "/llms-full.txt" in llms and SITE + product.PATH in llms and SITE + product.PATH in full
+    for path in ("/tools/test-cases/", "/tools/agent-eval-lab/", "/tools/spec-collab/"):
+        app = json.loads(page(path).select_one('script[type="application/ld+json"]').string)["@graph"][0]
+        assert app["@type"] == "WebApplication" and app["author"]["@id"] == SITE + AUTHOR_PATH + "#tingbai", path
+        assert SITE + path in llms and SITE + path in full
+    feed = ET.parse(target("/atom.xml"))
+    entries = {e.findtext("{*}id"): e for e in feed.findall("{*}entry")}
+    for slug, source, published, count in (
+        ("ai-coding-thinking", "iTlNEAdVZrZcWPZJqMPG7g", "2026-12-22T07:06:12+08:00", 7),
+        ("yijianqing-furniture-layout", "_2Tu77ZdiHW0-o0eCLYBhg", "2026-12-21T17:41:51+08:00", 10),
+        ("bookkeeping-agent-evaluation", "kE5KXuO5bd3YfTYuQckhdA", "2026-12-16T11:52:10+08:00", 12),
+    ):
+        path = f"/article/{slug}.html"
+        article = page(path)
+        assert article.select_one(".source-link")["href"] == "https://mp.weixin.qq.com/s/" + source
+        assert article.select_one("time[itemprop=datePublished]")["datetime"] == published
+        if published >= list(entries.values())[-1].findtext("{*}published"):
+            assert entries[SITE + path].findtext("{*}published") == published
+        imgs = article.select(".post-body img[loading=lazy][width][height][alt]")
+        assert len(imgs) == count and all(target(img["src"]).is_file() for img in imgs)
+    assert page(product.ARTICLE).select_one(f'.read-next a[href="{product.PATH}"]')
+    assert page("/article/ai-coding-thinking.html").select_one('#picture-edition a[href="https://mp.weixin.qq.com/s/sf-zaWYpylliRNxQuTw4Cw"]')
+    print(f"OK: 一间晴, source links, Atom, llms indexes, {len(FAQS)} FAQ articles and {len(visible)} product questions.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline", help="Git revision used to verify article body and video preservation")
@@ -96,21 +143,24 @@ def main():
         loc = entry.findtext("map:loc", namespaces=NS)
         assert loc and entry[0].tag == sitemap_tag + "loc"
         path = urlsplit(loc).path
-        expected = EDITORIAL_LASTMOD.get(path)
-        assert [child.tag for child in entry] == [sitemap_tag + "loc"] + (
-            [sitemap_tag + "lastmod"] if expected else []
-        ), path
-        if expected:
-            observed = entry.findtext("map:lastmod", namespaces=NS)
-            assert observed == expected == date.fromisoformat(observed).isoformat(), path
-            seen_dates[path] = observed
-    assert seen_dates == EDITORIAL_LASTMOD
+        assert [child.tag for child in entry] == [sitemap_tag + "loc", sitemap_tag + "lastmod"], path
+        observed = entry.findtext("map:lastmod", namespaces=NS)
+        assert date.fromisoformat(observed).isoformat() == observed <= date.today().isoformat(), path
+        seen_dates[path] = observed
+    assert EDITORIAL_LASTMOD.items() <= seen_dates.items()
+    for entry in video_urls:
+        path = urlsplit(entry.findtext("map:loc", namespaces=NS)).path
+        modified = entry.findtext("map:lastmod", namespaces=NS)
+        assert modified == seen_dates[path] and modified >= entry.findtext("video:video/video:publication_date", namespaces=NS)[:10], path
+    assert [n.text for n in root.findall("map:sitemap/map:lastmod", NS)] == [
+        max(seen_dates.values()), max(n.findtext("map:lastmod", namespaces=NS) for n in video_urls)]
     assert len(video_urls) == len(WATCH) + len(STANDALONE)
     assert {entry.findtext("map:loc", namespaces=NS) for entry in video_urls} == {
         SITE + watch_path(slug) for slug in list(WATCH) + list(STANDALONE)
     }
     paths = [urlsplit(loc.text).path for loc in sitemap.findall("map:url/map:loc", NS)]
     assert len(paths) == len(set(paths))
+    assert {product.PATH, "/llms.txt", "/llms-full.txt"} <= set(paths)
     assert {path for path in paths if path.startswith("/teaching-")} == public_course_paths()
     playlist_paths = {link["href"] for link in page("/videos/").select(".vc-card > a")}
     assert playlist_paths and {path for path in paths if path.startswith("/videos/series/")} == playlist_paths
@@ -145,6 +195,8 @@ def main():
     assert set("/article/" + article.name for article in articles) <= set(paths)
     for path in paths:
         assert target(path).is_file(), path
+        if path in {"/llms.txt", "/llms-full.txt"}:
+            continue
         markup = page(path)
         canonicals = markup.select('link[rel=canonical]')
         assert len(canonicals) == 1 and canonicals[0]["href"] == SITE + path, path
@@ -207,6 +259,9 @@ def main():
     assert not (GUIDES.keys() & (NOTES.keys() | EVIDENCE.keys()))
     assert (GUIDES.keys() | NOTES.keys() | EVIDENCE.keys()) <= {article.stem for article in articles}
     assert not (NOTES.keys() & EVIDENCE.keys())
+    assert len(FAQS) >= 50 and FAQS.keys() <= (GUIDES.keys() | NOTES.keys() | EVIDENCE.keys())
+    assert {"agents-md-to-lint-and-tests", "ai-coding-thinking", "bookkeeping-agent-evaluation", "yijianqing-furniture-layout"} <= FAQS.keys() & GUIDES.keys()
+    full = target("/llms-full.txt").read_text()
     seen_titles, seen_summaries, seen_questions, seen_answers = set(), set(), set(), set()
     for article in articles:
         path = "/article/" + article.name
@@ -214,7 +269,8 @@ def main():
         published = markup.select_one('time[itemprop~="datePublished"]')["datetime"]
         calendar[published[:4]][published[5:7]].append((published, path))
         data = json.loads(markup.select_one('script[type="application/ld+json"]').string)["@graph"]
-        assert [v["@type"] for v in data] == ["BlogPosting", "BreadcrumbList"], path
+        assert len(data) == 2 and data[0]["@type"] in ("BlogPosting", ["BlogPosting", "TechArticle"]), path
+        assert data[1]["@type"] == "BreadcrumbList" and data[1]["itemListElement"][-1]["item"] == SITE + path, path
         headline = markup.select_one("h1.post-title").get_text(strip=True)
         posting = data[0]
         byline = markup.select_one(".post-author")
@@ -230,7 +286,10 @@ def main():
         assert posting["description"] == markup.select_one('meta[name="description"]')["content"], path
         assert "http://" not in posting["description"] and "https://" not in posting["description"], path
         assert posting["description"] != headline, path
-        assert posting.get("dateModified", "")[:10] == EDITORIAL_LASTMOD.get(path, ""), path
+        assert posting["datePublished"] == published and posting["dateModified"][:10] == seen_dates[path] >= published[:10], path
+        assert posting["publisher"]["@id"] == SITE + AUTHOR_PATH + "#tingbai" and posting["inLanguage"] == "zh-CN", path
+        assert posting["mainEntityOfPage"]["@id"] == SITE + path and posting["image"] and posting["keywords"], path
+        assert markup.select_one(".article-cover img[fetchpriority=high][width][height]"), path
         assert posting["isPartOf"]["@id"] == SITE + "/#website", path
         if byline_name in (AUTHOR_NAME, *AUTHOR_ALIASES):
             assert author["url"] == SITE + AUTHOR_PATH and author["@id"] == SITE + AUTHOR_PATH + "#tingbai", path
@@ -273,6 +332,7 @@ def main():
         faq_section = markup.select_one(".article-main > .article-faq")
         faq_scripts = [json.loads(tag.string) for tag in markup.select('script[type="application/ld+json"]')[1:]]
         if article.stem in FAQS:
+            assert question in full and answer in full and f"]({SITE}{path})" in full, path
             assert faq_section and faq_section.h2.get_text(strip=True) == "常见问题", path
             assert len(faq_scripts) == 1 and faq_scripts[0]["@type"] == "FAQPage", path
             visible = [(item.summary.get_text(strip=True), item.p.get_text(strip=True))
@@ -287,7 +347,9 @@ def main():
             anchor = review[2]
             reference = guide.select_one(".reading-scope a")
             assert unquote(reference["href"]) == "#" + anchor, path
-            assert guide.time["datetime"] == posting["dateModified"][:10], path
+            assert guide.time["datetime"] == (FAQ_DATE if article.stem in FAQS else GUIDE_DATE), path
+            if article.stem in FAQS:
+                assert len(answer) >= 20 and not any(pattern.search(question + answer) for pattern in (STALE_CLAIM, HARD_RISK, SENSITIVE_LINE)), path
             if anchor != "article-text":
                 source = original_body.find(id=anchor)
                 assert source and compact(source.get_text(" ", strip=True)) == reference.get_text(strip=True), path
@@ -451,13 +513,15 @@ def main():
         ], slug
 
     from blog_portfolio import PROFILE_SHARE_ALT, PROFILE_SHARE_IMAGE
-    for address in ("/", "/about/", "/lab/", "/llms.txt"):
-        source = target(address).read_text()
-        match = re.search(r"面试官|简历|履历|直招|求职|应聘|寻找工作机会", source)
-        assert not match, (address, match.group())
+    forbidden = re.compile(r"面试官|简历|履历|直招|求职|应聘|寻找工作机会")
+    for pattern in ("*.html", "*.vtt", "*.xml", "llms*.txt", "search.json"):
+        for file in ROOT.rglob(pattern):
+            if file.is_file() and "node_modules" not in file.parts:
+                match = forbidden.search(file.read_text())
+                assert not match, (file, match.group())
     home = page("/")
     assert home.select_one('meta[property="og:image"]')["content"] == SITE + PROFILE_SHARE_IMAGE
-    assert len(home.select("h1")) == 1 and home.title.string == "听白｜资深测试开发 · AI 应用质量作品集（测试游记）"
+    assert len(home.select("h1")) == 1 and home.title.string == HOME_TITLE and "Agent 评测" in HOME_TITLE
     assert home.select_one(f'main a[href="{SERIES_PATH}#case-reads"]')
     assert home.select_one(f'.publication-intro a[href="{AUTHOR_PATH}"]')
     assert [a["href"] for a in home.select(".publication-intro .profile-links a")] == [
@@ -471,6 +535,7 @@ def main():
         ("skill-regression-testing", "promptfoo-agent-regression", "llm-judge-empty-output", "agents-md-to-lint-and-tests"),
         ("agent-ui-testing", "traffic-replay-diff-report", "wechat-aa502c8ddb12db", "wechat-48b4c16be62430"),
     ), strict=True):
+        assert set(slugs) <= FAQS.keys()
         assert [a["href"] for a in group.select("a")] == [f"/article/{slug}.html" for slug in slugs]
     assert {"/tags/", "/categories/"} <= {a["href"] for a in home.select(".publication-topics a")}
     assert {"/tags/", "/categories/"} <= {a["href"] for a in page("/archives/").select("main a")}
@@ -480,7 +545,7 @@ def main():
             ("首页", "/"), ("作品集", "/about/"), ("工具与工坊", "/lab/"),
             ("系列", "/series/"), ("视频", "/videos/"), ("归档", "/archives/")], address
         assert {"/tags/", "/categories/"} <= {a["href"] for a in doc.select("footer a")}, address
-    for address in ("/", "/about/", "/lab/"):
+    for address in ("/", "/about/", "/lab/", "/series/", product.PATH):
         doc = page(address)
         for key, value in (("title", doc.title.string), ("description", doc.select_one('meta[name="description"]')["content"])):
             assert doc.select_one(f'meta[property="og:{key}"]')["content"] == value
@@ -587,6 +652,7 @@ def main():
     assert not lab_doc.select_one('script[src],link[rel=stylesheet]')
     llms = target("/llms.txt").read_text()
     assert all(s in llms for s in (home.title.string, SITE + AUTHOR_PATH, "背景与联系", edit, spec, SITE + eval_lab))
+    verify_product(llms, full)
     print("OK: portfolio, featured reading lists, enterprise cases, lab links, CSP and social metadata.")
     assert profile.select_one('head meta[property="og:type"]')["content"] == "website"
     if target(PROFILE_SHARE_IMAGE).is_file():

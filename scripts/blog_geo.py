@@ -39,6 +39,7 @@ HEADING = re.compile(r"^h[1-6]$")
 # Each review is keyed by permanent article slug, with a question, answer and source id.
 GUIDES = json.loads(Path(__file__).with_name("article_guides.json").read_text())
 GUIDE_DATE = "2026-12-12"
+FAQ_DATE = "2026-12-22"
 
 # Reviewed FAQ entries keyed by slug: reader-style questions with answers drawn
 # only from facts stated in the article itself. Rendered visibly and as
@@ -49,7 +50,7 @@ FAQS = json.loads(Path(__file__).with_name("article_faqs.json").read_text())
 def faq_items(post):
     items = FAQS.get(Path(post.path).stem, [])
     for question, answer in items:
-        if (not question.endswith("？") or len(answer) < 20
+        if (not question.endswith("？") or not re.search("[一-龥]", question) or len(answer) < 20
                 or SENSITIVE_LINE.search(question + answer)
                 or HARD_RISK.search(question + answer)
                 or STALE_CLAIM.search(question + answer)):
@@ -57,8 +58,7 @@ def faq_items(post):
     return items
 
 
-def faq_section(post):
-    items = faq_items(post)
+def faq_section(items):
     if not items:
         return ""
     entries = "".join(
@@ -69,13 +69,15 @@ def faq_section(post):
             f'<h2 id="faq-title">常见问题</h2>{entries}</section>')
 
 
-def faq_jsonld(post):
-    items = faq_items(post)
+def faq_jsonld(items, url):
     if not items:
         return ""
     markup = {
         "@context": "https://schema.org",
         "@type": "FAQPage",
+        "@id": url + "#faq-title",
+        "isPartOf": {"@id": url},
+        "inLanguage": "zh-CN",
         "mainEntity": [
             {"@type": "Question", "name": question,
              "acceptedAnswer": {"@type": "Answer", "text": answer}}
@@ -274,9 +276,10 @@ def card(post):
                 raise ValueError(f"请复核速读小节标题：{post.path}")
             links = "对照原文" + body_link(anchor, label)
         kind = "restricted" if restricted else "reviewed"
+        updated = FAQ_DATE if key in FAQS else GUIDE_DATE
         return (f'<section class="reading-guide" data-reading-kind="{kind}" aria-labelledby="reading-guide-title">'
                 f'{heading}<p class="takeaway">{escape(answer)}</p>'
-                f'<p class="reading-scope">{links} <small>速读更新于 <time datetime="{GUIDE_DATE}">{GUIDE_DATE}</time></small></p></section>')
+                f'<p class="reading-scope">{links} <small>速读更新于 <time datetime="{updated}">{updated}</time></small></p></section>')
 
     groups = fragments(body)
     if key in NOTES:

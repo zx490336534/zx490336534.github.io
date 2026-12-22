@@ -4,18 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>别再往 AGENTS.md 里硬塞规则了，先分清哪些该交给 Lint 和测试 · 测试游记</title>
-  <meta name="description" content="给 AI 写的 AGENTS.md 和 Skill 规则越攒越厚，它真会一条不漏照做吗？结合我把自己两千行写作规范拆进检查脚本的经历，以及业内把规则改成 Lint、测试和渐进门禁的做法，聊聊怎么给 AI 规则文档瘦身。">
-  <meta property="og:title" content="别再往 AGENTS.md 里硬塞规则了，先分清哪些该交给 Lint 和测试 · 测试游记">
-  <meta property="og:description" content="给 AI 写的 AGENTS.md 和 Skill 规则越攒越厚，它真会一条不漏照做吗？结合我把自己两千行写作规范拆进检查脚本的经历，以及业内把规则改成 Lint、测试和渐进门禁的做法，聊聊怎么给 AI 规则文档瘦身。">
+  <title>AGENTS.md 规则怎么精简？用 Lint、类型和测试拦住重复错误 · 测试游记</title>
+  <meta name="description" content="AGENTS.md 规则越写越长怎么办？用近两千行写作规范拆解三类规则，把机械检查交给 Lint、类型和测试，保留需要判断的经验。附对照实验设计与误删风险。">
+  <meta property="og:title" content="AGENTS.md 规则怎么精简？用 Lint、类型和测试拦住重复错误 · 测试游记">
+  <meta property="og:description" content="AGENTS.md 规则越写越长怎么办？用近两千行写作规范拆解三类规则，把机械检查交给 Lint、类型和测试，保留需要判断的经验。附对照实验设计与误删风险。">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="测试游记">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:url" content="https://www.zhongxin.website/article/agents-md-to-lint-and-tests.html">
   <meta property="og:image" content="https://www.zhongxin.website/images/blog-media/2e984d8f8d5d2f9d759.webp">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="别再往 AGENTS.md 里硬塞规则了，先分清哪些该交给 Lint 和测试 · 测试游记">
-  <meta name="twitter:description" content="给 AI 写的 AGENTS.md 和 Skill 规则越攒越厚，它真会一条不漏照做吗？结合我把自己两千行写作规范拆进检查脚本的经历，以及业内把规则改成 Lint、测试和渐进门禁的做法，聊聊怎么给 AI 规则文档瘦身。">
+  <meta name="twitter:title" content="AGENTS.md 规则怎么精简？用 Lint、类型和测试拦住重复错误 · 测试游记">
+  <meta name="twitter:description" content="AGENTS.md 规则越写越长怎么办？用近两千行写作规范拆解三类规则，把机械检查交给 Lint、类型和测试，保留需要判断的经验。附对照实验设计与误删风险。">
   <meta name="twitter:image" content="https://www.zhongxin.website/images/blog-media/2e984d8f8d5d2f9d759.webp">
   <link rel="canonical" href="https://www.zhongxin.website/article/agents-md-to-lint-and-tests.html">
   <link rel="alternate" href="/atom.xml" type="application/atom+xml" title="测试游记">
@@ -30,7 +30,8 @@
 <meta property="article:published_time" content="2026-12-15T08:39:30+08:00">
 <meta name="giscus:backlink" content="https://www.zhongxin.website/article/agents-md-to-lint-and-tests.html">
 <script src="/js/comments.js?v=4" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"别再往 AGENTS.md 里硬塞规则了，先分清哪些该交给 Lint 和测试","description":"给 AI 写的 AGENTS.md 和 Skill 规则越攒越厚，它真会一条不漏照做吗？结合我把自己两千行写作规范拆进检查脚本的经历，以及业内把规则改成 Lint、测试和渐进门禁的做法，聊聊怎么给 AI 规则文档瘦身。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/agents-md-to-lint-and-tests.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/agents-md-to-lint-and-tests.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","sameAs":"https://github.com/zx490336534","jobTitle":"资深测试开发","knowsAbout":["AI 应用质量","Agent 评测","接口与 UI 自动化回归"],"homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","sameAs":"https://github.com/zx490336534","jobTitle":"资深测试开发","knowsAbout":["AI 应用质量","Agent 评测","接口与 UI 自动化回归"],"homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"keywords":["AGENTS.md","Lint","质量验证"],"datePublished":"2026-12-15T08:39:30+08:00","image":"https://www.zhongxin.website/images/blog-media/2e984d8f8d5d2f9d759.webp","articleSection":["AI 工程","AI 编程与研发"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":2,"name":"AI 工程","item":"https://www.zhongxin.website/categories/ai/"},{"@type":"ListItem","position":3,"name":"AI 编程与研发","item":"https://www.zhongxin.website/categories/ai/coding/"},{"@type":"ListItem","position":4,"name":"别再往 AGENTS.md 里硬塞规则了，先分清哪些该交给 Lint 和测试","item":"https://www.zhongxin.website/article/agents-md-to-lint-and-tests.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["BlogPosting","TechArticle"],"@id":"https://www.zhongxin.website/article/agents-md-to-lint-and-tests.html#article","headline":"别再往 AGENTS.md 里硬塞规则了，先分清哪些该交给 Lint 和测试","description":"AGENTS.md 规则越写越长怎么办？用近两千行写作规范拆解三类规则，把机械检查交给 Lint、类型和测试，保留需要判断的经验。附对照实验设计与误删风险。","inLanguage":"zh-CN","url":"https://www.zhongxin.website/article/agents-md-to-lint-and-tests.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.zhongxin.website/article/agents-md-to-lint-and-tests.html"},"author":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","sameAs":"https://github.com/zx490336534","jobTitle":"资深测试开发","knowsAbout":["AI 应用质量","Agent 评测","接口与 UI 自动化回归"],"homeLocation":{"@type":"Place","name":"杭州"}},"publisher":{"@type":"Person","name":"听白","alternateName":["zx钟","钟鑫"],"@id":"https://www.zhongxin.website/about/#tingbai","url":"https://www.zhongxin.website/about/","sameAs":"https://github.com/zx490336534","jobTitle":"资深测试开发","knowsAbout":["AI 应用质量","Agent 评测","接口与 UI 自动化回归"],"homeLocation":{"@type":"Place","name":"杭州"}},"isPartOf":{"@id":"https://www.zhongxin.website/#website"},"abstract":"代码和类型已经说明的内容去掉重复，能机械判断的交给 Lint 或测试。语气、取舍等靠判断的经验留在指令里，配上正反例。","keywords":["AGENTS.md","Lint","质量验证"],"datePublished":"2026-12-15T08:39:30+08:00","dateModified":"2026-12-22","image":"https://www.zhongxin.website/images/blog-media/2e984d8f8d5d2f9d759.webp","isBasedOn":"https://mp.weixin.qq.com/s/76RIXqpWAbX1mjEPCjs8DA","articleSection":["AI 工程","AI 编程与研发"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"测试游记","item":"https://www.zhongxin.website/"},{"@type":"ListItem","position":2,"name":"分类","item":"https://www.zhongxin.website/categories/"},{"@type":"ListItem","position":3,"name":"AI 工程","item":"https://www.zhongxin.website/categories/ai/"},{"@type":"ListItem","position":4,"name":"AI 编程与研发","item":"https://www.zhongxin.website/categories/ai/coding/"},{"@type":"ListItem","position":5,"name":"别再往 AGENTS.md 里硬塞规则了，先分清哪些该交给 Lint 和测试","item":"https://www.zhongxin.website/article/agents-md-to-lint-and-tests.html"}]}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","@id":"https://www.zhongxin.website/article/agents-md-to-lint-and-tests.html#faq-title","isPartOf":{"@id":"https://www.zhongxin.website/article/agents-md-to-lint-and-tests.html"},"inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"写作规范能用脚本检查到什么程度？","acceptedAnswer":{"@type":"Answer","text":"文中的脚本扫描禁用标点和措辞，报出行号。段落是否像套话、结论有没有夸大，仍要结合原稿判断。"}},{"@type":"Question","name":"怎样验证一条 Agent 规则值不值得保留？","acceptedAnswer":{"@type":"Answer","text":"选真实任务，对比完整规则、领域指令和精简根指令，在干净基线上隔离重复运行。文中给出了实验设计，作者只实际跑通了写作检查脚本。"}},{"@type":"Question","name":"为什么不直接让 AI 清理整套规则文件？","acceptedAnswer":{"@type":"Answer","text":"文中引用的反馈里，清理过程连构建和插件配置也一起删除了。先开分支或只生成报告，逐项核对用途后再改。"}}]}</script>
+
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
@@ -52,7 +53,7 @@
   <main id="main">
   <article class="article">
     <header class="article-header">
-      <figure class="article-cover"><img src="/images/blog-media/2e984d8f8d5d2f9d759.webp" alt="" width="1344" height="572" srcset="/images/cover-variants/384/2e984d8f8d5d2f9d759.webp 384w, /images/cover-variants/768/2e984d8f8d5d2f9d759.webp 768w, /images/blog-media/2e984d8f8d5d2f9d759.webp 1344w" sizes="(max-width: 760px) clamp(4.8rem, 24vw, 8rem), min(30vw, 22rem)" decoding="async"></figure>
+      <figure class="article-cover"><img src="/images/blog-media/2e984d8f8d5d2f9d759.webp" alt="" width="1344" height="572" srcset="/images/cover-variants/384/2e984d8f8d5d2f9d759.webp 384w, /images/cover-variants/768/2e984d8f8d5d2f9d759.webp 768w, /images/blog-media/2e984d8f8d5d2f9d759.webp 1344w" sizes="(max-width: 760px) clamp(4.8rem, 24vw, 8rem), min(30vw, 22rem)" decoding="async" fetchpriority="high"></figure>
       <div class="wrap article-heading">
         <h1 class="post-title">别再往 AGENTS.md 里硬塞规则了，先分清哪些该交给 Lint 和测试</h1>
         <div class="entry-meta"><span class="post-author"><a href="/about/" rel="author">听白</a></span><time itemprop="datePublished" datetime="2026-12-15T08:39:30+08:00">2026-12-15</time>
@@ -65,7 +66,7 @@
     <div class="wrap article-layout with-outline">
       <aside class="outline"><details open><summary><span class="outline-label">本文目录</span><span class="outline-rail-icon" aria-hidden="true"></span><span class="outline-rail-label">目录</span></summary><ol><li><a href="#%E6%96%87%E5%AD%97%E8%A7%84%E5%88%99%E6%9C%80%E9%BA%BB%E7%83%A6%E7%9A%84%E5%9C%B0%E6%96%B9-%E6%98%AF%E6%B2%A1%E6%B3%95%E5%BC%BA%E5%88%B6%E6%89%A7%E8%A1%8C">文字规则最麻烦的地方，是没法强制执行</a></li><li><a href="#%E4%B8%8B%E6%AC%A1-AI-%E7%8A%AF%E9%94%99-%E5%85%88%E5%88%AB%E6%80%A5%E7%9D%80%E8%AE%A9%E5%AE%83%E5%BE%80-AGENTS-md-%E9%87%8C%E8%A1%A5">下次 AI 犯错，先别急着让它往 AGENTS.md 里补</a></li><li><a href="#%E7%BB%99%E6%89%8B%E5%A4%B4%E7%9A%84%E8%A7%84%E5%88%99%E6%96%87%E6%A1%A3%E7%98%A6%E8%BA%AB-%E5%85%88%E6%8C%89%E4%B8%89%E7%B1%BB%E6%8B%86%E4%B8%80%E9%81%8D">给手头的规则文档瘦身，先按三类拆一遍</a></li><li><a href="#%E6%83%B3%E6%B5%8B%E5%93%AA%E6%9D%A1%E8%A7%84%E5%88%99%E7%9C%9F%E6%9C%89%E7%94%A8-%E5%88%AB%E6%94%BE%E6%89%8B%E8%AE%A9-AI-%E4%B8%80%E9%94%AE%E5%88%A0">想测哪条规则真有用，别放手让 AI 一键删</a></li><li><a href="#%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99">参考资料</a></li></ol></details></aside>
       <div class="article-main">
-        <aside class="reading-guide" data-reading-kind="excerpt" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">本文速读</h2><blockquote>正文里不要用冒号和破折号，不要用“先否定前一半、再转折抬高后一半”的翻案句，也别往里塞商业黑话。 <cite><a href="#%E6%96%87%E5%AD%97%E8%A7%84%E5%88%99%E6%9C%80%E9%BA%BB%E7%83%A6%E7%9A%84%E5%9C%B0%E6%96%B9-%E6%98%AF%E6%B2%A1%E6%B3%95%E5%BC%BA%E5%88%B6%E6%89%A7%E8%A1%8C">查看原文段落</a></cite></blockquote><nav aria-label="可核对的原文段落"><ul><li><a href="#%E4%B8%8B%E6%AC%A1-AI-%E7%8A%AF%E9%94%99-%E5%85%88%E5%88%AB%E6%80%A5%E7%9D%80%E8%AE%A9%E5%AE%83%E5%BE%80-AGENTS-md-%E9%87%8C%E8%A1%A5">下次 AI 犯错，先别急着让它往 AGENTS.md 里补</a></li><li><a href="#%E7%BB%99%E6%89%8B%E5%A4%B4%E7%9A%84%E8%A7%84%E5%88%99%E6%96%87%E6%A1%A3%E7%98%A6%E8%BA%AB-%E5%85%88%E6%8C%89%E4%B8%89%E7%B1%BB%E6%8B%86%E4%B8%80%E9%81%8D">给手头的规则文档瘦身，先按三类拆一遍</a></li><li><a href="#%E6%83%B3%E6%B5%8B%E5%93%AA%E6%9D%A1%E8%A7%84%E5%88%99%E7%9C%9F%E6%9C%89%E7%94%A8-%E5%88%AB%E6%94%BE%E6%89%8B%E8%AE%A9-AI-%E4%B8%80%E9%94%AE%E5%88%A0">想测哪条规则真有用，别放手让 AI 一键删</a></li></ul></nav><p class="reading-scope"><strong>主题：</strong><a href="/categories/ai/coding/">AI 编程与研发</a></p></aside>
+        <section class="reading-guide" data-reading-kind="reviewed" aria-labelledby="reading-guide-title"><h2 id="reading-guide-title">AGENTS.md 太长，哪些规则适合先移出去？</h2><p class="takeaway">代码和类型已经说明的内容去掉重复，能机械判断的交给 Lint 或测试。语气、取舍等靠判断的经验留在指令里，配上正反例。</p><p class="reading-scope">对照原文<a href="#%E7%BB%99%E6%89%8B%E5%A4%B4%E7%9A%84%E8%A7%84%E5%88%99%E6%96%87%E6%A1%A3%E7%98%A6%E8%BA%AB-%E5%85%88%E6%8C%89%E4%B8%89%E7%B1%BB%E6%8B%86%E4%B8%80%E9%81%8D">给手头的规则文档瘦身，先按三类拆一遍</a> <small>速读更新于 <time datetime="2026-12-22">2026-12-22</time></small></p></section>
         <div class="post-body" id="article-text"><p>八月份我写过一篇《从测试到开发，我给 AI 写了一份研发流程说明书》。从那以后，我手头给 AI 看的规则文件越攒越多。</p>
 <p>前两天翻了一下本地目录。光是我自己用来写文章的文风 Skill，主文件就有 410 行，再加上 8 份参考文档，合起来将近两千行。个人笔记库里的 <code>AGENTS.md</code> 写了 63 行，旁边还挂着分类规则和记忆文件。</p>
 <p>这些文档大多是这么长出来的。AI 每次犯错，我就直接跟它说这里有问题，让它自己往规则文件里补一条“以后注意不要这样”。补完觉得挺踏实，可文件越攒越厚，问题也来了。</p>
@@ -76,7 +77,7 @@
 <p>最早这些禁令全都写在 Markdown 文档里，指望 AI 写完自己对照着改。实际跑下来，几百字的短内容还行，稿子一拉长到两千字，它还是会顺手带出几个冒号，或者在转折处冒出一条禁用的句式。</p>
 <p>每次都得我人工扫一遍，挑出来让它返工。</p>
 <p>后来我把里面能写死条件的规则单独拎了出来，做成了一个四百多行的 Python 检查脚本 <code>check-prose.py</code>。写完初稿先跑一遍命令，脚本直接把违规的行号和命中的词打印出来，清零之前不算交稿。至于“哪一段换个模型也能写”“情绪是不是收着讲”这类脚本判不了的事，才继续留在文字说明里。</p>
-<p><img alt="靠提示词提醒和用脚本拦截的对比" decoding="async" loading="lazy" src="/images/blog-media/cb77959311ae80c70df.webp"/></p>
+<p><img alt="靠提示词提醒和用脚本拦截的对比" decoding="async" height="756" loading="lazy" src="/images/blog-media/cb77959311ae80c70df.webp" width="1344"/></p>
 <p><em>文字规则靠模型临场记得，稿子一长就容易漏。拆进脚本之后，违规项直接报行号。</em></p>
 <p>前阵子看到工程师 Lauren Tan（网上常叫她土豆姐）分享用 AI 管理代码库的经验，她讲的刚好也是这个事。她连代码里的注释都尽量少留，理由很直接，注释很容易过时，还会给 Agent 提供应付难题的借口，最麻烦的一点在于，注释和文字规则都没法强制执行。</p>
 <p>放到 <code>AGENTS.md</code> 和各种 Skill 文档上，道理完全一样。你在文档里写一句“提交前务必检查格式”，模型读到了，下一轮上下文一长，照样可能跳过。可一旦变成命令、类型或者 Lint 报错，它想跳过也过不去。</p>
@@ -84,7 +85,7 @@
 <p>如果每次纠正完 AI，都顺手让它往规则文档里添两句，几个月下来就会攒出一堆互相打架的文字，既占上下文，效果还越来越差。</p>
 <p>Lauren Tan 在分享里给出过一个价值排序，她把它画成了一张倒金字塔。从最该花力气的顶层，到最难扩展的底层，一共四层。</p>
 <ol><li><strong>改代码结构和类型</strong>。把约束直接放进接口设计和类型定义里。Agent 很喜欢照抄代码库里现有的写法，也喜欢走最短路径。把最省事的那条路修对，后面就不用反复提醒。</li><li><strong>改成 Lint、静态检查和测试</strong>。每次提交或者跑 CI 都能稳定触发，几乎不占模型的上下文窗口。</li><li><strong>写进 <code>AGENTS.md</code>、Skill 和注释</strong>。凡是机器拦不住、只能靠模型临场判断的要求，才放到这一层，尽量写短。</li><li><strong>靠人做 Code Review 兜底</strong>。AI 产代码越来越快，人工逐行盯着看最难扩展，精力应该留给架构取舍和关键改动。</li></ol>
-<p><img alt="纠正 Agent 错误的四层倒金字塔" decoding="async" loading="lazy" src="/images/blog-media/ff783e5e6115b782323.webp"/></p>
+<p><img alt="纠正 Agent 错误的四层倒金字塔" decoding="async" height="756" loading="lazy" src="/images/blog-media/ff783e5e6115b782323.webp" width="1344"/></p>
 <p><em>尽量把约束往上两层推，留给文字规则和人工审查的负担就会轻很多。</em></p>
 <p>这套排序听起来像道理，落到具体代码里其实很直观。</p>
 <p>她在一次实战里，四天给一个小游戏项目合入了大约 1,150 个 PR。游戏里每一帧都会跑的性能敏感代码，团队统一要求用 <code>.hot.ts</code> 结尾，再专门写了一条 Lint 规则，禁止在这个后缀的文件里分配内存。如果把这条要求写成一句“性能关键代码请避免内存分配”放进 <code>AGENTS.md</code>，改上几轮以后模型可能就忘了。写成 Lint，写错当场红灯。</p>
@@ -95,7 +96,7 @@
 <p>第四条，<strong>一旦机器能拦住，就把原来的文字规则删掉</strong>。她建议维护一张文字规则和机器检查的对照关系，哪条错误已经靠架构或 Lint 堵死了，对应的说明文字就立刻清掉。</p>
 <h2 id="给手头的规则文档瘦身-先按三类拆一遍">给手头的规则文档瘦身，先按三类拆一遍</h2>
 <p>十二月初，Lauren Tan 还在网上发了一条审计提示词，专门用来清理项目里攒下来的 <code>AGENTS.md</code>、Skills、Cursor 规则和各类架构说明。核心做法挺简单，先把所有面向 Agent 的规则文件列个清单，记下每个文件的大小，再把里面的每一条要求拆进三个筐。</p>
-<p><img alt="把规则文档里的条目分流进三个筐" decoding="async" loading="lazy" src="/images/blog-media/a53412cfc3c30cb8c25.webp"/></p>
+<p><img alt="把规则文档里的条目分流进三个筐" decoding="async" height="756" loading="lazy" src="/images/blog-media/a53412cfc3c30cb8c25.webp" width="1344"/></p>
 <p><em>清理规则时先分类。重复的直接删，能自动查的改成脚本和 Lint，机器判不了的再留给文档。</em></p>
 <ul><li><strong>第一类，代码和类型里已经写清楚的内容</strong>。比如把目录树或者函数参数又用自然语言抄了一遍，代码一改文档就过期，直接删。</li><li><strong>第二类，能靠程序机械判断的规则</strong>。比如命名约定、禁止引入某个包、提交前必须带测试、禁止特定格式，转成 Lint、类型约束、单测或者检查脚本，转完删掉文字。</li><li><strong>第三类，必须靠主观判断的经验</strong>。机器写不出明确判定条件，保留在文档里，尽量只留关键边界。</li></ul>
 <p>光说分类还是有点空，我拿自己手头真实在用的几条规则，现场对照着分了一下。</p>
@@ -105,7 +106,7 @@
 <p>后来又看了 Anthropic 的 Addy Osmani 分享 Claude Code 团队内部的验证做法，里面有两条经验正好能接上。</p>
 <p>一条是<strong>改动不能修改评判它的那份规则</strong>。Claude Code 做代码审查时，读取的 <code>REVIEW.md</code> 始终来自主分支，绝不读当前 PR 里刚改过的版本。你想顺手把门禁调松让自己的改动过关，这招行不通。</p>
 <p>另一条是<strong>新门禁先观察，再拦截</strong>。他们给提交门禁设了三档，关闭、<code>observe</code>（只记录不拦截）和 <code>enforce</code>（正式拦下）。新规则上线先开一段 <code>observe</code> 模式，看看哪些提交本来会被误伤，调稳了再切到强制拦截。同时，他们也会定期修剪测试套件和各种 <code>.md</code> 规则文件，避免只增不减。</p>
-<p><img alt="主分支固定规则与新门禁渐进上线示意" decoding="async" loading="lazy" src="/images/blog-media/26d9ef4355e3d80429b.webp"/></p>
+<p><img alt="主分支固定规则与新门禁渐进上线示意" decoding="async" height="756" loading="lazy" src="/images/blog-media/26d9ef4355e3d80429b.webp" width="1344"/></p>
 <p><em>评判规则放在主分支，新门禁先跑观察模式排查误报，稳了再切强制拦截。</em></p>
 <h2 id="想测哪条规则真有用-别放手让-AI-一键删">想测哪条规则真有用，别放手让 AI 一键删</h2>
 <p>Lauren Tan 的审计提示词里，最后还有一步更彻底的做法，叫盲测消融。</p>
@@ -129,9 +130,9 @@
         <aside class="source-panel" aria-labelledby="article-sources-title"><h2 id="article-sources-title">来源与参考</h2><ul><li><a href="#%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99">参考资料（本文）</a></li><li><a class="source-link" href="https://mp.weixin.qq.com/s/76RIXqpWAbX1mjEPCjs8DA">查看微信公众号原文 ↗</a></li></ul></aside>
         <div class="post-tags" aria-label="文章标签"><a href="/tags/AGENTS.md/">AGENTS.md</a><a href="/tags/Lint/">Lint</a><a href="/tags/%E8%B4%A8%E9%87%8F%E9%AA%8C%E8%AF%81/">质量验证</a></div>
         <div class="legacy-tags" hidden></div>
-        <nav class="related" aria-label="相邻文章"><a href="/article/freehand-agent-harness.html"><small>较早文章</small>模型够强，马具轻一点，活反而干得更好</a></nav>
-        <nav class="read-next" aria-labelledby="read-next-title"><h2 id="read-next-title">延伸阅读</h2><ul><li><a href="/article/wechat-a8994137dd879e.html">AI 辅助研发与交付 · 第 05 篇｜AI 写代码快了，交付为什么还在等？</a><p>共同主题：质量验证</p></li><li><a href="/article/wechat-0e0f8e6a61a0e8.html">AI 辅助研发与交付 · 第 02 篇｜用 Kiro 从需求规格走到实现任务</a></li><li><a href="/article/wechat-55e872dc3f34ae.html">AI代码工场：基于Agent架构的Python程序自动化生成流水线</a></li></ul><a class="read-next-topic" href="/categories/ai/coding/">浏览「AI 编程与研发」分类</a></nav>
-
+        <nav class="related" aria-label="相邻文章"><a href="/article/bookkeeping-agent-evaluation.html"><small>较新文章</small>怎么修好总犯错的AI助手</a><a href="/article/freehand-agent-harness.html"><small>较早文章</small>模型够强，马具轻一点，活反而干得更好</a></nav>
+        <nav class="read-next" aria-labelledby="read-next-title"><h2 id="read-next-title">延伸阅读</h2><ul><li><a href="/article/wechat-a8994137dd879e.html">AI 辅助研发与交付 · 第 05 篇｜AI 写代码快了，交付为什么还在等？</a><p>共同主题：质量验证</p></li><li><a href="/article/ai-coding-thinking.html">用 AI 越顺手越不想思考？我才发现问题出在「交差」</a></li><li><a href="/article/wechat-0e0f8e6a61a0e8.html">AI 辅助研发与交付 · 第 02 篇｜用 Kiro 从需求规格走到实现任务</a></li></ul><p><a href="/tools/spec-collab/">改一次需求，看看哪些确认需要重做 →</a></p><a class="read-next-topic" href="/categories/ai/coding/">浏览「AI 编程与研发」分类</a></nav>
+        <section class="article-faq" aria-labelledby="faq-title"><h2 id="faq-title">常见问题</h2><details class="faq-item"><summary>写作规范能用脚本检查到什么程度？</summary><p>文中的脚本扫描禁用标点和措辞，报出行号。段落是否像套话、结论有没有夸大，仍要结合原稿判断。</p></details><details class="faq-item"><summary>怎样验证一条 Agent 规则值不值得保留？</summary><p>选真实任务，对比完整规则、领域指令和精简根指令，在干净基线上隔离重复运行。文中给出了实验设计，作者只实际跑通了写作检查脚本。</p></details><details class="faq-item"><summary>为什么不直接让 AI 清理整套规则文件？</summary><p>文中引用的反馈里，清理过程连构建和插件配置也一起删除了。先开分支或只生成报告，逐项核对用途后再改。</p></details></section>
         <section class="article-comments" id="comments" aria-labelledby="comments-title"
           data-repo="zx490336534/zx490336534.github.io" data-repo-id="MDEwOlJlcG9zaXRvcnkzNDQwOTE0MTc="
           data-category="文章评论" data-category-id="DIC_kwDOFIJrGc4DL60Q" data-article-path="/article/agents-md-to-lint-and-tests.html">

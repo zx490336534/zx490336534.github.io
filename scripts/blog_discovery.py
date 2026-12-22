@@ -7,10 +7,11 @@ import re
 from urllib.parse import quote
 import xml.etree.ElementTree as ET
 
-from blog_geo import GUIDES, GUIDE_DATE, NOTES
+from blog_geo import FAQS, FAQ_DATE, GUIDES, GUIDE_DATE, NOTES
+import blog_yijianqing as product
 
-HOME_TITLE = "听白｜资深测试开发 · AI 应用质量作品集（测试游记）"
-HOME_SUMMARY = "听白，杭州，9 年+测试开发与质量工程经验。用公开代码、交互实验和脱敏案例讲清 AI 应用测试、Agent 评测、接口与 UI 自动化回归。"
+HOME_TITLE = "测试游记｜听白的 Agent 评测、AI 应用测试与自动化实践"
+HOME_SUMMARY = "听白的测试开发博客与作品集。从真实故障学习 Agent 评测、MCP、Skills 和 UI 自动化回归，动手试用测试用例脑图、需求共审和评测工坊，查看代码与验证结果。"
 GITHUB = "https://github.com/zx490336534"
 TOOL_REPO = GITHUB + "/next-ai-test-cases"
 EDIT_EVAL = TOOL_REPO + "/blob/main/eval/edit.mts"
@@ -176,7 +177,7 @@ def author_metadata(site, name=AUTHOR_NAME):
                 "jobTitle": "资深测试开发", "knowsAbout": ["AI 应用质量", "Agent 评测", "接口与 UI 自动化回归"],
                 "homeLocation": {"@type": "Place", "name": "杭州"}}
     if name == "测试游记":
-        return {"@type": "Organization", "name": name, "url": site + "/"}
+        return {"@type": "Organization", "@id": site + "/#publication", "name": name, "url": site + "/"}
     return {"@type": "Person", "name": name}
 
 
@@ -184,12 +185,26 @@ def home_metadata(site, name):
     return json_ld({
         "@type": "WebSite", "@id": site + "/#website", "name": name, "alternateName": HOME_TITLE, "url": site + "/",
         "inLanguage": "zh-CN", "publisher": author_metadata(site), "description": HOME_SUMMARY,
+        "hasPart": [{"@id": site + path} for path in (AUTHOR_PATH, "/lab/", "/series/", product.PATH + "#app")],
     })
 
 
+def breadcrumb(site, items):
+    return {"@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i, "name": label, "item": site + path}
+        for i, (label, path) in enumerate([("测试游记", "/"), *items], 1)
+    ]}
+
+
+def modified_date(post):
+    return max(post.day, EDITORIAL_LASTMOD.get(post.path, post.day))
+
+
 def article_metadata(post, site):
+    technical = post.topic and not post.topic.key.startswith("notes/") and post.path != product.ARTICLE
     article = {
-        "@type": "BlogPosting",
+        "@type": ["BlogPosting", "TechArticle"] if technical else "BlogPosting",
+        "@id": site + post.path + "#article",
         "headline": post.title,
         "description": post.description,
         "inLanguage": "zh-CN",
@@ -203,39 +218,29 @@ def article_metadata(post, site):
     review = EVIDENCE.get(slug) or NOTES.get(slug) or GUIDES.get(slug)
     if review:
         article["abstract"] = review[1]
-    if post.editorial_tags:
-        article["keywords"] = [name for name, _ in post.editorial_tags]
-    if post.published:
-        try:
-            datetime.fromisoformat(post.published)
-        except ValueError:
-            pass
-        else:
-            article["datePublished"] = post.published
-            if modified := EDITORIAL_LASTMOD.get(post.path):
-                article["dateModified"] = post.published if modified == post.day else modified
-    if post.display_cover:
-        article["image"] = site + post.display_cover
+    article["keywords"] = [name for name, _ in post.editorial_tags or post.tags]
+    datetime.fromisoformat(post.published)
+    article["datePublished"] = post.published
+    modified = modified_date(post)
+    article["dateModified"] = post.published if modified == post.day else modified
+    article["image"] = site + (post.display_cover or "/images/avatar.jpeg")
+    if post.source.startswith("https://mp.weixin.qq.com/s"):
+        article["isBasedOn"] = post.source
+    if post.path == product.ARTICLE:
+        article["about"] = {"@id": site + product.PATH + "#app"}
     crumbs = [("分类", "/categories/")]
     if post.topic:
         sections = post.topic.trail()
         article["articleSection"] = [t.name for t in sections]
         crumbs += [(t.name, t.url) for t in sections]
     crumbs.append((post.title, post.path))
-    breadcrumb = {
-        "@type": "BreadcrumbList",
-        "itemListElement": [
-            {"@type": "ListItem", "position": i, "name": label, "item": site + path}
-            for i, (label, path) in enumerate(crumbs, 1)
-        ],
-    }
-    return json_ld(article, breadcrumb)
+    return json_ld(article, breadcrumb(site, crumbs))
 
 
 def home_intro():
     return f"""<section class="publication-intro" aria-labelledby="publication-title">
       <div>
-        <a class="author-link" href="/about/"><img src="/images/avatar-144.webp" width="60" height="60" alt="">
+        <a class="author-link" href="/about/"><img src="/images/avatar-144.webp" width="60" height="60" alt="" fetchpriority="high">
           <strong>听白 · 资深测试开发｜AI 应用质量</strong>
           <span>9 年+测试开发与质量工程 · AI 应用全栈研发实战 · 杭州</span></a>
         <h1 id="publication-title">把 AI 的「假成功」变成可复跑的测试</h1>
@@ -302,12 +307,17 @@ def evidence_card(post):
 
 def tool_metadata(site, image):
     url = site + TOOL_PATH
-    data = json_ld({"@type": "WebApplication", "url": url, "name": "AI 测试用例生成器与脑图编辑器",
-                    "inLanguage": "zh-CN", "description": TOOL_SUMMARY, "image": site + image})
+    data = json_ld({"@type": "WebApplication", "@id": url + "#app", "url": url,
+                    "author": author_metadata(site), "isPartOf": {"@id": site + "/#website"},
+                    "applicationCategory": "DeveloperApplication", "operatingSystem": "Web",
+                    "name": "AI 测试用例生成器与脑图编辑器",
+                    "inLanguage": "zh-CN", "description": TOOL_SUMMARY, "image": site + image},
+                   breadcrumb(site, [("工具与工坊", "/lab/"), ("测试用例脑图", TOOL_PATH)]))
     return (f'<title>{TOOL_TITLE}</title>\n  <meta name="description" content="{TOOL_SUMMARY}">\n'
             f'  <link rel="canonical" href="{url}">\n  <meta property="og:title" content="{TOOL_TITLE}">\n'
             f'  <meta property="og:description" content="{TOOL_SUMMARY}">\n  <meta property="og:url" content="{url}">\n'
             f'  <meta property="og:type" content="website">\n  <meta property="og:image" content="{site}{image}">\n'
+            f'  <meta name="twitter:title" content="{TOOL_TITLE}">\n  <meta name="twitter:description" content="{TOOL_SUMMARY}">\n'
             f'  <meta name="twitter:card" content="summary_large_image">\n  <meta name="twitter:image" content="{site}{image}">\n'
             f'  {data}')
 
@@ -321,7 +331,8 @@ def tool_intro():
             '<p>例如，重复提交同一时段的预约，不应新增第二条有效记录。'
             '样例把预期结果、前置条件与操作步骤分别列出来。</p>'
             '<p><a href="/videos/portfolio/ai-test-cases-demo-v5-sample.csv">下载预约测试用例 CSV</a> · '
-            '<a href="/article/wechat-f7a449cd36e9a5.html">阅读用例脑图实操</a></p></details>'
+            '<a href="/article/wechat-f7a449cd36e9a5.html">阅读用例脑图实操</a> · '
+            '<a href="/article/wechat-da23494d893d34.html">看生成后如何回读查漏</a></p></details>'
             '</section><!-- tool-guide:end -->')
 
 
@@ -465,7 +476,8 @@ def category_metadata(topic, site):
     url = site + topic.url
     description = topic.description or "按测试与质量、AI 工程、开发技术、工程工具和写作复盘浏览测试游记。"
     return description, json_ld({
-        "@type": "CollectionPage", "name": topic.name, "url": url,
+        "@type": "CollectionPage", "@id": url, "name": topic.name, "url": url,
+        "isPartOf": {"@id": site + "/#website"},
         "description": description, "inLanguage": "zh-CN",
     })
 
@@ -490,28 +502,20 @@ SITEMAP_INDEX_PATH = "/sitemap-index.xml"
 SITEMAP_PATH = "/sitemap.xml"
 VIDEO_SITEMAP_PATH = "/sitemap-videos.xml"
 
-# Preserve editorial dates already in the public sitemap.
-# Video deployment does not update an article date.
+# Dates of reviewed content batches, independent of deployment and local file mtimes.
+DISCOVERY_DATE = "2026-12-22"
 EDITORIAL_LASTMOD = {
-    SERIES_PATH: "2026-12-12",
-    "/article/agent-ui-testing.html": "2026-12-16",
-    "/article/ai-visual-assertions-ui-testing.html": "2026-11-25",
-    "/article/codex-obsidian-wiki.html": "2026-11-25",
-    "/article/freehand-agent-harness.html": "2026-12-16",
-    "/article/kitaru-agent-replay-regression.html": "2026-12-16",
-    "/article/llm-judge-empty-output.html": "2026-12-16",
-    "/article/mcp-gateway-name-collision.html": "2026-12-16",
-    "/article/pi-agent-four-tools.html": "2026-12-16",
-    "/article/promptfoo-agent-regression.html": "2026-12-16",
-    "/article/skill-regression-testing.html": "2026-12-16",
-    "/article/temporal-agent-recovery.html": "2026-12-16",
-    "/article/text-fragment-report-links.html": "2026-11-25",
-    "/article/traffic-replay-diff-report.html": "2026-11-25",
-    "/article/wechat-8c84f5ed0590a0.html": "2026-08-21",
-    "/article/wechat-d41d5dcfd90fdd.html": "2026-12-16",
-    # The dated editorial batch added a visible, sourced answer to each of these articles.
     **{f"/article/{slug}.html": GUIDE_DATE for slug in GUIDES},
+    **{f"/article/{slug}.html": FAQ_DATE for slug in FAQS},
+    **{f"/article/wechat-{key}.html": DISCOVERY_DATE for key in (
+        "a409cfde9e2d69", "212caeb6a10ce2", "88fc78df7cf2fd", "48ceabad0ac724", "8c23c5f61eb892")},
 }
+
+
+def video_date(post):
+    # Standalone upload metadata was reconciled with the public release assets.
+    reviewed = DISCOVERY_DATE if getattr(post, "standalone", False) else "2026-12-12"
+    return max(reviewed, verified_watch(post)[0][:10])
 
 
 def sitemap_xml(root):
@@ -519,44 +523,53 @@ def sitemap_xml(root):
     return '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(root, encoding="unicode") + "\n"
 
 
-def sitemap_index(site):
+def sitemap_index(site, web_dates, video_dates):
     root = ET.Element("sitemapindex", xmlns=SITEMAP_NS)
-    for path in (SITEMAP_PATH, VIDEO_SITEMAP_PATH):
-        ET.SubElement(ET.SubElement(root, "sitemap"), "loc").text = site + path
+    for path, dates in ((SITEMAP_PATH, web_dates), (VIDEO_SITEMAP_PATH, video_dates)):
+        node = ET.SubElement(root, "sitemap")
+        ET.SubElement(node, "loc").text = site + path
+        ET.SubElement(node, "lastmod").text = max(dates.values())
     return sitemap_xml(root)
 
 
-def sitemap(posts, series, site, catalog, course_paths, playlists, extra_paths=()):
+def sitemap_dates(posts, series, catalog, course_paths, playlists, video_dates):
+    # These landing pages gained new content or structured data in the discovery update.
     paths = {
         "/", "/archives/", "/series/", "/categories/", "/about/", "/lab/", "/videos/", TOOL_PATH,
-        "/tools/spec-collab/", "/tools/agent-eval-lab/",
-        *(p.path for p in posts), *(s.url for s in series), *(watch_path(slug) for slug in WATCH),
-        *sitemap_topics(catalog), *course_paths, *(playlist.path for playlist in playlists),
-        *extra_paths,
+        product.PATH, "/llms.txt", "/llms-full.txt", "/tools/spec-collab/", "/tools/agent-eval-lab/",
+        *sitemap_topics(catalog), *course_paths, *(s.url for s in series),
     }
+    dates = dict.fromkeys(paths, DISCOVERY_DATE)
+    dates.update((p.path, modified_date(p)) for p in posts)
+    dates.update(video_dates)
+    for playlist in playlists:
+        # Library-only episodes can have a date without a standalone watch page.
+        dates[playlist.path] = max(
+            video_dates.get(watch_path(Path(ep.path).stem), ep.video.get("watch", {}).get("upload_date", "")[:10])
+            for ep in playlist.episodes
+        ) or "2026-12-12"
+    return dates
+
+
+def sitemap(site, dates):
     root = ET.Element("urlset", xmlns=SITEMAP_NS)
-    # Deploy dates do not represent editorial lastmod dates.
-    for path in sorted(paths):
+    for path, modified in sorted(dates.items()):
         url = ET.SubElement(root, "url")
         ET.SubElement(url, "loc").text = site + path
-        if path in EDITORIAL_LASTMOD:
-            ET.SubElement(url, "lastmod").text = EDITORIAL_LASTMOD[path]
+        ET.SubElement(url, "lastmod").text = modified
     return sitemap_xml(root)
 
 
-def video_sitemap(posts, site, standalone=()):
+def video_sitemap(watched, site, dates):
     """Separate video metadata so the web and video submissions can be diagnosed independently."""
     ET.register_namespace("video", VIDEO_SITEMAP_NS)
     root = ET.Element("urlset", xmlns=SITEMAP_NS)
-    watched = {Path(post.path).stem: post for post in posts if Path(post.path).stem in WATCH}
-    if set(watched) != set(WATCH):
-        raise ValueError("独立视频观看页与视频站点地图不一致")
-    watched.update({Path(post.path).stem: post for post in standalone})
     for slug, post in sorted(watched.items()):
         media = post.video
         published, description, _ = verified_watch(post)
         url = ET.SubElement(root, "url")
         ET.SubElement(url, "loc").text = site + watch_path(slug)
+        ET.SubElement(url, "lastmod").text = dates[watch_path(slug)]
         node = ET.SubElement(url, f"{{{VIDEO_SITEMAP_NS}}}video")
         for key, value in [
             ("thumbnail_loc", site + media["poster"]), ("title", post.title + "｜视频讲解"),
@@ -567,14 +580,16 @@ def video_sitemap(posts, site, standalone=()):
     return sitemap_xml(root)
 
 
-def llms_txt(posts, site):
+def llms_txt(posts, site, *, full=False):
     """Machine-readable site summary for AI search/answer engines."""
     lines = [
         f"# {HOME_TITLE}",
         "",
         f"> {HOME_SUMMARY}",
         "",
-        "听白（钟鑫 / zx钟）是资深测试开发，近半年参与 AI 应用全栈研发。业务案例已脱敏，公开项目和模拟实验仅用于复现方法。",
+        f"[听白（钟鑫 / zx钟）]({site}/about/#tingbai) 在杭州做测试开发和 AI 应用质量工程，也是家居布局小程序一间晴的作者。业务案例已脱敏，模拟数据仅用于复现方法。",
+        "",
+        (f"[精简导航]({site}/llms.txt)" if full else f"[按主题查阅问题、结论与原文]({site}/llms-full.txt)"),
         "",
         "## 主要栏目",
         "",
@@ -586,6 +601,11 @@ def llms_txt(posts, site):
         f"- [归档]({site}/archives/)",
         f"- [分类]({site}/categories/)",
         "",
+        "## 独立产品",
+        "",
+        f"- [一间晴]({site}{product.PATH}) · {product.SUMMARY}",
+        f"- [户型图与家具试摆教程]({site}{product.ARTICLE}) · {product.GUIDE}",
+        "",
         "## 公开作品与代码",
         "",
         f"- [next-ai-test-cases]({TOOL_REPO}) · [在线脑图]({site}{TOOL_PATH})",
@@ -594,14 +614,48 @@ def llms_txt(posts, site):
         f"- [Agent 评测实战工坊]({site}/tools/agent-eval-lab/) · [六关实验源码]({LAB_SOURCE})",
         f"- [Agent 回归与故障恢复案例集]({site}/about/#agent-regression)",
         "",
+    ]
+    if full:
+        lines += [
+            "### 工具能验证什么", "",
+            f"- [测试用例脑图]({site}/about/#ai-test-cases) · 把目标用例改成 P0 后，逐个 ID 深比较其余用例，单列误改、缺失和新增。",
+            f"- [需求共审]({site}/tools/spec-collab/) · 把虚构报表的保留期从 24 小时改到 48 小时，检查旧确认失效、重新确认与导出状态。",
+            f"- [评测工坊]({site}/tools/agent-eval-lab/) · 固定单次成功率，改变尝试次数，比较至少成功一次和每次都成功的概率。",
+            "", "### 一间晴场景问答", "",
+        ]
+        for question, answer in product.QUESTIONS:
+            lines += [f"#### {question}", "", answer, "", f"[操作说明]({site}{product.PATH}#faq-title)", ""]
+    lines += [
         "## Agent 评测案例",
         "",
         f"- [从一条回归用例开始]({site}{SERIES_PATH}#case-reads)",
         *(f"- [{item[0]}]({site}/article/{slug}.html#evidence-title)" for slug, item in EVIDENCE.items()),
         "",
-        "## 近期文章",
+        "## 专题阅读", "",
+        f"- [MCP 接入与工具路由]({site}/series/mcp-integration/)",
+        f"- [Agent Skills 制作与分发]({site}/series/agent-skills/)",
+        f"- [RAG 与知识库]({site}/series/rag-knowledge-base/)",
+        f"- [UI 自动化]({site}/series/ui-automation/)",
         "",
     ]
+    if full:
+        topics = {}
+        for post in posts:
+            slug = Path(post.path).stem
+            if slug not in FAQS:
+                continue
+            review = EVIDENCE.get(slug) or NOTES.get(slug) or GUIDES[slug]
+            question, answer = review[:2]
+            if slug in EVIDENCE:
+                answer += review[3]
+            source = f"[{post.title}]({site}{post.path})"
+            if re.fullmatch(r"https://mp\.weixin\.qq\.com/s/[A-Za-z0-9_-]+", post.source):
+                source += f" · [公众号原文]({post.source})"
+            topic = "家居布局" if post.path == product.ARTICLE else post.topic.name
+            topics.setdefault(topic, []).extend([f"### {question}", "", answer, "", source, ""])
+        for topic, entries in topics.items():
+            lines += [f"## {topic}", "", *entries]
+    lines += ["## 近期文章", ""]
     lines += [f"- [{post.display_title}]({site}{post.path})" for post in posts[:15]]
     lines += [
         "",
