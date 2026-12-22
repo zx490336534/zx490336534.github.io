@@ -11,6 +11,9 @@ async function checkPage(page, route, width, theme) {
   const response = await page.goto(new URL(route, base).href, { waitUntil: 'networkidle' });
   assert.equal(response.status(), 200, location);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, location);
+  if (['/', '/about/', '/lab/'].includes(route)) {
+    assert.doesNotMatch(await page.locator('body').innerText(), /面试官|简历|履历|直招|求职|应聘|寻找工作机会/, location);
+  }
   if (screenshots) {
     const name = (route.split('/').at(-2) || 'home') + '-' + width + '-' + theme;
     await page.screenshot({ path: join(screenshots, name + '.png') });
@@ -18,8 +21,10 @@ async function checkPage(page, route, width, theme) {
   if (route === '/') {
     await page.locator('.profile-links a[href="#featured-work"]').click();
     assert.equal(await page.locator('#featured-work:target .work-card').count(), 4);
-    assert.equal(await page.locator('#interview-reading li').count(), 8);
+    assert.equal(await page.locator('#featured-reading li').count(), 8);
   } else if (route === '/about/') {
+    await page.locator('.work-profile-links a[href="#background"]').click();
+    assert.equal(await page.locator('#background:target #background-title').innerText(), '背景与技术栈');
     assert.deepEqual(await page.locator('.qa-projects a').evaluateAll(links => links.map(a => a.href)), [
       'https://github.com/zx490336534/pytest-mini', 'https://github.com/zx490336534/selenium-po',
     ]);

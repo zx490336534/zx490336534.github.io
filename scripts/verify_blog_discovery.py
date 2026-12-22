@@ -451,17 +451,23 @@ def main():
         ], slug
 
     from blog_portfolio import PROFILE_SHARE_ALT, PROFILE_SHARE_IMAGE
+    for address in ("/", "/about/", "/lab/", "/llms.txt"):
+        source = target(address).read_text()
+        match = re.search(r"面试官|简历|履历|直招|求职|应聘|寻找工作机会", source)
+        assert not match, (address, match.group())
     home = page("/")
     assert home.select_one('meta[property="og:image"]')["content"] == SITE + PROFILE_SHARE_IMAGE
     assert len(home.select("h1")) == 1 and home.title.string == "听白｜资深测试开发 · AI 应用质量作品集（测试游记）"
     assert home.select_one(f'main a[href="{SERIES_PATH}#case-reads"]')
     assert home.select_one(f'.publication-intro a[href="{AUTHOR_PATH}"]')
     assert [a["href"] for a in home.select(".publication-intro .profile-links a")] == [
-        "#featured-work", eval_lab, "/about/#resume-summary"]
+        "#featured-work", eval_lab, "/about/#background"]
+    assert home.select_one('.publication-intro a[href="/about/#background"]').text == "关于与联系"
     assert home.select_one(".front-lead") and home.select(".front-gallery img[srcset]")
     assert not home.select_one('[data-popular-list], [data-popular-basis], #popular')
     assert "热门文章" not in home.get_text()
-    for group, slugs in zip(home.select("#interview-reading ul"), (
+    assert home.select_one("#featured-reading #featured-reading-title").text == "精选阅读"
+    for group, slugs in zip(home.select("#featured-reading ul"), (
         ("skill-regression-testing", "promptfoo-agent-regression", "llm-judge-empty-output", "agents-md-to-lint-and-tests"),
         ("agent-ui-testing", "traffic-replay-diff-report", "wechat-aa502c8ddb12db", "wechat-48b4c16be62430"),
     ), strict=True):
@@ -511,12 +517,16 @@ def main():
     assert len(cards) == 4 and len(profile.select("h1")) == 1 and profile.h1.text == "听白的作品集"
     assert profile.select_one(".page-heading p").get_text().strip() == "资深测试开发｜AI 应用质量 · 9 年+质量工程与 AI 应用实战 · 杭州"
     assert profile.select_one(f'#contact a[href="{must_email}"]') and profile.select_one('#contact [data-copy-email][hidden]')
-    assert [item.get_text(strip=True) for item in profile.select("#resume-summary .timeline li")] == [
+    assert profile.select_one('.work-profile-links a[href="#background"]').text == "背景与技术栈"
+    assert profile.select_one("#background #background-title").text == "背景与技术栈"
+    assert "优先考虑" not in profile.select_one("#background").text
+    assert profile.select_one("#contact p").text == "欢迎技术交流或合作，直接发邮件即可。"
+    assert [item.get_text(strip=True) for item in profile.select("#background .timeline li")] == [
         "2022.09–2026.12群核科技", "2021.06–2022.08微医集团", "2018.05–2021.06浙江宇视科技", "2016.11–2018.03浙江远望信科"]
     assert not profile.select_one('a[href^="tel:"], a[href$=".pdf" i]')
     assert not re.search(r"(?<!\d)1[3-9]\d{9}(?!\d)", profile.get_text(" ", strip=True))
     for a, anchor in zip(profile.select(".work-profile-links a"), (
-            "selected-work", "enterprise-cases", "resume-summary", "qa-foundation", "contact"), strict=True):
+            "selected-work", "enterprise-cases", "background", "qa-foundation", "contact"), strict=True):
         assert a["href"] == "#" + anchor and profile.find(id=anchor)
     assert [a["href"] for a in home.select("#featured-work h3 a")] == ["/about/#" + card["id"] for card in cards]
     assert profile.find(id="agent-recovery")
@@ -576,8 +586,8 @@ def main():
         "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'")
     assert not lab_doc.select_one('script[src],link[rel=stylesheet]')
     llms = target("/llms.txt").read_text()
-    assert all(s in llms for s in (home.title.string, SITE + AUTHOR_PATH, edit, spec, SITE + eval_lab))
-    print("OK: portfolio, interview reading lists, enterprise cases, lab links, CSP and social metadata.")
+    assert all(s in llms for s in (home.title.string, SITE + AUTHOR_PATH, "背景与联系", edit, spec, SITE + eval_lab))
+    print("OK: portfolio, featured reading lists, enterprise cases, lab links, CSP and social metadata.")
     assert profile.select_one('head meta[property="og:type"]')["content"] == "website"
     if target(PROFILE_SHARE_IMAGE).is_file():
         expected_share = {"og:image": SITE + PROFILE_SHARE_IMAGE, "og:image:type": "image/jpeg",

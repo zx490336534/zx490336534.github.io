@@ -10,7 +10,7 @@ from blog_discovery import (
 
 
 PROFILE_FOCUS = "资深测试开发｜AI 应用质量 · 9 年+质量工程与 AI 应用实战 · 杭州"
-PROFILE_SUMMARY = "听白（钟鑫 / zx钟）的资深测试开发与 AI 应用质量作品集。查看局部修改防误改评测、Agent 回归与恢复、接口和 UI 自动化、脱敏业务案例与履历。"
+PROFILE_SUMMARY = "听白（钟鑫 / zx钟）的测试开发与 AI 应用质量作品集。通过开源工具、可复跑的实验和脱敏业务案例，分享局部修改防误改评测、Agent 回归与恢复、接口和 UI 自动化实践。"
 CODEX_RELEASE = TOOL_REPO + "/releases/latest"
 CODEX_INSTALL = TOOL_REPO + "#%E5%AE%89%E8%A3%85"
 CODEX_SELECTION_TEST = TOOL_REPO + "/blob/v0.4.0/tests/codex-plugin.test.ts#L38-L62"
@@ -270,10 +270,10 @@ def skills_section():
     groups = "".join(
         f'<li><strong>{escape(name)}</strong><span>{" · ".join(escape(s) for s in skills)}</span></li>'
         for name, skills in SKILL_GROUPS)
-    return f"""<section class="section" id="resume-summary" aria-labelledby="resume-title">
-      <h2 id="resume-title">履历速览与能力结构</h2>
-      <p>听白（钟鑫 / zx钟） · 现居杭州 · 寻找直招机会</p>
-      <p>9 年+测试开发与质量工程经验，近半年参与 AI 应用全栈业务开发。优先考虑资深测试开发、AI 应用测试和 Agent 评测，也考虑应用层 Agent 开发与研发效能。</p>
+    return f"""<section class="section" id="background" aria-labelledby="background-title">
+      <h2 id="background-title">背景与技术栈</h2>
+      <p>听白（钟鑫 / zx钟） · 现居杭州</p>
+      <p>九年多测试开发与质量工程实践，近半年参与 AI 应用全栈研发。日常聚焦 AI 应用测试、Agent 评测、自动化回归与研发效能。</p>
       <ol class="timeline" aria-label="工作经历">
         <li><span>2022.09–2026.12</span>群核科技</li>
         <li><span>2021.06–2022.08</span>微医集团</li>

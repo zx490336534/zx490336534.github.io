@@ -588,7 +588,7 @@ def home_story(post, picture, lead=False):
     </article>'''
 
 
-def interview_reading(posts):
+def featured_reading(posts):
     groups = (
         ("AI 专项质量与 Agent 评测", "/series/agent-development/#case-reads", "Agent 评测系列",
          ("skill-regression-testing", "promptfoo-agent-regression", "llm-judge-empty-output", "agents-md-to-lint-and-tests")),
@@ -601,8 +601,8 @@ def interview_reading(posts):
         paths = [f"/article/{slug}.html" for slug in slugs]
         rows = "".join(f'<li><a href="{path}">{html(titles[path])}</a></li>' for path in paths)
         columns.append(f'<div><h3>{name}</h3><ul>{rows}</ul><a href="{url}">{label} ↗</a></div>')
-    return f'''<section class="section" id="interview-reading" aria-labelledby="interview-title">
-    <header class="section-title"><h2 id="interview-title">面试官 5 分钟精选阅读</h2></header>
+    return f'''<section class="section" id="featured-reading" aria-labelledby="featured-reading-title">
+    <header class="section-title"><h2 id="featured-reading-title">精选阅读</h2></header>
     <div class="reading-columns">{"".join(columns)}</div>
   </section>'''
 
@@ -639,7 +639,7 @@ def home(posts, catalog, series):
   {discovery.home_intro()}
   {portfolio.home_work()}
   {portfolio.enterprise_cases()}
-  {interview_reading(posts)}
+  {featured_reading(posts)}
   <nav class="publication-topics" aria-label="主要分类">{paths}<a class="topics-index" href="/categories/">全部分类</a><a href="/tags/">标签</a></nav>
   <section class="publication-feature section" aria-label="最新文章">
     {home_story(feature, feature.display_cover, lead=True)}
@@ -1359,13 +1359,13 @@ def main():
         '<img class="profile-avatar" src="/images/avatar-144.webp" alt="" width="72" height="72"></header>'
         '<nav class="profile-links work-profile-links" aria-label="作品集目录">'
         '<a href="#selected-work">公开作品与代码</a><a href="#enterprise-cases">脱敏业务案例</a>'
-        '<a href="#resume-summary">履历与能力</a><a href="#qa-foundation">传统测开开源</a><a href="#contact">联系我</a></nav>'
+        '<a href="#background">背景与技术栈</a><a href="#qa-foundation">传统测开开源</a><a href="#contact">联系我</a></nav>'
         + portfolio.work_cards(ROOT)
         + portfolio.enterprise_cases(detailed=True)
         + portfolio.skills_section()
         + portfolio.foundation(len(posts), about_body)
         + '<section class="profile-contact" id="contact" aria-labelledby="contact-title"><h2 id="contact-title">联系我</h2>'
-        '<p>如需完整简历 PDF 或技术交流，欢迎邮件联系。</p>'
+        '<p>欢迎技术交流或合作，直接发邮件即可。</p>'
         '<div class="profile-links"><a href="mailto:490336534@qq.com">490336534@qq.com</a>'
         '<button type="button" hidden data-copy-email>复制邮箱</button><a href="https://github.com/zx490336534">GitHub ↗</a></div>'
         '<p role="status" class="copy-status"></p></section>'

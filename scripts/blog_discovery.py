@@ -243,7 +243,7 @@ def home_intro():
         <nav class="profile-links" aria-label="作品集快捷入口">
           <a href="#featured-work">看核心作品与代码</a>
           <a href="/tools/agent-eval-lab/">打开 Agent 评测工坊</a>
-          <a href="/about/#resume-summary">履历与联系</a>
+          <a href="/about/#background">关于与联系</a>
         </nav>
       </div>
       <figure class="assertion-example">
@@ -579,7 +579,7 @@ def llms_txt(posts, site):
         "## 主要栏目",
         "",
         f"- [首页]({site}/) · 核心作品、精选阅读与近期文章",
-        f"- [听白的作品集]({site}/about/) · 公开代码、脱敏案例、履历与联系",
+        f"- [听白的作品集]({site}/about/) · 公开代码、脱敏案例、背景与联系",
         f"- [工具与工坊]({site}/lab/) · 在线工具、互动实验与两套 24 讲工程课程",
         f"- [系列]({site}/series/)",
         f"- [视频]({site}/videos/)",
