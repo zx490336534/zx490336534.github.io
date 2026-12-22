@@ -559,9 +559,9 @@ def main():
         assert all(s in cases[1].text for s in ("KuAI", "LangGraph", "Langfuse", "共同开发"))
     assert [s.text for s in profile.select(".profile-skills strong")] == [
         "AI 应用质量与 Agent 评测", "测试开发与质量基本功", "AI 应用全栈与工程协作"]
-    for repo in ("pytest-mini", "UITest", "selenium-po"):
+    for repo in ("pytest-mini", "selenium-po"):
         assert profile.select_one(f'#qa-foundation a[href="https://github.com/zx490336534/{repo}"]')
-    assert "暂无代码" in profile.select_one('#qa-foundation a[href$="/UITest"]').parent.text
+    assert not profile.select_one('a[href*="github.com/zx490336534/UITest" i]')
     assert f"{len(articles)} 篇" in profile.select_one("#qa-foundation").text
     for course in ("kuai", "aihom"):
         path = f"/teaching-{course}/lessons/index.html"

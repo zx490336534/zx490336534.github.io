@@ -20,6 +20,9 @@ async function checkPage(page, route, width, theme) {
     assert.equal(await page.locator('#featured-work:target .work-card').count(), 4);
     assert.equal(await page.locator('#interview-reading li').count(), 8);
   } else if (route === '/about/') {
+    assert.deepEqual(await page.locator('.qa-projects a').evaluateAll(links => links.map(a => a.href)), [
+      'https://github.com/zx490336534/pytest-mini', 'https://github.com/zx490336534/selenium-po',
+    ]);
     await page.locator('.work-profile-links a[href="#contact"]').click();
     await page.locator('[data-copy-email]').click();
     await page.getByText('邮箱已复制').waitFor();
