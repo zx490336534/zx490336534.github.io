@@ -12,16 +12,26 @@
 
   const canonical = document.querySelector('link[rel="canonical"]');
   const path = pagePath(canonical ? new URL(canonical.href).pathname : location.pathname);
+  const product = '/yijianqing/';
+  const tutorial = '/article/yijianqing-furniture-layout.html';
+  const code = '/images/yijianqing-mp-code.jpg';
+  const source = {
+    '/': 'blog_home',
+    '/about/': 'blog_about',
+    [product]: 'blog_product',
+    [tutorial]: 'blog_article',
+  }[path];
   const title = path === '/tools/test-cases/' ? '测试用例脑图生成器' : document.title;
   const from = document.referrer ? new URL(document.referrer) : null;
   const referrer = from && !siteHosts.has(from.hostname) && /^https?:$/.test(from.protocol) ? from.origin : '';
   const endpoint = 'https://gateway.umami.is/api/send';
 
   // Only publish navigational metadata. The tool's inputs and browser storage stay local.
-  function track(name, destination) {
+  function track(name, destination, placement) {
     const payload = {website, hostname: host, url: path, title, referrer};
     if (name) payload.name = name;
     if (destination) payload.data = {destination};
+    if (placement) Object.assign(payload.data, {source, placement});
     fetch(endpoint, {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
@@ -63,8 +73,19 @@
     if (!siteHosts.has(url.hostname)) return;
     const destination = pagePath(url.pathname);
     if (destination === path || destination === pagePath(location.pathname)) return;
+    if (source && destination === product) {
+      const placement = link.querySelector('.qing-code') ? 'code_preview'
+        : link.closest('#qing-title') ? 'title'
+        : link.closest('.read-next') ? 'read_next' : 'cta';
+      track('yijianqing_entry_click', destination, placement);
+      return;
+    }
+    if (path === product && destination === code) {
+      track('yijianqing_code_click', destination, 'original');
+      return;
+    }
     const name = clickName(link, destination);
-    if (name) track(name, destination);
+    if (name) track(name, destination, source && destination === tutorial ? 'tutorial' : undefined);
   }
 
   track();
