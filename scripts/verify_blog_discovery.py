@@ -556,7 +556,14 @@ def main():
     case_guide = series.select_one('section[aria-labelledby="case-reads"]')
     assert case_guide.find_previous_sibling(class_="series-start")
     assert case_guide.find_next_sibling(class_="series-stage")
-    assert {a["href"] for a in case_guide.select('ul a[href^="/article/"]')} == {f"/article/{slug}.html#evidence-title" for slug in EVIDENCE}
+    expected_cases = [f"/article/{slug}.html#evidence-title" for slug in EVIDENCE]
+    expected_cases.append("/article/bookkeeping-agent-evaluation.html#reading-guide-title")
+    case_links = [a["href"] for a in case_guide.select('ul a[href^="/article/"]')]
+    assert Counter(case_links) == Counter(expected_cases), case_links
+    for href in case_links:
+        path, fragment = href.split("#")
+        anchors = page(path).find_all(id=fragment)
+        assert len(anchors) == 1 and anchors[0].name == "h2", href
     tool = page("/tools/test-cases/")
     tool_guide = tool.select_one("section.tool-guide")
     assert len(tool.select(".tool-guide")) == 1 and tool_guide.h1 and tool_guide.find_next_sibling(id="root")
