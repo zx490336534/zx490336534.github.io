@@ -1362,14 +1362,14 @@
           <div class="card-header">
             <div>
               <div class="card-title">交互实验：可复现三件套“破坏实验”模拟器</div>
-              <div class="card-subtitle">试着关闭任意开关，立即观察评估日志中爆发的翻车事故</div>
+              <div class="card-subtitle">试着关闭任意开关，观察模拟的评估日志（不实际调用模型或数据库）</div>
             </div>
           </div>
 
           <div class="toggle-row">
             <div>
               <div style="font-weight:700;">1. 固定当前时间（<span class="mono" style="color:var(--indigo);">EVAL_NOW=2026-06-04</span>）</div>
-              <div style="font-size:13px;color:var(--text-secondary);">把相对日期基准锁死在 2026-06-04（周四），确保“上周三”永远对应 2026-05-27。</div>
+              <div style="font-size:13px;color:var(--text-secondary);">把相对日期基准锁死在 2026-06-04（周四）。按周一开周，“上周三”对应 2026-05-27；6 月 5 日和 7 日仍相同，直到 6 月 8 日（周一）才变成 2026-06-03。</div>
             </div>
             <label class="switch"><input type="checkbox" id="swTime" checked /><span class="switch-slider"></span></label>
           </div>
@@ -2294,14 +2294,14 @@
         const logEl = document.getElementById("reproSimLog");
         const lines = [];
 
-        lines.push(`> 环境状态：固定时间=${useTime ? "2026-06-04" : "未固定"} | 每例重置=${useReset ? "开启(19笔种子)" : "关闭"} | 串行=${useSerial ? "max_concurrency=1" : "并发(4线程)"}`);
+        lines.push(`> 环境状态：固定时间=${useTime ? "2026-06-04" : "未固定（模拟日期 2026-06-08）"} | 每例重置=${useReset ? "开启(19笔种子)" : "关闭"} | 串行=${useSerial ? "max_concurrency=1" : "并发(4线程)"}`);
 
         if (!useSerial) {
           lines.push(`<span class="log-err">✗ [并发冲突] 多条用例同时重置并写入 eval_core.db，触发 SQLite 锁冲突与账本数据互相覆盖！</span>`);
           lines.push(`<span class="log-err">✗ [c01 记账] 写入异常 (score=0) | [c11 查本月总支出] 读到脏数据 (score=0)</span>`);
         } else {
           if (!useTime) {
-            lines.push(`<span class="log-err">✗ [日期漂移] 明天再跑 [c09 "上周三买咖啡35"] 时，相对日期不再指向 2026-05-27，参考答案失效 (score=0)</span>`);
+            lines.push(`<span class="log-err">✗ [日期漂移] 模拟跨周重跑 [c09 "上周三买咖啡35"]：参考答案仍为 2026-05-27，但基准日期变为 2026-06-08（周一），正确解析为 2026-06-03。沿用旧参考答案会把正确结果误判为失败 (score=0)</span>`);
           } else {
             lines.push(`<span class="log-ok">✓ [c09 "上周三买咖啡35"] 基准时间 2026-06-04，准确命中 2026-05-27 (PASS)</span>`);
           }
