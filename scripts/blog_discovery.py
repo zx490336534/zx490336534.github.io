@@ -15,6 +15,8 @@ HOME_SUMMARY = "听白的测试开发博客与作品集。从真实故障学习 
 GITHUB = "https://github.com/zx490336534"
 TOOL_REPO = GITHUB + "/next-ai-test-cases"
 EDIT_EVAL = TOOL_REPO + "/blob/main/eval/edit.mts"
+PRIORITY_EVAL_REV = "db59a8bb6bb80edcc7586ad149e45da8f870d39d"
+PRIORITY_EVAL_TEST = TOOL_REPO + f"/blob/{PRIORITY_EVAL_REV}/tests/priority-edit-score.test.ts"
 SPEC_REPO = GITHUB + "/dsh-spec-collab"
 LAB_SOURCE = GITHUB + "/zx490336534.github.io/blob/master/tools/agent-eval-lab/index.html"
 TOOL_PATH = "/tools/test-cases/"
@@ -254,8 +256,8 @@ def home_intro():
       <figure class="assertion-example">
         <figcaption>局部修改评测 · 一条用例</figcaption>
         <blockquote>将邀请模块里的<span class="phrase">“邮箱不符”改为 P0。</span></blockquote>
-        <dl><dt>目标用例</dt><dd>优先级从 P1 变成 P0</dd>
-            <dt>其他用例</dt><dd>按 ID 深比较，误改数必须为 0</dd></dl>
+        <dl><dt>目标用例</dt><dd>按原 ID 定位，只允许 P1 → P0</dd>
+            <dt>全部用例</dt><dd>其他字段不变，禁止丢失、重复或新增 ID</dd></dl>
         <a href="{EDIT_EVAL}">查看输入与断言 <code>eval/edit.mts</code> ↗</a>
       </figure>
     </section>"""
@@ -611,7 +613,8 @@ def llms_txt(posts, site, *, full=False):
         "## 公开作品与代码",
         "",
         f"- [next-ai-test-cases]({TOOL_REPO}) · [在线脑图]({site}{TOOL_PATH})",
-        f"- [局部修改评测 eval/edit.mts]({EDIT_EVAL}) · 分别核对目标修改和非目标用例的误改数",
+        f"- [局部修改评测 eval/edit.mts]({EDIT_EVAL}) · 按 ID 核对目标优先级与其他字段，误改数必须为 0",
+        f"- [局部修改评测的 8 个离线回归用例]({PRIORITY_EVAL_TEST}) · 旧断言漏掉预期结果被改、目标 ID 被替换；新断言均拦截。",
         f"- [dsh-spec-collab]({SPEC_REPO}) · [需求共审演示]({site}/tools/spec-collab/)",
         f"- [Agent 评测实战工坊]({site}/tools/agent-eval-lab/) · [六关实验源码]({LAB_SOURCE})",
         f"- [Agent 回归与故障恢复案例集]({site}/about/#agent-regression)",
@@ -620,7 +623,7 @@ def llms_txt(posts, site, *, full=False):
     if full:
         lines += [
             "### 工具能验证什么", "",
-            f"- [测试用例脑图]({site}/about/#ai-test-cases) · 把目标用例改成 P0 后，逐个 ID 深比较其余用例，单列误改、缺失和新增。",
+            f"- [测试用例脑图]({site}/about/#ai-test-cases) · 只允许目标用例的优先级改成 P0，按原 ID 深比较全部用例的其余字段，单列误改、缺失、重复和新增。",
             f"- [需求共审]({site}/tools/spec-collab/) · 把虚构报表的保留期从 24 小时改到 48 小时，检查旧确认失效、重新确认与导出状态。",
             f"- [评测工坊]({site}/tools/agent-eval-lab/) · 固定单次成功率，改变尝试次数，比较至少成功一次和每次都成功的概率。",
             "", "### 一间晴场景问答", "",

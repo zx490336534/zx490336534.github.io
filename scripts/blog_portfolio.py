@@ -5,7 +5,7 @@ from pathlib import Path
 from urllib.parse import quote, urlsplit
 
 from blog_discovery import (
-    AUTHOR_PATH, EDIT_EVAL, GITHUB, LAB_SOURCE, SPEC_REPO, TOOL_PATH, TOOL_REPO, author_metadata, breadcrumb, json_ld,
+    AUTHOR_PATH, EDIT_EVAL, GITHUB, LAB_SOURCE, PRIORITY_EVAL_REV, PRIORITY_EVAL_TEST, SPEC_REPO, TOOL_PATH, TOOL_REPO, author_metadata, breadcrumb, json_ld,
 )
 
 
@@ -23,7 +23,7 @@ REGRESSION_CASES = (
 SELECTED_WORK = (
     ("ai-test-cases", "源码公开的应用", "AI 测试用例脑图",
      "在线脑图生成用例，本地 Codex 插件记录执行证据。只改一条，怎么防止误改其他用例？",
-     "核对目标修改是否生效，再按 ID 深比较其他用例，任何差异都记为误改。",
+     "按原 ID 核对目标用例，仅允许优先级变化；其余字段以及其他用例必须保持不变。",
      "我开发了公开项目 next-ai-test-cases 的脑图编辑、Codex 插件和局部修改评测。",
      "用 Next.js 和 TypeScript 实现对话式增删改、CSV 与 XMind 导出。编辑和导出可离线完成，AI 生成需要配置模型。",
      (("在线脑图", TOOL_PATH), ("eval/edit.mts", EDIT_EVAL), ("GitHub", TOOL_REPO))),
@@ -110,7 +110,7 @@ def work_cards(root):
         feature = demo if slug == "ai-test-cases" else ""
         if slug == "ai-test-cases":
             proof += ("在 eval/edit.mts 的 priority 样本里，「邮箱不符」应改成 P0。"
-                      "success 记录目标是否达成，collateral 单独计入误改、缺失或多出的用例。我要求前者为真、后者为 0。")
+                      "success 记录目标用例是否达到完整预期，collateral 单独计入越界修改、缺失、重复或新增的记录。只有前者为真、后者为 0 才算通过。")
             links += (("评测目录", TOOL_REPO + "/tree/main/eval"), ("测试代码", TOOL_REPO + "/tree/main/tests"))
         body = (f'<p class="work-kind">{kind}</p><h3 id="{slug}-title">{title}</h3><p>{problem}</p>'
                 f'{link_list(links) if feature else ""}'
@@ -124,7 +124,15 @@ def work_cards(root):
         elif not feature:
             body += link_list(links)
         if slug == "ai-test-cases":
-            body += ('<p class="plugin-note"><strong>本地 Codex 插件</strong> · 从看板选中要测的用例，记录执行结果和依据。'
+            body += (f'<p class="plugin-note" id="priority-edit-evidence"><strong>评测断言复盘 · 2026-12-29</strong> · '
+                     '把「邮箱不符」改为 P0 的同时，将预期从「拒绝加入」改成「成为团队成员」，或替换目标 ID。'
+                     '两条构造的脑图反例在旧断言下均为 success=true、collateral=0；'
+                     '新断言分别为 false/1、false/2。正确修改仍为 true/0。'
+                     '修复只放行目标的 priority 字段，按 ID 比对其余字段；8 个离线对照、61 个项目单测全部通过。'
+                     '这是本地构造数据复测，不代表重新运行了历史模型实验。'
+                     f' <a href="{TOOL_REPO}/blob/{PRIORITY_EVAL_REV}/eval/priority-edit-score.ts">修复代码</a> · '
+                     f'<a href="{PRIORITY_EVAL_TEST}">8 个回归用例</a></p>'
+                     '<p class="plugin-note"><strong>本地 Codex 插件</strong> · 从看板选中要测的用例，记录执行结果和依据。'
                      '修改一条用例的步骤和预期，只取消那一条的勾选。更新执行上下文（例如换验收环境），已选用例都要重新确认。'
                      '之后即使用例被编辑，仍可查到当时执行的版本。</p>'
                      f'<p><a href="{CODEX_RELEASE}">下载最新安装包</a> · '

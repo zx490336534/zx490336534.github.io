@@ -631,7 +631,12 @@ def main():
         assert plugin_card.select_one(f'a[href="https://github.com/zx490336534/next-ai-test-cases/tree/main/{path}"]')
     for doc in (home, profile, page("/lab/"), page(spec_demo)):
         assert doc.select_one(f'a[href="{spec}"]')
-    assert "按 ID" in plugin_card.text and "误改" in plugin_card.text
+    assert "按原 ID" in plugin_card.text and "越界修改" in plugin_card.text
+    from blog_discovery import PRIORITY_EVAL_TEST
+    proof = plugin_card.select_one("#priority-edit-evidence")
+    assert proof and all(s in proof.text for s in ("拒绝加入", "success=true、collateral=0", "false/1、false/2", "61 个项目单测", "本地构造数据"))
+    assert proof.select_one(f'a[href="{PRIORITY_EVAL_TEST}"]')
+    assert "只允许 P1 → P0" in home.select_one(".assertion-example").text
     for slug in ("promptfoo-agent-regression", "kitaru-agent-replay-regression", "temporal-agent-recovery"):
         assert profile.select_one(f'#agent-regression a[href="/article/{slug}.html"]')
         assert profile.select_one(f'#agent-regression a[href="{watch_path(slug)}#transcript-title"]')
